@@ -1,49 +1,42 @@
 import { prepare, layout, setLocale } from '@chenglou/pretext'
 
 const handles = new Map()
-const referenceSizes = new Map()
 
-function measure(locale, metrics) {
-  const { element: { id }, width, size, fontWeight, tracking } = metrics
-  const fontFamily = locale.fontStack.trim()
-  if (!fontFamily || !Number.isFinite(size) || size <= 0 || !Number.isFinite(tracking)) return
-  // Keep the original font key even when responsive type changes size.
-  if (!referenceSizes.has(id)) referenceSizes.set(id, size)
-  const reference = referenceSizes.get(id)
-  const font = `${fontWeight} ${reference}px ${fontFamily}`
-  if (!CSS.supports('font', font)) return
-  const letterSpacing = locale.dir === 'rtl' ? 0 : tracking * reference
-  const key = `${locale.code}:${id}:${font}:${letterSpacing}`
-  let handle = handles.get(key)
+function measure(locale, metric) {
+  const { element, width, size, fontWeight, tracking, baseRatio, contentHeight } = metric
+  const key = element.id || element.dataset.ui
+  const text = element.id ? locale.texts[key] : locale.ui?.[key]
+  const font = `${fontWeight} ${size}px ${locale.fontStack}`
+  if (!text || !CSS.supports('font', font)) return { scale: 1, ratio: baseRatio }
+  const cacheKey = `${locale.code}:${key}:${font}`
+  let handle = handles.get(cacheKey)
   if (!handle) {
-    handle = prepare(locale.texts[id], font, {
-      wordBreak: locale.wordBreak === 'keep-all' ? 'keep-all' : 'normal', letterSpacing,
+    handle = prepare(text, font, {
+      wordBreak: locale.wordBreak === 'keep-all' ? 'keep-all' : 'normal',
+      letterSpacing: locale.dir === 'rtl' ? 0 : tracking,
     })
-    handles.set(key, handle)
+    handles.set(cacheKey, handle)
   }
-  const lh = locale.lineHeight
-  const ratio = id === 't-hero' ? lh - .43 : elementIsHeading(id) ? lh - .22 : id === 't-sub' ? lh : Math.max(1.65, lh)
-  // Scaling the available width inversely reuses the same prepared glyphs at every trial.
-  return {
-    ratio,
-    height: (scale, ratio) => layout(handle, width * reference / (size * scale), size * ratio * scale).height,
+  // Scale the available width inversely so every trial reuses the same glyphs.
+  function largestScale(ratio) {
+    const fits = scale => layout(handle, width / scale, size * ratio * scale).height <= contentHeight + .01
+    if (fits(1)) return 1
+    let low = .38
+    let high = 1
+    for (let i = 0; i < 10; i++) {
+      const mid = (low + high) / 2
+      if (fits(mid)) low = mid
+      else high = mid
+    }
+    return low
   }
-}
-
-function elementIsHeading(id) {
-  return id === 't-shift' || id === 't-how' || id === 't-proof'
-}
-
-function largestScale(target, budget, ratio) {
-  if (target.height(1, ratio) <= budget) return 1
-  let low = .38
-  let high = 1
-  for (let i = 0; i < 10; i++) {
-    const mid = (low + high) / 2
-    if (target.height(mid, ratio) <= budget) low = mid
-    else high = mid
+  let ratio = baseRatio + Math.max(0, locale.lineHeight - 1.5)
+  let scale = largestScale(ratio)
+  if (scale < .8 && ratio > 1.55) {
+    ratio = Math.max(1.35, ratio * .86)
+    scale = largestScale(ratio)
   }
-  return low
+  return { scale, ratio }
 }
 
 export function fit(metrics, initialCode, locale) {
@@ -52,29 +45,35 @@ export function fit(metrics, initialCode, locale) {
     const { style } = metric.element
     style.height = `${metric.boxHeight}px`
     if (locale.code === initialCode) {
-      style.setProperty('--scale', '1')
-      style.removeProperty('--lh')
+      style.fontSize = style.lineHeight = ''
       continue
     }
-    // Resize creates new metrics, so cached measurements expire with the box.
     metric.fits ??= new Map()
-    const known = metric.fits.get(locale.code)
-    if (known) {
-      style.setProperty('--scale', known.scale.toFixed(4))
-      style.setProperty('--lh', String(known.ratio))
-      continue
+    if (!metric.fits.has(locale.code)) metric.fits.set(locale.code, measure(locale, metric))
+    const { scale, ratio } = metric.fits.get(locale.code)
+    style.fontSize = `${(metric.size * scale).toFixed(2)}px`
+    style.lineHeight = String(ratio)
+  }
+  // Fallback fonts and browser line rounding can disagree with canvas metrics.
+  let pending = metrics
+  for (let step = 0; step < 4 && pending.length; step++) {
+    const changes = []
+    for (const metric of pending) {
+      const { scrollHeight, clientHeight, scrollWidth, clientWidth, style } = metric.element
+      if (scrollHeight <= clientHeight && scrollWidth <= clientWidth) continue
+      // One extra wrapped word can double scrollHeight. Try small reductions before
+      // proportional correction so that a near-fit heading does not halve in size.
+      const scale = step === 0 ? .96 : step === 1 ? .9 :
+        Math.min(clientHeight / scrollHeight, clientWidth / scrollWidth) * .94
+      changes.push(() => {
+        if (step === 0 && scrollHeight === clientHeight + 1 && scrollWidth <= clientWidth) {
+          style.lineHeight = String((Number(style.lineHeight) || metric.baseRatio) - .05)
+        } else {
+          style.fontSize = `${((parseFloat(style.fontSize) || metric.size) * scale).toFixed(2)}px`
+        }
+        return metric
+      })
     }
-    const target = measure(locale, metric)
-    if (!target) continue
-    const budget = Math.max(16, metric.contentHeight - 4)
-    let ratio = target.ratio
-    let scale = largestScale(target, budget, ratio)
-    if (scale < .8 && ratio > 1.55) {
-      ratio = Math.max(1.35, ratio * .86)
-      scale = largestScale(target, budget, ratio)
-    }
-    style.setProperty('--scale', scale.toFixed(4))
-    style.setProperty('--lh', String(ratio))
-    metric.fits.set(locale.code, { scale, ratio })
+    pending = changes.map(apply => apply())
   }
 }

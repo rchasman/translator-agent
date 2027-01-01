@@ -11,44 +11,60 @@ let current
 let loading
 let data
 let historyTimer
-let viewportWidth
-let columnWidth
-let metrics = []
+const blocks = main.querySelectorAll('[id^="t-"], [data-ui]:not(.cm, [data-copy], [role=tab], .cta-primary, .cta-secondary, footer a)')
+const controls = main.querySelectorAll('[role=tab], .cta-primary, .cta-secondary, footer a[data-ui]')
 const initialCode = root.lang
+const baselines = new Map()
+let metrics
 
-// Measure the original page, even if a different language is active on resize.
-const observer = new ResizeObserver(entries => {
-  let changed = false
-  for (const { target, contentRect: { width } } of entries) {
-    if (target === root && viewportWidth !== width) {
-      viewportWidth = width
-      changed = true
-    } else if (target === main && columnWidth !== width) {
-      columnWidth = width
-      changed = true
+function fitControls() {
+  for (const el of controls) el.style.fontSize = ''
+  const changes = []
+  for (const el of controls) {
+    const { clientWidth, scrollWidth } = el
+    if (scrollWidth > clientWidth) {
+      const size = parseFloat(getComputedStyle(el).fontSize)
+      changes.push(() => { el.style.fontSize = `${Math.max(10, size * clientWidth / scrollWidth * .96)}px` })
     }
   }
-  if (!changed || !columnWidth) return
-  const initial = data?.locales.find(locale => locale.code === initialCode)
-  if (current && current !== initial) setText(initial)
-  for (const { style } of texts) {
-    style.height = ''
-    style.removeProperty('--scale')
-    style.removeProperty('--lh')
+  for (const apply of changes) apply()
+}
+
+// Capture each panel in the page's original language, before painting the new selection.
+function measure() {
+  const panel = $('[role=tabpanel]:not([hidden])')
+  metrics = baselines.get(panel)
+  if (!metrics) {
+    const initial = data?.locales.find(locale => locale.code === initialCode)
+    if (current && current !== initial) setText(initial)
+    for (const { style } of blocks) style.height = style.fontSize = style.lineHeight = ''
+    metrics = []
+    for (const element of blocks) {
+      const boxHeight = element.getBoundingClientRect().height
+      if (!boxHeight || !element.clientWidth) continue
+      const style = getComputedStyle(element)
+      const size = parseFloat(style.fontSize)
+      const padBorderY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+        parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+      metrics.push({ element, boxHeight, contentHeight: boxHeight - padBorderY,
+        width: element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+        size, baseRatio: parseFloat(style.lineHeight) / size,
+        fontWeight: style.fontWeight, tracking: parseFloat(style.letterSpacing) || 0 })
+    }
+    baselines.set(panel, metrics)
+    if (current && current !== initial) setText(current)
   }
-  metrics = texts.map(element => {
-    const style = getComputedStyle(element)
-    const boxHeight = element.getBoundingClientRect().height
-    const padBorderY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
-      parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
-    return { element, boxHeight, contentHeight: boxHeight - padBorderY,
-      width: element.clientWidth, size: parseFloat(style.fontSize),
-      fontWeight: style.fontWeight, tracking: Number(style.getPropertyValue('--tracking')) }
-  })
-  if (current) {
-    if (current !== initial) setText(current)
-    fit(current)
-  }
+  fitControls()
+  if (current) data.fitter.fit(metrics, initialCode, current)
+}
+
+let width
+const observer = new ResizeObserver(() => {
+  const next = `${root.clientWidth}:${main.clientWidth}`
+  if (width === next) return
+  width = next
+  baselines.clear()
+  measure()
 })
 observer.observe(main)
 observer.observe(root)
@@ -75,32 +91,6 @@ for (const area of [$('#nav'), $('.strip')]) {
   area.addEventListener('touchstart', load, { passive: true })
 }
 
-function fit(locale) {
-  if (!metrics.length) return
-  data.fitter.fit(metrics, initialCode, locale)
-  // Batch layout reads, then correct only boxes where the browser used different glyph metrics.
-  let pending = texts
-  for (let step = 0; step < 3 && pending.length; step++) {
-    const corrections = []
-    for (const element of pending) {
-      const { scrollHeight, clientHeight, style } = element
-      if (scrollHeight <= clientHeight) continue
-      // A single pixel of rounded line-box overflow needs less leading, not smaller type.
-      if (scrollHeight === clientHeight + 1) {
-        const ratio = Number(style.getPropertyValue('--lh'))
-        if (ratio) corrections.push({ element, property: '--lh', value: ratio - .05 })
-        continue
-      }
-      const scale = Number(style.getPropertyValue('--scale') || 1)
-      corrections.push({ element, property: '--scale', value: scale * (clientHeight / scrollHeight) * .94 })
-    }
-    pending = corrections.map(({ element, property, value }) => {
-      element.style.setProperty(property, value.toFixed(4))
-      return element
-    })
-  }
-}
-
 function updateURL(path) {
   const canonical = $('link[rel="canonical"]')
   canonical.href = new URL(path, canonical.href).href
@@ -125,6 +115,13 @@ function setText(locale) {
   main.style.setProperty('--locale-lh', locale.lineHeight)
   main.style.setProperty('--locale-wb', locale.wordBreak || 'normal')
   for (const element of texts) element.textContent = locale.texts[element.id]
+  if (locale.ui) {
+    for (const el of uiLabels) {
+      const value = locale.ui[el.dataset.ui]
+      if (value != null) el.textContent = value
+    }
+    if (locale.ui.search_placeholder) search.placeholder = locale.ui.search_placeholder
+  }
 }
 
 function showBrand({ brand, wm, code, dir }) {
@@ -152,18 +149,13 @@ function showBrand({ brand, wm, code, dir }) {
 
 function show(locale) {
   if (!locale) return
+  if (!metrics) measure()
   current = locale
   const { code, name, native, dir } = locale
   setText(locale)
-  if (locale.ui) {
-    for (const el of uiLabels) {
-      const value = locale.ui[el.dataset.ui]
-      if (value != null) el.textContent = value
-    }
-    if (locale.ui.search_placeholder) search.placeholder = locale.ui.search_placeholder
-  }
   showBrand(locale)
-  fit(locale)
+  fitControls()
+  data.fitter.fit(metrics, initialCode, locale)
   document.title = locale.title
   for (const field of ['title', 'description']) {
     $(`meta[property="og:${field}"]`).content = $(`meta[name="twitter:${field}"]`).content = locale[field]
@@ -275,6 +267,7 @@ for (const tab of tabs) {
       item.setAttribute('aria-selected', active)
       document.getElementById(item.getAttribute('aria-controls')).hidden = !active
     }
+    measure()
   }
   tab.onkeydown = event => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
