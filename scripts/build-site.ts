@@ -1,7 +1,18 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import locales from "../www/data/locales.json";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { createTranslatorMcpServer } from "../src/mcp.ts";
+import { name, version, repository } from "../package.json";
+import sourceLocales from "../www/data/locales.json";
+
+const SITE_URL = (process.env.SITE_URL || "https://translator-agent-six.vercel.app").replace(/\/+$/, "");
+const locales = sourceLocales.map(locale => {
+  const { code } = locale;
+  const region = code === "ar" ? "AR" : code === "pt" ? "PT" : new Intl.Locale(code).maximize().region;
+  return { ...locale, ogLocale: `${code.split("-")[0]}_${region}` };
+});
 
 const start = performance.now();
 const { values } = parseArgs({
@@ -39,6 +50,59 @@ const showcase = ["en", "ja", "ar", "de", "fr", "es", "ko", "hi"];
 
 const pathFor = (code: string) => code === "en" ? "/" : `/${code}`;
 
+const urlFor = (code: string) => SITE_URL + pathFor(code);
+const imageAlt = "translator-agent: AI transcreation, not just translation across 70 languages";
+const alternateAttributes = [...locales.map(({ code }) => code), "x-default"].map(code => {
+  const url = urlFor(code === "x-default" ? "en" : code);
+  return `rel="alternate" hreflang="${code}" href="${Bun.escapeHTML(url)}"`;
+});
+const alternates = alternateAttributes.map(attrs => `<link ${attrs}>`).join("\n  ");
+const xmlLinks = alternateAttributes.map(attrs => `<xhtml:link ${attrs}/>`).join("\n    ");
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${locales.map(({ code }) => `  <url>
+    <loc>${Bun.escapeHTML(urlFor(code))}</loc>
+    ${xmlLinks}
+  </url>`).join("\n")}
+</urlset>\n`;
+const robots = ["*", "GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot"]
+  .map(bot => `User-agent: ${bot}\nAllow: /\n`).join("\n") +
+  `\nSitemap: ${SITE_URL}/sitemap.xml\n# llms.txt: ${SITE_URL}/llms.txt\n`;
+
+const description = "Culture-aware AI transcreation for websites in 70 languages. Adapt idioms, humor and local currency instead of translating word for word.";
+const faq = [
+  ["What is the difference between AI transcreation and literal translation?",
+    "Literal translation follows the source wording. AI transcreation rewrites idioms, jokes and currency examples so the message makes sense to local readers."],
+  ["How does translator-agent keep production builds offline and deterministic?",
+    "Translate changed segments once, review and commit the catalogs, then run verify and build against the same source. Rendering reads local files without model calls, payments or network access."],
+  ["How does translator-agent handle RTL mirroring, CJK, Thai, and German expansion without layout jitter?",
+    "Generated HTML sets lang and dir for RTL mirroring. Locale CSS selects fonts, line heights and word breaking. This demo also uses Pretext to fit CJK, Thai and longer German text into the original measured boxes before painting."],
+  ["How can AI agents use translator-agent through MCP or HTTP 402?",
+    "Run bunx translator-agent mcp for six local tools over stdio. On a payment-enabled HTTP server, inspect the 402 challenge and retry with an authorized payment proof."],
+  ["Which LLM providers and payment protocols does translator-agent support?",
+    "Use Anthropic, OpenAI or Google Gemini with your own key, or use the hosted API. Billing adapters cover provider webhooks, x402 and L402. The included payment simulations are for testing, not live settlement."],
+];
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [{
+    "@type": "SoftwareApplication", name, url: urlFor("en"), description,
+    applicationCategory: "DeveloperApplication", operatingSystem: "macOS, Linux, Windows",
+    softwareVersion: version, license: "https://opensource.org/licenses/MIT", codeRepository: repository.url,
+    offers: [
+      { "@type": "Offer", name: "Open source CLI (BYOK, provider fees separate)", price: "0", priceCurrency: "USD" },
+      { "@type": "Offer", name: "Hosted API per 1,000 word-locales", price: "0.10", priceCurrency: "USD" },
+    ],
+    featureList: ["Culture-aware AI transcreation", "Idiom and humor adaptation", "Local currency conversion",
+      "70 languages across 21 scripts", "Segment extraction from HTML (parse5 AST), JSON, Markdown and MDX",
+      "Deterministic QA gates", "Offline builds", "stdio MCP server", "Protocol-agnostic billing including HTTP 402"],
+  }, {
+    "@type": "FAQPage", inLanguage: "en",
+    mainEntity: faq.map(([question, text]) => ({
+      "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text },
+    })),
+  }],
+}).replaceAll("<", "\\u003c");
+
 function render(locale: typeof locales[number]) {
   const { code, native, name, dir, script } = locale;
   const details = [native === name ? null : name, code, script === name ? null : script, dir.toUpperCase()]
@@ -47,18 +111,121 @@ function render(locale: typeof locales[number]) {
     `<a href="${pathFor(item)}" data-code="${item}"${item === code ? ' aria-current="page"' : ''}>${item}</a>`
   ).join("");
   const values: Record<string, unknown> = {
-    ...locale, ...locale.texts, wordBreak: locale.wordBreak ?? "normal", details, entry, data, canonical: pathFor(code),
+    ...locale, ...locale.texts, wordBreak: locale.wordBreak ?? "normal", details, entry, data, canonical: urlFor(code),
+    image: `${SITE_URL}/og.png`, imageAlt,
   };
   return template.replace(/\{\{([\w-]+)\}\}/g, (_, key: string) => {
     if (key === "css") return css;
+    if (key === "alternates") return alternates;
+    if (key === "structuredData") return structuredData;
     if (key === "pills") return pills;
     if (values[key] == null) throw new Error(`Missing ${code} field ${key}`);
     return Bun.escapeHTML(String(values[key]));
   });
 }
 
+// Ask the real server for its public schemas without running tools or starting a subprocess.
+async function listTools() {
+  const server = createTranslatorMcpServer();
+  const client = new Client({ name: "site-builder", version });
+  const [local, remote] = InMemoryTransport.createLinkedPair();
+  try {
+    await server.connect(remote);
+    await client.connect(local);
+    return (await client.listTools()).tools;
+  } finally {
+    await client.close();
+    await server.close();
+  }
+}
+
+const tools = await listTools();
+const launch = { command: "bunx", args: [name, "mcp"] };
+const mcp = {
+  name, version, description, transport: "stdio", ...launch, tools, workspaceConfinement: "TRANSLATOR_MCP_ROOT",
+};
+const endpoint = "https://translate.translator-agent.com/api/translate-batch";
+const agent = {
+  name, version, description, url: urlFor("en"), documentationUrl: `${SITE_URL}/llms-full.txt`,
+  capabilities: { transcreation: true, offlineBuilds: true },
+  skills: [{ id: "transcreation", name: "AI transcreation", description, tags: ["localization", "i18n"] }],
+  interfaces: [
+    { type: "CLI", command: "bunx translator-agent" },
+    { type: "MCP", transport: "stdio", manifest: `${SITE_URL}/.well-known/mcp.json` },
+    { type: "HTTP", method: "POST", url: endpoint },
+  ],
+  paymentRails: ["BYOK", "provider webhooks", "x402", "L402"],
+  billing: "Hosted: $0.10 per 1,000 word-locales. Webhook and HTTP 402 adapters require configuration; included examples simulate payment.",
+};
+const brief = `# translator-agent
+
+> ${description}
+
+## CLI workflow
+
+- \`bunx translator-agent quote -s ./dist -l all --json\`: inspect cache misses and cost.
+- \`bunx translator-agent translate -s ./dist -l all --rail byok\`: update catalogs with your provider key.
+- \`bunx translator-agent verify -s ./dist\`: check the committed catalogs before release.
+- \`bunx translator-agent build -s ./dist -o ./translations\`: replace a dedicated output directory offline.
+- \`bunx translator-agent mcp\`: launch the stdio MCP server. Set TRANSLATOR_MCP_ROOT to the allowed workspace.
+
+## Hosted API and billing
+
+POST ${endpoint} with a bearer token. For the CLI, use --rail remote and set TRANSLATOR_API_KEY.
+${agent.billing} Protocols: ${agent.paymentRails.join(", ")}.
+
+## Resources
+
+- [Complete reference](${SITE_URL}/llms-full.txt)
+- [MCP manifest](${SITE_URL}/.well-known/mcp.json)
+- [Agent card](${SITE_URL}/.well-known/agent.json)
+- [GitHub](${repository.url})
+`;
+const full = `${brief}
+## CLI options
+
+Use -s for a source file or directory, --catalog for the catalog root (default: .translator), --json for automation and -l for comma-separated locale codes or all 69 targets. Quote and translate require -l and accept --refresh to bypass machine hits. Verify and build can discover locales from the catalogs.
+
+Translate accepts -p (anthropic, openai, google), -m (model), -c (concurrency), --rail (byok, remote, mock-provider, mock-x402, mock-l402), --api-url (trusted API base), --dry-run (no writes, spending or calls), --mock-llm (simulate output), --allow-review and --max-spend (USD quote cap, not a provider bill cap). Configure ANTHROPIC_API_KEY, OPENAI_API_KEY or GOOGLE_GENERATIVE_AI_API_KEY for BYOK.
+
+Build accepts -o for output, --middleware for locale negotiation and --allow-incomplete to permit missing catalogs. It writes locale CSS and HTML lang and dir attributes and copies assets. Verify first because build can fall back to source text.
+
+## Segment IR and hard QA gates
+
+Adapters extract HTML through a parse5 AST, JSON values and Markdown/MDX text. A segment stores id, file, kind (heading, body, cta, label, meta or attr), source, markup placeholders and optional context and maxChars. Cache keys include source, both locales, kind, matching glossary and voiceVersion. Review and commit .translator/manifest.json and .translator/catalog/*.json. Mark reviewed human edits with origin human and status ok.
+
+Verify checks placeholders, protected terms, URLs and HTML structure. Errors, stale translations and entries needing review fail CI. Warnings alone do not. Run verify and build offline with the same inputs.
+
+## MCP client setup
+
+\`\`\`json
+${JSON.stringify({ mcpServers: { [name]: launch } }, null, 2)}
+\`\`\`
+
+Paths stay inside TRANSLATOR_MCP_ROOT (default: working directory). The remote rail uses the hosted batch API; tools do not accept arbitrary API URLs. Results are JSON text.
+
+${tools.map(tool => `### ${tool.name}
+
+${tool.description}
+
+\`\`\`json
+${JSON.stringify(tool.inputSchema, null, 2)}
+\`\`\``).join("\n\n")}
+
+## Supported locales (English source plus 69 targets)
+
+${locales.map(({ code, name, script, dir }) => `- [${name} (${code})](${urlFor(code)}): ${script}, ${dir}`).join("\n")}
+`;
+
 await Promise.all([
   Bun.write(out + data, json),
+  Bun.write(`${out}/llms.txt`, brief),
+  Bun.write(`${out}/llms-full.txt`, full),
+  Bun.write(`${out}/.well-known/mcp.json`, JSON.stringify(mcp, null, 2)),
+  Bun.write(`${out}/.well-known/agent.json`, JSON.stringify(agent, null, 2)),
+  Bun.write(`${out}/og.png`, Bun.file("www/og.png")),
+  Bun.write(`${out}/robots.txt`, robots),
+  Bun.write(`${out}/sitemap.xml`, sitemap),
   Bun.write(`${out}/favicon.svg`, favicon),
   ...locales.map(locale => {
     const folder = locale.code === "en" ? out : `${out}/${locale.code}`;

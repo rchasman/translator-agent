@@ -26,7 +26,7 @@ function measure(locale, metrics) {
   // Scaling the available width inversely reuses the same prepared glyphs at every trial.
   return {
     ratio,
-    height: scale => layout(handle, width * reference / (size * scale), size * ratio * scale).height,
+    height: (scale, ratio) => layout(handle, width * reference / (size * scale), size * ratio * scale).height,
   }
 }
 
@@ -34,41 +34,60 @@ function elementIsHeading(id) {
   return id === 't-shift' || id === 't-how' || id === 't-proof'
 }
 
-function batch(metrics, locale) {
-  setLocale(locale.code)
-  return metrics.map(metric => measure(locale, metric))
+function largestScale(target, budget, ratio) {
+  if (target.height(1, ratio) <= budget) return 1
+  let low = .45
+  let high = 1
+  for (let i = 0; i < 10; i++) {
+    const mid = (low + high) / 2
+    if (target.height(mid, ratio) <= budget) low = mid
+    else high = mid
+  }
+  return low
 }
 
-export function fit(metrics, baseline, locale) {
-  const start = performance.now()
-  const bases = batch(metrics, baseline)
-  const targets = locale === baseline ? bases : batch(metrics, locale)
-  for (const [index, metric] of metrics.entries()) {
+export function fit(metrics, initialCode, locale) {
+  setLocale(locale.code)
+  let pending = []
+  for (const metric of metrics) {
     const { style } = metric.element
-    const base = bases[index]
-    const target = targets[index]
-    if (!base || !target || locale === baseline) {
-      style.minHeight = ''
-      style.removeProperty('--scale')
+    style.height = `${metric.boxHeight}px`
+    if (locale.code === initialCode) {
+      style.setProperty('--scale', '1')
+      style.removeProperty('--lh')
       continue
     }
-    const height = base.height(1)
-    // Compare equivalent line counts, not the extra leading required by taller scripts.
-    const budget = height * target.ratio / base.ratio
-    const natural = target.height(1)
-    let scale = 1
-    if (natural > budget + 1 || natural < budget * .92) {
-      let low = Math.max(13 / metric.size, .82)
-      let high = 1.08
-      for (let i = 0; i < 6; i++) {
-        const mid = (low + high) / 2
-        if (target.height(mid) <= budget + 1) low = mid
-        else high = mid
-      }
-      scale = low
+    // Resize creates new metrics, so confirmed browser fits expire with the box.
+    metric.fits ??= new Map()
+    const known = metric.fits.get(locale.code)
+    if (known) {
+      style.setProperty('--scale', known.scale.toFixed(4))
+      style.setProperty('--lh', String(known.ratio))
+      continue
     }
-    style.minHeight = `${height}px`
-    style.setProperty('--scale', scale)
+    const target = measure(locale, metric)
+    if (!target) continue
+    const budget = Math.max(16, metric.contentHeight - 2)
+    let ratio = target.ratio
+    let scale = largestScale(target, budget, ratio)
+    if (scale < .8 && ratio > 1.55) {
+      ratio = Math.max(1.35, ratio * .86)
+      scale = largestScale(target, budget, ratio)
+    }
+    style.setProperty('--scale', scale.toFixed(4))
+    style.setProperty('--lh', String(ratio))
+    const fit = { scale, ratio }
+    metric.fits.set(locale.code, fit)
+    pending.push({ element: metric.element, fit })
   }
-  return performance.now() - start
+
+  // Canvas and DOM can disagree at a line break, especially with fallback fonts.
+  // Batch reads before writes and correct only overflowing boxes before paint.
+  for (let step = .02; pending.length; step *= 2) {
+    pending = pending.filter(({ element, fit }) => fit.scale > .45 && element.scrollHeight > element.clientHeight)
+    for (const { element, fit } of pending) {
+      fit.scale = Math.max(.45, fit.scale - step)
+      element.style.setProperty('--scale', fit.scale.toFixed(4))
+    }
+  }
 }
