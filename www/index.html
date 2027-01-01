@@ -84,6 +84,22 @@
       </div>
       <p id="t-how-body">{{t-how-body}}</p>
     </section>
+    <section id="hosted-ci" class="workbench" dir="ltr" lang="en">
+      <h2>Hosted CI &amp; GitHub Actions</h2>
+      <p><strong>On every PR,</strong> see missing translations and the exact catalog quote in the Actions summary. Checks run on the runner without secrets or charges.</p>
+      <p><strong>After merge,</strong> one hosted key syncs all 69 targets in a reviewable PR. No provider keys to manage. Hosted translation costs $0.10 per 1,000 uncached word-locales, with a minimum of one word per five characters.</p>
+      <div class="terminal">
+        <pre translate="no"><code><span class="ps"></span>gh secret set TRANSLATOR_API_KEY</code></pre>
+        <button data-copy data-ui="copy">{{ui_copy}}</button>
+      </div>
+      <p>Paste your hosted key at the prompt. Allow Actions to create pull requests in repository settings. Save this workflow for <code>./content</code> and run it on <code>main</code> to start. The example rejects quotes over $5.</p>
+      <h3><code>.github/workflows/i18n.yml</code></h3>
+      <div class="terminal">
+        <pre translate="no" tabindex="0"><code>{{ciWorkflow}}</code></pre>
+        <button data-copy data-ui="copy">{{ui_copy}}</button>
+      </div>
+      <a href="https://github.com/rchasman/translator-agent#hosted-ci--github-actions">Setup, permissions and first sync</a>
+    </section>
     <section>
       <h2 id="t-proof">{{t-proof}}</h2>
       <p id="t-proof-body">{{t-proof-body}}</p>
@@ -139,7 +155,7 @@
 <span class="ps"></span>bunx translator-agent build -s ./dist -o ./out</code></pre>
           <button data-copy data-ui="copy">{{ui_copy}}</button>
         </div>
-        <div class="links"><a href="/.well-known/agent.json" data-ui="link_agent_card">{{ui_link_agent_card}}</a><a href="/llms.txt" translate="no">llms.txt</a><a href="/llms-full.txt" translate="no">llms-full.txt</a></div>
+        <div class="links"><a href="#hosted-ci" lang="en">GitHub Actions workflow</a><a href="/.well-known/agent.json" data-ui="link_agent_card">{{ui_link_agent_card}}</a><a href="/llms.txt" translate="no">llms.txt</a><a href="/llms-full.txt" translate="no">llms-full.txt</a></div>
       </div>
       <div role="tabpanel" id="cli" aria-labelledby="tab-cli" tabindex="0" hidden>
         <p data-ui="cli_intro">{{ui_cli_intro}}</p>
