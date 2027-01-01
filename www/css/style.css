@@ -60,15 +60,22 @@ nav a[aria-current=page]::after, [role=tab][aria-selected=true]::after {
   width: 4px; height: 4px; border-radius: 50%; background: var(--accent);
 }
 .icon-link { display: grid; place-items: center; color: var(--muted); flex: none; height: 44px; }
-#all { flex: none; min-width: 44px; font: 13px/1.5 var(--mono); }
+#all {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; height: 100%; min-width: 44px; padding: 0 8px; border-radius: 0;
+  font: 13px/1 var(--mono); color: var(--ink);
+}
+#all::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); flex: none; }
+#all:hover { background: rgba(255, 255, 255, 0.04); }
+#all:active { transform: none; box-shadow: none; background: rgba(255, 255, 255, 0.07); }
 #status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
-#all, .controls button, .terminal button, dialog form button {
+.controls button, .terminal button, dialog form button {
   background: var(--key); border: 1px solid var(--hairline); box-shadow: var(--bevel);
 }
-#all:hover, .controls button:hover, .terminal button:hover, dialog form button:hover {
+.controls button:hover, .terminal button:hover, dialog form button:hover {
   background-color: rgba(255, 255, 255, 0.04); border-color: var(--hairline-strong);
 }
-#all:active, .controls button:active, .terminal button:active, dialog form button:active {
+.controls button:active, .terminal button:active, dialog form button:active {
   box-shadow: var(--bevel-press);
 }
 kbd { font: 12px var(--mono); color: var(--muted); }
@@ -189,6 +196,18 @@ input { padding: 8px 10px; border-radius: 3px; background: var(--well); border: 
 @media (max-width: 820px) {
   nav, .controls small { display: none; }
   #nav { padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); gap: 8px; }
+  .controls {
+    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 2; gap: 0; padding: 3px;
+    background: rgba(18, 18, 20, 0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid var(--hairline-strong); border-radius: 3px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    transition: opacity 120ms ease-out;
+  }
+  .controls button { background: none; border: 0; box-shadow: none; width: 54px; height: 44px; border-radius: 2px; }
+  .controls button + button { border-left: 1px solid var(--hairline); border-radius: 0 2px 2px 0; }
+  html:has(dialog[open]) .controls { opacity: 0; pointer-events: none; }
+  footer { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   .controls button, #all, .terminal button, .icon-link, form button, input, .brand { min-height: 44px; min-width: 44px; }
   main { width: calc(100% - 40px); }
   .terminal { padding: 10px; }
