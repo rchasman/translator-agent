@@ -42,7 +42,6 @@ main { max-width: 46rem; width: calc(100% - 3rem); margin: auto; font-family: va
 }
 bdi { color: var(--fg); font-weight: 600; }
 small { font-size: 12px; }
-#timing { font: 12px var(--mono); color: var(--accent); }
 .controls { gap: 6px; flex: none; }
 .controls small { margin-right: 10px; }
 .controls button { font-size: 18px; line-height: 1; color: var(--fg); width: 38px; height: 36px; padding: 0; }

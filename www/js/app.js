@@ -54,11 +54,10 @@ function load() {
     import('./pretext-fit.js'),
   ]).then(([locales, fitter]) => {
     data = { locales, fitter }
-    $('#timing').textContent = '70 languages · instant'
     return data
   }).catch(() => {
     loading = undefined
-    $('#timing').textContent = 'Languages unavailable. Try again.'
+    $('#status').textContent = 'Languages unavailable. Try again.'
   })
 }
 
@@ -70,8 +69,7 @@ for (const area of [$('#nav'), $('.strip')]) {
 
 function fit(locale) {
   if (!metrics.length) return
-  const ms = data.fitter.fit(metrics, data.locales[0], locale)
-  $('#timing').textContent = `${ms.toFixed(1)}ms · no forced reflows`
+  data.fitter.fit(metrics, data.locales[0], locale)
 }
 
 function updateURL(path) {
