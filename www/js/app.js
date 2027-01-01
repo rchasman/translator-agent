@@ -1,282 +1,229 @@
-// translator-agent — instant language morphing
-// Pretext measures ALL locales without DOM reflow. Pure canvas + arithmetic. Fast.
-import { prepare, layout } from '@chenglou/pretext'
+const $ = selector => document.querySelector(selector)
+const root = document.documentElement
+const main = $('main')
+const dialog = $('#locale-modal')
+const search = $('input')
+const results = $('#results')
+const nav = $('#nav nav')
+const pills = [...nav.children].slice(0, 8)
+const texts = [...main.querySelectorAll('[id^="t-"]')]
+let current
+let loading
+let data
+let extra = nav.children[pills.length]
+let historyTimer
+let viewportWidth
+let columnWidth
+let metrics = []
+let resizeTimer
 
-const RTL = new Set(['ar', 'he', 'fa', 'ur'])
-const PREFIX = 't-'
-const MAX_GROWTH = 1.6
-const CANDIDATES = [
-  'ja', 'ar', 'de', 'fr', 'ko', 'pt-BR', 'zh-CN', 'es', 'hi', 'ru',
-  'th', 'vi', 'it', 'nl', 'tr', 'pl', 'sv', 'uk', 'el', 'cs',
-  'id', 'ms', 'fil', 'my', 'bn', 'ta', 'te', 'mr', 'gu', 'kn',
-  'ml', 'pa', 'ur', 'fa', 'he', 'kk', 'uz', 'pt', 'ca', 'gl',
-  'da', 'no', 'fi', 'is', 'sk', 'hu', 'ro', 'bg', 'hr', 'sr',
-  'sl', 'lt', 'lv', 'et', 'ga', 'sw', 'am', 'ha', 'yo', 'zu',
-  'af', 'km', 'lo', 'ne', 'si', 'ka', 'az', 'mn',
-]
-
-const GFONTS = {
-  ja: 'Noto+Sans+JP:wght@400;700', ko: 'Noto+Sans+KR:wght@400;700',
-  ar: 'Noto+Naskh+Arabic:wght@400;700', he: 'Noto+Sans+Hebrew:wght@400;700',
-  'zh-CN': 'Noto+Sans+SC:wght@400;700', 'zh-TW': 'Noto+Sans+TC:wght@400;700',
-  hi: 'Noto+Sans+Devanagari:wght@400;700', bn: 'Noto+Sans+Bengali:wght@400;700',
-  ta: 'Noto+Sans+Tamil:wght@400;700', th: 'Noto+Sans+Thai:wght@400;700',
-  am: 'Noto+Sans+Ethiopic:wght@400;700', ka: 'Noto+Sans+Georgian:wght@400;700',
-  km: 'Noto+Sans+Khmer:wght@400;700', my: 'Noto+Sans+Myanmar:wght@400;700',
-  si: 'Noto+Sans+Sinhala:wght@400;700',
-}
-
-const state = { locales: [], index: 0, texts: {}, fits: {}, heights: {} }
-
-// --- helpers ---
-
-const translatableEls = (root = document) =>
-  [...root.querySelectorAll('[id]')].filter(el => el.id.startsWith(PREFIX))
-
-const extractTexts = doc =>
-  translatableEls(doc).reduce((acc, el) => ({ ...acc, [el.id]: el.innerHTML }), {})
-
-const toPlain = html => {
-  const d = document.createElement('div')
-  d.innerHTML = html
-  return d.textContent || ''
-}
-
-const basePath = () =>
-  (document.documentElement.lang || 'en') === 'en' ? '.' : '..'
-
-const localePath = locale =>
-  locale === 'en' ? `${basePath()}/index.html` : `${basePath()}/${locale}/index.html`
-
-// --- font loading ---
-
-const loadFont = async locale => {
-  const spec = GFONTS[locale]
-  if (!spec) return
-  const link = document.createElement('link')
-  link.rel = 'stylesheet'
-  link.href = `https://fonts.googleapis.com/css2?family=${spec}&display=swap`
-  document.head.appendChild(link)
-}
-
-// --- discovery ---
-
-const fetchLocale = async locale => {
-  try {
-    const res = await fetch(localePath(locale))
-    if (!res.ok) return null
-    const doc = new DOMParser().parseFromString(await res.text(), 'text/html')
-    state.texts[locale] = extractTexts(doc)
-    return locale
-  } catch { return null }
-}
-
-const discover = async () => {
-  const lang = document.documentElement.lang || 'en'
-  state.texts[lang] = extractTexts(document)
-  const found = (await Promise.all(CANDIDATES.map(fetchLocale))).filter(Boolean)
-  state.locales = [lang, ...found.filter(l => l !== lang)]
-  state.index = 0
-}
-
-// --- pretext measurement: no DOM reflows, pure canvas + arithmetic ---
-
-const pretextMeasure = (text, fontWeight, fontFamily, size, width, lhRatio) => {
-  const font = `${fontWeight} ${size}px ${fontFamily}`
-  const p = prepare(text, font)
-  return layout(p, width, size * lhRatio).height
-}
-
-const precompute = () => {
-  const els = translatableEls()
-  const t0 = performance.now()
-
-  // one DOM read per element to snapshot geometry + typography
-  const info = els.map(el => {
-    const cs = getComputedStyle(el)
-    const fontSize = parseFloat(cs.fontSize)
-    return {
-      id: el.id,
-      enHeight: el.offsetHeight,
-      fontSize,
-      lhRatio: parseFloat(cs.lineHeight) / fontSize,
-      fontWeight: cs.fontWeight,
-      fontFamily: cs.fontFamily,
-      width: el.clientWidth,
+// Only read typography after the browser delivers layout, never during a swap.
+const observer = new ResizeObserver(entries => {
+  let changed = false
+  for (const { target, contentRect: { width } } of entries) {
+    if (target === root && viewportWidth !== width) {
+      viewportWidth = width
+      changed = true
+    } else if (target === main && columnWidth !== width) {
+      columnWidth = width
+      changed = true
     }
-  })
-
-  // all measurement from here is pretext — zero DOM reflows
-  info.map(({ id, enHeight, fontSize, lhRatio, fontWeight, fontFamily, width }) => {
-    // measure every locale at natural font-size
-    const localeHeights = {}
-    state.locales.map(locale => {
-      const texts = state.texts[locale]
-      if (!texts?.[id]) return
-      try {
-        localeHeights[locale] = pretextMeasure(toPlain(texts[id]), fontWeight, fontFamily, fontSize, width, lhRatio)
-      } catch {}
-    })
-
-    // container = capped max
-    const cap = Math.ceil(enHeight * MAX_GROWTH)
-    const maxNatural = Math.max(...Object.values(localeHeights), enHeight)
-    const containerH = Math.min(maxNatural, cap)
-    state.heights[id] = containerH
-
-    // fit each locale: proportional correction (2-3 prepare() calls, not 20)
-    state.locales.map(locale => {
-      const texts = state.texts[locale]
-      if (!texts?.[id]) return
-      const naturalH = localeHeights[locale]
-      if (!naturalH || Math.abs(naturalH - containerH) < 4) return
-
-      if (!state.fits[locale]) state.fits[locale] = {}
-      const plain = toPlain(texts[id])
-
-      // proportional guess + correction — much faster than binary search
-      let fs = fontSize * (containerH / naturalH)
-
-      // clamp: don't let typography get absurd — max 1.3x grow, min 0.65x shrink
-      fs = Math.max(fontSize * 0.65, Math.min(fs, fontSize * 1.3))
-
-      let h = pretextMeasure(plain, fontWeight, fontFamily, fs, width, lhRatio)
-      if (Math.abs(h - containerH) > 4) {
-        fs = Math.max(fontSize * 0.65, Math.min(fs * (containerH / h), fontSize * 1.3))
-        h = pretextMeasure(plain, fontWeight, fontFamily, fs, width, lhRatio)
-      }
-      if (Math.abs(h - containerH) > 4) {
-        fs = Math.max(fontSize * 0.65, Math.min(fs * (containerH / h), fontSize * 1.3))
-      }
-
-      // 8% safety margin for canvas→CSS rendering divergence
-      state.fits[locale][id] = Math.floor(fs * 0.92 * 10) / 10
-    })
-  })
-
-  // lock heights
-  els.map(el => {
-    el.style.height = `${state.heights[el.id]}px`
-    el.style.overflow = 'hidden'
-  })
-
-  const pretextMs = performance.now() - t0
-
-  // DOM verification pass — catch any pretext mismatches, shrink until they fit
-  const probe = document.createElement('div')
-  probe.style.cssText = 'position:absolute;visibility:hidden;top:-9999px;left:0;'
-  document.body.appendChild(probe)
-
-  info.map(({ id, fontSize, lhRatio, fontWeight, fontFamily, width }) => {
-    const containerH = state.heights[id]
-    const baseCss = `width:${width}px;font-family:${fontFamily};font-weight:${fontWeight};line-height:${lhRatio};letter-spacing:0;`
-
-    state.locales.map(locale => {
-      const texts = state.texts[locale]
-      if (!texts?.[id]) return
-      const fs = state.fits[locale]?.[id] || fontSize
-
-      probe.style.cssText = `position:absolute;visibility:hidden;top:-9999px;left:0;${baseCss}font-size:${fs}px;`
-      probe.innerHTML = texts[id]
-
-      let size = fs
-      while (probe.offsetHeight > containerH && size > 6) {
-        size *= 0.93
-        probe.style.fontSize = `${size}px`
-      }
-
-      if (size !== fs) {
-        if (!state.fits[locale]) state.fits[locale] = {}
-        state.fits[locale][id] = Math.floor(size * 10) / 10
-      }
-    })
-  })
-
-  document.body.removeChild(probe)
-  console.log(`precompute: ${state.locales.length} locales × ${els.length} elements — pretext ${pretextMs.toFixed(0)}ms, total ${(performance.now() - t0).toFixed(0)}ms`)
-}
-
-// --- transition: instant swap ---
-
-const transitionTo = index => {
-  const locale = state.locales[index]
-  if (!locale || !state.texts[locale]) return
-
-  state.index = index
-  const texts = state.texts[locale]
-  const fits = state.fits[locale] || {}
-  const isRTL = RTL.has(locale)
-
-  document.documentElement.lang = locale
-
-  translatableEls()
-    .filter(el => texts[el.id] != null)
-    .map(el => {
-      el.innerHTML = texts[el.id]
-      el.style.fontSize = fits[el.id] ? `${fits[el.id]}px` : ''
-      el.dir = isRTL ? 'rtl' : ''
-      el.style.textAlign = isRTL ? 'right' : ''
-    })
-
-  const url = new URL(location.href)
-  if (locale === 'en') url.searchParams.delete('locale')
-  else url.searchParams.set('locale', locale)
-  history.replaceState(null, '', url)
-
-  updateBar()
-}
-
-// --- ui ---
-
-const buildBar = () => {
-  const bar = document.getElementById('locale-bar')
-  if (!bar) return
-  bar.innerHTML = state.locales
-    .map((l, i) => `<button class="lp${i === state.index ? ' active' : ''}" data-i="${i}">${l}</button>`)
-    .join('')
-  bar.addEventListener('click', e => {
-    const btn = e.target.closest('[data-i]')
-    if (!btn) return
-    e.stopPropagation()
-    transitionTo(parseInt(btn.dataset.i, 10))
-  })
-}
-
-const updateBar = () =>
-  [...document.querySelectorAll('.lp')].map((p, i) => p.classList.toggle('active', i === state.index))
-
-// --- input ---
-
-const setupInput = () => {
-  const cycle = d => transitionTo((state.index + d + state.locales.length) % state.locales.length)
-  document.addEventListener('keydown', e => {
-    if (e.code === 'Space' || e.code === 'ArrowRight' || e.key === 'l' || e.key === 'j') { e.preventDefault(); cycle(1) }
-    else if (e.code === 'ArrowLeft' || e.key === 'h' || e.key === 'k') { e.preventDefault(); cycle(-1) }
-    else if (e.code === 'Escape' || e.key === 'q') { e.preventDefault(); transitionTo(0) }
-  })
-}
-
-// --- init ---
-
-const init = async () => {
-  await discover()
-  if (state.locales.length <= 1) return
-
-  await Promise.all(state.locales.map(loadFont))
-  await document.fonts.ready
-
-  precompute()
-  buildBar()
-  setupInput()
-  document.getElementById('hint')?.classList.add('visible')
-
-  const urlLocale = new URL(location.href).searchParams.get('locale')
-  if (urlLocale) {
-    const idx = state.locales.indexOf(urlLocale)
-    if (idx >= 0) transitionTo(idx)
   }
+  if (!changed || !columnWidth) return
+  metrics = texts.map(element => {
+    const style = getComputedStyle(element)
+    const scale = Number(element.style.getPropertyValue('--scale')) || 1
+    const size = parseFloat(style.fontSize) / scale
+    return { element, width: columnWidth, size,
+      fontWeight: style.fontWeight, tracking: Number(style.getPropertyValue('--tracking')) }
+  })
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(() => {
+    if (current) fit(current)
+  }, 100)
+})
+observer.observe(main)
+observer.observe(root)
 
-  document.body.classList.add('ready')
+function load() {
+  return loading ??= Promise.all([
+    fetch($('meta[name="ta-locales"]').content).then(response => {
+      if (!response.ok) throw new Error('Locales unavailable')
+      return response.json()
+    }),
+    import('./pretext-fit.js'),
+  ]).then(([locales, fitter]) => {
+    data = { locales, fitter }
+    $('#timing').textContent = '70 languages · instant'
+    return data
+  }).catch(() => {
+    loading = undefined
+    $('#timing').textContent = 'Languages unavailable. Try again.'
+  })
 }
 
-init()
+for (const area of [$('#nav'), $('.strip')]) {
+  area.addEventListener('pointerover', load)
+  area.addEventListener('focusin', load)
+  area.addEventListener('touchstart', load, { passive: true })
+}
+
+function fit(locale) {
+  if (!metrics.length) return
+  const ms = data.fitter.fit(metrics, data.locales[0], locale)
+  $('#timing').textContent = `${ms.toFixed(1)}ms · no forced reflows`
+}
+
+function updateURL(path) {
+  $('link[rel="canonical"]').href = path
+  clearTimeout(historyTimer)
+  historyTimer = setTimeout(() => {
+    const url = new URL(location.href)
+    url.pathname = path
+    url.searchParams.delete('locale')
+    try {
+      history.replaceState(null, '', url)
+    } catch {
+      // Safari may rate-limit history changes. The current locale stays usable.
+    }
+  }, 150)
+}
+
+function show(locale) {
+  if (!locale) return
+  current = locale
+  const { code, name, native, dir, script } = locale
+  root.lang = code
+  root.dir = dir
+  document.title = locale.title
+  $('meta[name="description"]').content = locale.description
+  main.style.setProperty('--locale-font', locale.fontStack)
+  main.style.setProperty('--locale-lh', locale.lineHeight)
+  main.style.setProperty('--locale-wb', locale.wordBreak || 'normal')
+  for (const element of texts) element.textContent = locale.texts[element.id]
+  $('#language bdi').lang = code
+  $('#language bdi').textContent = native
+  $('#language span').textContent = [name === native ? null : name, code, script === name ? null : script, dir.toUpperCase()]
+    .filter(Boolean).map(part => ` · ${part}`).join('')
+  const path = code === 'en' ? '/' : `/${code}`
+  const featured = pills.some(pill => pill.dataset.code === code)
+  if (!featured) {
+    if (!extra) {
+      extra = document.createElement('a')
+      nav.append(extra)
+    }
+    extra.textContent = extra.dataset.code = code
+    extra.href = path
+  }
+  if (extra) extra.hidden = featured
+  for (const pill of nav.children) {
+    if (pill.dataset.code === code) pill.setAttribute('aria-current', 'page')
+    else pill.removeAttribute('aria-current')
+  }
+  $('#status').textContent = `Language changed to ${name}`
+  fit(locale)
+  updateURL(path)
+}
+
+async function switchTo(code) {
+  const loaded = await load()
+  show(loaded?.locales.find(locale => locale.code === code))
+}
+
+async function cycle(step) {
+  const loaded = await load()
+  if (!loaded) return
+  const { locales } = loaded
+  const index = locales.findIndex(locale => locale.code === root.lang)
+  show(locales[(index + step + locales.length) % locales.length])
+}
+
+function filter() {
+  const query = search.value.trim().toLowerCase()
+  for (const row of results.children) row.hidden = !row.dataset.search.includes(query)
+  $('#empty').hidden = !!results.querySelector('button:not([hidden])')
+}
+
+async function openPicker() {
+  const loaded = await load()
+  if (!loaded) return
+  const { locales } = loaded
+  if (!results.children.length) {
+    for (const { code, native, name, script, dir } of locales) {
+      const row = document.createElement('button')
+      row.dataset.code = code
+      row.dataset.search = [code, native, name, script, dir].join(' ').toLowerCase()
+      row.innerHTML = '<small></small><div><bdi></bdi><span></span></div><small></small>'
+      row.firstElementChild.textContent = code
+      row.querySelector('bdi').lang = code
+      row.querySelector('bdi').textContent = native
+      row.querySelector('span').textContent = name
+      row.lastElementChild.textContent = script + (dir === 'rtl' ? ' · RTL' : '')
+      results.append(row)
+    }
+  }
+  for (const row of results.children) row.setAttribute('aria-pressed', row.dataset.code === root.lang)
+  search.value = ''
+  filter()
+  dialog.showModal()
+  results.scrollTop = 0
+}
+
+search.oninput = filter
+search.onkeydown = event => {
+  if (event.isComposing || event.key !== 'Enter') return
+  event.preventDefault()
+  results.querySelector('button:not([hidden])')?.click()
+}
+dialog.onclick = event => {
+  if (event.target === dialog) dialog.close()
+}
+$('#all').onclick = openPicker
+$('#prev').onclick = () => cycle(-1)
+$('#next').onclick = () => cycle(1)
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-code]')
+  if (!button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  dialog.close()
+  const code = button.dataset.code
+  const href = button.getAttribute('href')
+  load().then(loaded => {
+    const locale = loaded?.locales.find(item => item.code === code)
+    if (locale) show(locale)
+    else if (href) location.href = href
+  })
+})
+
+document.addEventListener('keydown', event => {
+  if (dialog.open || event.metaKey || event.ctrlKey || event.altKey || event.isComposing ||
+      event.target.closest('button, a, input, textarea, select, [contenteditable]')) return
+  if ([' ', 'ArrowRight', 'l', 'j'].includes(event.key)) cycle(1)
+  else if (['ArrowLeft', 'h', 'k'].includes(event.key)) cycle(-1)
+  else if (['Escape', 'q'].includes(event.key)) switchTo('en')
+  else if (event.key === '/') openPicker()
+  else return
+  event.preventDefault()
+})
+
+for (const button of document.querySelectorAll('[data-copy]')) {
+  let timer
+  button.onclick = async () => {
+    clearTimeout(timer)
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy)
+      button.textContent = 'Copied'
+      button.classList.add('copied')
+    } catch {
+      button.textContent = 'Copy failed'
+    }
+    $('#status').textContent = button.textContent
+    timer = setTimeout(() => {
+      button.textContent = 'Copy'
+      button.classList.remove('copied')
+    }, 1600)
+  }
+}
+
+const requested = new URL(location.href).searchParams.get('locale')
+if (requested) switchTo(requested)
