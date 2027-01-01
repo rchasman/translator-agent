@@ -8,12 +8,17 @@ import { writeResults } from "./writer.ts";
 import { resolveModel, type ProviderConfig } from "./provider.ts";
 import { resolveLocales, ALL_LOCALES } from "./locales.ts";
 
-const providerKeys = {
-  anthropic: "ANTHROPIC_API_KEY",
-  openai: "OPENAI_API_KEY",
-  google: "GOOGLE_GENERATIVE_AI_API_KEY",
-};
-const hasKeys = () => Object.values(providerKeys).some((key) => process.env[key]?.trim());
+import {
+  hasKeys,
+  jsonText,
+  projectOptions,
+  providerKeys,
+  railSchema,
+  startMcpServer,
+  translateSummary,
+} from "./mcp.ts";
+import { buildProject, quoteProject, verifyProject, type TranslationMode } from "./pipeline.ts";
+
 const detectProvider = (): ProviderConfig["provider"] => {
   if (process.env.ANTHROPIC_API_KEY?.trim()) return "anthropic";
   if (process.env.OPENAI_API_KEY?.trim()) return "openai";
@@ -52,45 +57,44 @@ const parseLocales = (value: string): string => {
 
 const HELP_AFTER = `
 Examples:
+  $ translator-agent quote -s ./dist -l fr,de,ja --json
+  $ translator-agent translate -s ./dist -l fr,de,ja --max-spend 1
+  $ translator-agent verify -s ./dist
+  $ translator-agent build -s ./dist -o ./translations --middleware
+  $ translator-agent mcp
+
+Legacy one-step translation:
   $ translator-agent -s ./src/messages/en.json -l fr,de,ja
   $ translator-agent -s ./dist -l all
-  $ translator-agent -s ./content -l ar,he -p openai
-
-  In your build pipeline:
-    "postbuild": "bunx translator-agent -s ./dist -l all -o ./public/locales"
-
-How it works:
-  Point at a JSON file → translates the values, outputs translated JSON.
-  Point at a directory → clones the entire tree per locale. Translates
-  .json, .md, .html files. Copies everything else (CSS, JS, images) as-is.
-
-  Have API keys? Your provider bills you directly.
-  No keys? The hosted service requires an x402-compatible wallet
-  for USDC payments. The CLI reports payment requests.
 
 Environment:
   ANTHROPIC_API_KEY              Anthropic (default)
   OPENAI_API_KEY                 OpenAI
   GOOGLE_GENERATIVE_AI_API_KEY   Google Gemini
-
-This is not translation — it's transcreation. Your jokes land in
-Japanese, your currency formats in euros, your tone adapts to each
-culture. The LLM does all the work.
 `;
 
 const program = new Command()
   .name("translator-agent")
-  .description("Making global-first websites possible.\n\n  Point at your build, get parallel culture-aware translations into any locale.")
+  .enablePositionalOptions()
+  .description(
+    "Making global-first websites possible.\n\n  Point at your build, get parallel culture-aware translations into any locale."
+  )
   .version("0.1.0")
   .addHelpText("after", HELP_AFTER)
-  .requiredOption("-s, --source <path>", "source directory or file to translate")
-  .requiredOption("-l, --locales <locales>", 'target locales, comma-separated or "all" for 69 locales (70 languages with English)', parseLocales)
+  .option("-s, --source <path>", "source directory or file to translate")
+  .option(
+    "-l, --locales <locales>",
+    'target locales, comma-separated or "all" for 69 locales (70 languages with English)',
+    parseLocales
+  )
   .option("-o, --output <path>", "output directory", "./translations")
   .option("-p, --provider <name>", "anthropic | openai | google", parseProvider)
   .option("-m, --model <id>", "model override (e.g. claude-sonnet-5-6, gpt-6.1-terra, gemini-helium)")
   .option("-c, --concurrency <n>", "max parallel LLM calls", parseConcurrency, 10)
   .option("--api-url <url>", "force hosted translation at this URL")
   .action(async (opts: CliOptions) => {
+    if (!opts.source) program.error("Required option '-s, --source <path>' not specified.");
+    if (!opts.locales) program.error("Required option '-l, --locales <locales>' not specified.");
     const sourceDir = resolve(opts.source);
     const outputDir = resolve(opts.output);
     const locales = resolveLocales(opts.locales);
@@ -102,7 +106,7 @@ const program = new Command()
     }
 
     if (opts.locales === "all") {
-      console.log(`\n🌍 All languages mode — ${ALL_LOCALES.length} locales`);
+      console.log(`\n🌍 All languages mode: ${ALL_LOCALES.length} locales`);
     }
 
     if (useRemote) {
@@ -118,7 +122,7 @@ const program = new Command()
     }
 
     const modeLabel = staticFiles.length > 0 ? "Full site" : "Single file";
-    console.log(`${modeLabel} — ${translatable.length} translatable, ${staticFiles.length} static`);
+    console.log(`${modeLabel}: ${translatable.length} translatable, ${staticFiles.length} static`);
     console.log(`Translating to ${locales.length} locale(s): ${locales.join(", ")}`);
 
     if (staticFiles.length > 0) {
@@ -167,7 +171,12 @@ const program = new Command()
     const completeLocales = locales.filter((locale) => !failedLocales.has(locale));
     if (!results.length || !completeLocales.length) return;
     const completeResults = results.filter(({ locale }) => !failedLocales.has(locale));
-    const { translated, copied, middleware } = await writeResults(completeResults, staticFiles, outputDir, completeLocales);
+    const { translated, copied, middleware } = await writeResults(
+      completeResults,
+      staticFiles,
+      outputDir,
+      completeLocales
+    );
     const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
 
     console.log(`\nDone in ${elapsed}s`);
@@ -176,9 +185,140 @@ const program = new Command()
       console.log(`  ${copied} static files copied`);
     }
     if (middleware) {
-      console.log(`  Generated middleware.ts — deploy to Vercel for automatic locale detection`);
+      console.log(`  Generated middleware.ts: deploy to Vercel for automatic locale detection`);
     }
     console.log(`  Output: ${outputDir}`);
   });
 
-await program.parseAsync();
+type ProjectFlags = {
+  source: string;
+  catalog?: string;
+  locales?: string;
+  json?: boolean;
+  refresh?: boolean;
+};
+
+function projectCommand(name: string, description: string, requireLocales = false) {
+  const command = program
+    .command(name)
+    .description(description)
+    .requiredOption("-s, --source <path>", "source directory or file")
+    .option("--catalog <dir>", "catalog root (default: .translator beside source files)")
+    .option("--json", "print machine-readable JSON");
+  const locales = "-l, --locales <locales>";
+  const help = 'comma-separated locale tags or "all"';
+  return requireLocales
+    ? command
+        .requiredOption(locales, help, parseLocales)
+        .option("--refresh", "ignore cached machine translations")
+    : command.option(locales, help, parseLocales);
+}
+
+function project(flags: ProjectFlags) {
+  return projectOptions({ ...flags, catalogDir: flags.catalog });
+}
+
+projectCommand("quote", "Price uncached segments without translating", true).action(
+  async (flags: ProjectFlags) => {
+    const result = await quoteProject(project(flags));
+    console.log(
+      flags.json
+        ? jsonText(result)
+        : `${result.hits} hits, ${result.misses} misses, ${result.missWords}/${result.totalWords} word-locales to translate: $${result.costUsd}`
+    );
+  }
+);
+
+type TranslateFlags = ProjectFlags &
+  Omit<CliOptions, "output" | "locales"> & {
+    rail?: TranslationMode;
+    dryRun?: boolean;
+    maxSpend?: string;
+    mockLlm?: boolean;
+    allowReview?: boolean;
+  };
+
+projectCommand("translate", "Translate cache misses and save catalogs", true)
+  .option("--rail <mode>", railSchema.options.join(" | "), (value) => {
+    const parsed = railSchema.safeParse(value);
+    if (!parsed.success) throw new InvalidArgumentError(`Expected ${railSchema.options.join(" | ")}.`);
+    return parsed.data;
+  })
+  .option("--api-url <url>", "send batches to this API")
+  .option("-p, --provider <name>", "anthropic | openai | google", parseProvider)
+  .option("-m, --model <id>", "model override")
+  .option("-c, --concurrency <n>", "max parallel LLM calls", parseConcurrency, 4)
+  .option("--dry-run", "plan without writes, calls or spending")
+  .option("--max-spend <usd>", "reject quotes above this USD amount")
+  .option("--mock-llm", "use the local mock model")
+  .option("--allow-review", "exit successfully even when translations need review")
+  .action(async (flags: TranslateFlags) => {
+    const { rail, provider, model, concurrency, apiUrl, dryRun, mockLlm, maxSpend } = flags;
+    const result = await translateSummary({
+      ...project(flags),
+      rail,
+      provider,
+      model,
+      concurrency,
+      apiUrl,
+      dryRun,
+      mockLlm: Boolean(mockLlm),
+      maxSpendUsd: maxSpend,
+    });
+    if (result.needsReview > 0 && !flags.allowReview) process.exitCode = 1;
+    console.log(
+      flags.json
+        ? jsonText(result)
+        : `${result.quote.hits} hits, ${result.quote.misses} misses, quote $${result.quote.costUsd}, ${result.calls} calls, ${result.translated} translated, ${result.needsReview} need review, spent $${result.spentUsd}`
+    );
+  });
+
+projectCommand("build", "Render catalogs offline into a dedicated output directory")
+  .option("-o, --output <path>", "output directory", "./translations")
+  .option("--middleware", "generate locale detection middleware")
+  .option("--allow-incomplete", "allow a build without any catalogs")
+  .action(
+    async (flags: ProjectFlags & { output: string; middleware?: boolean; allowIncomplete?: boolean }) => {
+      const result = await buildProject({
+        ...project(flags),
+        outputDir: flags.output,
+        generateMiddleware: flags.middleware,
+        allowIncomplete: Boolean(flags.allowIncomplete),
+      });
+      console.log(
+        flags.json
+          ? jsonText(result)
+          : `${result.translated} files translated, ${result.copied} copied to ${result.outputDir}`
+      );
+    }
+  );
+
+projectCommand("verify", "Check catalogs against the source and fail on QA errors").action(
+  async (flags: ProjectFlags) => {
+    const result = await verifyProject(project(flags));
+    if (!result.ok) process.exitCode = 1;
+    console.log(
+      flags.json
+        ? jsonText(result)
+        : [
+            `${result.passed} passed, ${result.failed} failed, ${result.stale} stale, ${result.needsReview} need review`,
+            ...result.errors,
+            ...result.warnings,
+          ].join("\n")
+    );
+  }
+);
+
+program
+  .command("mcp")
+  .description("Start the MCP server on stdio")
+  .action(async () => {
+    await startMcpServer();
+  });
+
+try {
+  await program.parseAsync();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+}

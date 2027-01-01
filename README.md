@@ -1,108 +1,77 @@
 # translator-agent
 
-The $10,000 localization problem, solved in 90 seconds.
+Translate HTML, Markdown, MDX and JSON into one or more locales. Commit the translations alongside the source, then build localized files offline. Use `-l all` for 69 targets, or specify a list such as `fr,ja,ar`.
 
-Companies pay agencies $0.10–0.25 per word to localize their sites. A 5,000-word site into 10 languages costs $5,000–12,000 and takes 2–4 weeks. Every time you change a headline, the meter restarts.
+## Production workflow
 
-Ship in **70 languages** during your build step: keep your English original and generate 69 target locales with one command:
-
-```bash
-bunx translator-agent -s ./dist -l all
-```
-
-No agency. No spreadsheets. No vendor lock-in. No signup. Your keys, your build, your languages.
-
-> **You're reading the proof.** This README was translated by running `bunx translator-agent -s README.md -l all`. Go read the [Japanese version](./translations/ja/README.md) — it didn't just translate "the meter restarts," it replaced it with a Japanese business idiom. The [German version](./translations/de/README.md) is 30% longer because German always is. The [Arabic version](./translations/ar/README.md) reads right-to-left. The [Brazilian Portuguese version](./translations/pt-BR/README.md) sounds like a Brazilian wrote it, because that's the point.
->
-> [ja](./translations/ja/README.md) | [de](./translations/de/README.md) | [ar](./translations/ar/README.md) | [ko](./translations/ko/README.md) | [fr](./translations/fr/README.md) | [pt-BR](./translations/pt-BR/README.md) | [all 69 translations](./translations/)
-
----
-
-## Why this works
-
-Translation is a solved problem. Localization is not.
-
-Google Translate can turn "Our hamsters are working on it" into Japanese. What it can't do is recognize that the joke doesn't land in Japan, and replace it with something that does — like referencing the engineering team pulling an all-nighter, which is both culturally appropriate and funny in context.
-
-This tool doesn't translate. It **transcreates** — the same process that ad agencies charge $50,000 for when adapting a campaign across markets. Except the LLM already knows every culture, every idiom, every formatting convention. It knows that:
-
-- `$49/month` becomes `月額6,980円` in Japan — not "$49" with a yen symbol slapped on
-- Sarcasm kills in English and dies in formal Japanese
-- "Drowning in paperwork" becomes "noyade administrative" in French — a real French expression, not a word-for-word translation
-- Germans keep the hamster joke because Hamsterrad (hamster wheel) is a real German idiom
-- Brazilians need the casual register or it sounds like a robot wrote it
-
-The model classifies each string. UI labels get direct translation. Marketing copy gets adapted. Humor gets fully recreated for the target culture.
-
----
-
-## What happens when you run it
-
-Point it at your build output. It clones the entire file tree per locale — translating text files, copying static assets, and generating everything needed for deployment:
-
-```
-your-site/                          translations/
-  index.html                          middleware.ts        ← locale detection
-  about.html             →            _locales.css         ← typography per script
-  css/style.css                       ja/
-  js/app.js                             index.html         ← lang="ja", transcreated
-  images/logo.png                       about.html
-                                        _locale.css        ← Noto Sans JP, 1.8 line-height
-                                        css/style.css      ← copied
-                                        js/app.js          ← copied
-                                        images/logo.png    ← copied
-                                      ar/
-                                        index.html         ← lang="ar" dir="rtl"
-                                        _locale.css        ← Noto Naskh Arabic, 110% font
-                                        ...
-                                      de/
-                                        ...
-```
-
-Each HTML document gets `lang` and either `dir="rtl"` or `dir="ltr"`. Every locale gets CSS with the correct font stack, line-height, and text direction. A Vercel middleware is generated that reads `Accept-Language` and rewrites to the right locale.
-
-Deploy to Vercel. A user in Tokyo sees Japanese with Hiragino Sans at 1.8 line-height. A user in Cairo sees RTL Arabic with Noto Naskh at 110% size. A user in Bangkok sees Thai with `word-break: keep-all` because Thai has no spaces. No config.
-
----
-
-## 90 seconds, not 4 weeks
+Run these commands with [Bun](https://bun.sh). The `translate` example requires a provider key. The other three commands need neither credentials nor network access once the package is installed.
 
 ```bash
-# Three languages, one JSON file
-$ bunx translator-agent -s ./messages.json -l fr,de,ja
-  [33%] fr/messages.json
-  [67%] de/messages.json
-  [100%] ja/messages.json
-Done. 3 files written in 9.5s
+# Inspect misses and estimated cost before any model calls.
+bunx translator-agent quote -s ./content -l fr,ja,ar --json
 
-# Your entire site, all 69 target locales
-$ bunx translator-agent -s ./dist -l all
-  [1%] zh-CN/index.html
-  ...
-  [100%] mn/about.html
-Done. 138 files translated, 276 static files copied in 94s
+# Update the catalogs when the source changes.
+bunx translator-agent translate -s ./content -l fr,ja,ar --rail byok --max-spend 2
+
+# Run these steps in CI with the committed catalogs.
+bunx translator-agent verify -s ./content
+bunx translator-agent build -s ./content -o ./translations --middleware
 ```
 
-If any translation fails, the CLI exits with status 1. Only complete locales are written and included in the generated middleware. If no locale completes, the CLI leaves the output untouched. Static assets are copied so the output does not depend on your source directory.
+| Command | Behavior |
+|---|---|
+| `quote` | Show cache hits, misses, source word counts and the cost of misses per locale. No writes. |
+| `translate` | Batch missing segments, check translations and atomically replace each catalog file. `--dry-run` makes no calls, spends nothing and writes nothing. |
+| `verify` | Check placeholders, protected terms, URLs and HTML structure. Exit 1 on errors, stale entries or entries needing review. Warnings alone do not fail CI. |
+| `build` | Render from source and catalogs, copy static assets and generate locale CSS. No model calls, payments or API requests. |
 
-### In your build pipeline
+All four commands take `-s` (a file or directory), `--catalog <dir>` to override the catalog root, and `--json` for automation. `quote` and `translate` require `-l` and accept `--refresh` to bypass machine hits. `build` and `verify` discover catalog locales unless you pass `-l`. Use `translator-agent <command> --help` for all flags.
 
-```json
-{
-  "scripts": {
-    "build": "next build",
-    "postbuild": "bunx translator-agent -s ./public -l all -o ./public"
-  }
-}
+**Use a dedicated output directory.** `build` replaces it, defaulting to `./translations`. Each locale gets localized files, `lang` and `dir` on HTML, `_locale.css` and copies of static assets. The root gets `_locales.css` and, with `--middleware`, `middleware.ts` for locale negotiation. Run `verify` first: `build` can fall back to source text for missing or invalid translations. For hydrated sites, translate the source JSON or MDX instead of the rendered page.
+
+## Git-native catalogs
+
+By default, the catalog root is `.translator/` inside the source directory or beside a single source file. For the example above, commit these files:
+
+```text
+content/.translator/
+  manifest.json
+  catalog/ar.json
+  catalog/fr.json
+  catalog/ja.json
 ```
 
-Keep the English source alongside the 69 generated locales to ship in 70 languages. Cache the output in CI to skip unchanged builds.
+Review `translated` values in a pull request. To protect a human edit, set its `origin` to `human` and its reviewed `status` to `ok`. If the source changes, the entry becomes stale instead of being overwritten. Review the new source and update the catalog entry before shipping. Machine cache keys account for the source, locales, segment kind, matching glossary entries and `voiceVersion` in `translator.config.json`. An unchanged project needs zero model calls on the next `translate` run.
 
----
+## Pricing and payment rails
 
-## Bring your own keys or don't
+The catalog rate is **$0.10 / 1,000 word-locales**. For example, 500 uncached words in three target locales cost $0.15. JSON represents USD with six decimal places and integer microdollars as strings. `--max-spend` rejects a quote above the limit before any calls. This limit applies to the catalog quote, not a third-party provider's bill.
 
-With an API key, the CLI calls your provider directly. If several keys are set, it prefers Anthropic, then OpenAI, then Google Gemini. Use `-p` to choose a provider and `-m` to override its default model.
+`translate` defaults to `byok` when a provider key is present and `mock-x402` otherwise. For a local demonstration that uses neither a wallet nor a real model, use a separate catalog:
+
+```bash
+bunx translator-agent translate -s ./content -l ar --catalog ./demo-catalog --rail mock-x402 --mock-llm --json
+```
+
+Mock payments do not move real money. They do **not** disable configured model credentials: use `--mock-llm` for a local test without provider charges. Do not pass `--api-url` for an offline run.
+
+| `--rail` | How it works |
+|---|---|
+| `byok` | Call your model provider directly. The provider bills you, so catalog spend is zero. |
+| `mock-provider` | Simulate checkout and a signed settlement webhook through `FundingAdapter`. |
+| `mock-x402` | Simulate a payment challenge and signed retry through `ChallengeRail`. |
+| `mock-l402` | Simulate an invoice and an L402 credential through `ChallengeRail`. |
+| `remote` | Send segments to the hosted `/api/translate-batch` endpoint. Set `TRANSLATOR_API_KEY` for the default service. |
+
+`--api-url <url>` sends batches to that server even when local model keys are set. Only use a trusted server. The default service's bearer key is not forwarded to a custom URL.
+
+### Connecting a payment provider
+
+Billing is protocol-agnostic. Implement `FundingAdapter` for checkout, signed webhook parsing and receipt lookup, or `ChallengeRail` to issue challenges and verify payment proofs. Wire the implementation into the selected rail rather than changing extraction or rendering. See [local contracts](src/billing/rails.ts), [mock implementations](src/billing/mock.ts) and the [hosted API adapters](api/lib/rails.ts). The hosted API uses **Vercel Workflows + Vercel Blob** for durable jobs (`/api/jobs` and `/api/jobs/:id/:locale`) and private artifacts without a database. Mock rails and mock model output are disabled by default (and refused when `VERCEL_ENV=production`); enable them locally with `TRANSLATOR_ENABLE_MOCK_RAILS=1` and `TRANSLATOR_MOCK_LLM=1`.
+
+### Model providers
+
+Use `-p` to select a provider, `-m` to override its model and `-c` to limit concurrent requests. Automatic selection prefers Anthropic, then OpenAI, then Google.
 
 | Provider | API key | Default model |
 |---|---|---|
@@ -110,92 +79,38 @@ With an API key, the CLI calls your provider directly. If several keys are set, 
 | OpenAI (`openai`) | `OPENAI_API_KEY` | `gpt-6.1-terra` |
 | Google Gemini (`google`) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-helium` |
 
-```bash
-bunx translator-agent -s ./dist -l ja -p anthropic -m claude-sonnet-5-6
-bunx translator-agent -s ./dist -l fr -p openai -m gpt-6.1-terra
-bunx translator-agent -s ./dist -l de -p google -m gemini-helium
-```
+## MCP server
 
-An explicit `-p` requires that provider's key. `--api-url` overrides provider selection and sends the source to the specified endpoint, even when local keys are set. Without a key or an explicit provider, the CLI calls the hosted API. The service requests USDC on Base via [x402](https://x402.org). The CLI reports HTTP 402 payment details but does not sign payments. Use an x402-compatible client with a wallet to pay. The API accepts 1 to 100,000 characters per request and settles actual token usage, with a $0.001 minimum and a default $0.10 maximum.
-
----
-
-## Every script system, handled
-
-The tool doesn't just translate text — it knows how each writing system renders:
-
-| Script | What changes | Why |
-|---|---|---|
-| **Arabic, Hebrew, Farsi, Urdu** | `dir="rtl"`, RTL fonts, 110% size | Arabic needs larger type to be legible; entire layout mirrors |
-| **Japanese, Chinese, Korean** | CJK font stacks, 1.8 line-height | Characters are fixed-width squares; need vertical breathing room |
-| **Hindi, Bengali, Tamil, Telugu** | Indic fonts, 1.8 line-height | Headstrokes (shirorekha) need extra vertical space |
-| **Thai** | `word-break: keep-all` | No spaces between words — the browser needs explicit line-break rules |
-| **Burmese** | 2.2 line-height | Tallest glyphs of any major script |
-| **Khmer** | 2.0 line-height | Subscript consonant clusters stack vertically |
-
-Generated per-locale CSS:
-
-```css
-/* ar/_locale.css */
-body {
-  font-family: "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif;
-  line-height: 1.9;
-  font-size: 110%;
-}
-[dir="rtl"] { text-align: right; }
-```
-
----
-
-## Caching
-
-Translations are build artifacts. Generate at build time, cache the output, skip when source hasn't changed.
-
-### Vercel
-
-Vercel caches build output automatically. Add `postbuild` and you're done:
+Start the stdio server with `bunx translator-agent mcp`, or add it to your MCP client's configuration:
 
 ```json
 {
-  "scripts": {
-    "build": "next build",
-    "postbuild": "bunx translator-agent -s ./public -l all -o ./public"
+  "mcpServers": {
+    "translator-agent": {
+      "command": "bunx",
+      "args": ["translator-agent", "mcp"]
+    }
   }
 }
 ```
 
-### CI
+Filesystem paths are confined to `TRANSLATOR_MCP_ROOT` (defaulting to the server working directory), and remote API URLs come from `TRANSLATOR_API_URL` rather than tool arguments. Tools return JSON text.
 
-```yaml
-- uses: actions/cache@v4
-  id: translations
-  with:
-    path: translations/
-    key: translations-${{ hashFiles('src/messages/**', 'public/**/*.html') }}
+| Tool | Inputs and result |
+|---|---|
+| `extract_segments` | `source`, optional `allowHydrated`. Count files, segments and words and preview the first ten segments. |
+| `quote_translation` | `source`, `locales` (a string such as `fr,ar`), optional `catalogDir` and `refresh`. Get a per-locale quote. |
+| `translate_project` | Quote inputs plus optional `rail`, `provider`, `model`, `dryRun`, `maxSpendUsd` and `mockLlm`. Return calls, translations, review count and spend. |
+| `build_localized` | `source`, `output`, optional `catalogDir`, `locales`, `generateMiddleware` and `allowIncomplete`. Render offline and report file counts. |
+| `verify_catalog` | `source`, optional `catalogDir` and `locales`. Inspect `ok`, QA counts, errors and warnings. |
+| `list_payment_rails` | No arguments. List modes, unit price and extension interfaces. |
 
-- if: steps.translations.outputs.cache-hit != 'true'
-  run: bunx translator-agent -s ./src/messages -l all
-  env:
-    ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-```
+## Legacy one-step CLI
 
-Source unchanged = cache hit = zero LLM calls = zero cost.
+Existing commands without a subcommand still translate whole files and write output directly, without using the catalogs. With no provider key they use the legacy hosted `/api/translate` endpoint and report payment requests rather than signing them. Only complete locales are published. Use the catalog workflow above for repeatable offline builds.
 
----
-
-## Options
-
-```
-Usage: translator-agent [options]
-
-Options:
-  -s, --source <path>      source directory or file to scan
-  -l, --locales <locales>  target locales, comma-separated or "all" for 69 locales (70 languages with English)
-  -o, --output <path>      output directory (default: "./translations")
-  -p, --provider <name>    anthropic | openai | google (auto-detected from API keys)
-  -m, --model <id>         model override (e.g. claude-sonnet-5-6, gpt-6.1-terra, gemini-helium)
-  -c, --concurrency <n>    max parallel LLM calls (default: 10)
-  --api-url <url>          force hosted translation at this URL
+```bash
+bunx translator-agent -s ./dist -l all -o ./translations
 ```
 
 | Extension | Strategy |
