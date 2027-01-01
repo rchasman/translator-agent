@@ -1,36 +1,6 @@
-import { runTranslationJobs, type TranslateJobOptions } from "./translator.ts";
-import type { ScannedFile } from "./scanner.ts";
-import type { TranslationResult } from "./translator.ts";
+import { runTranslationJobs, TranslationSchema, type TranslateJobOptions, type TranslationRun } from "./translator.ts";
 
 const DEFAULT_API_URL = "https://translate.translator-agent.com";
-
-const translateFileRemote = async (
-  apiUrl: string,
-  locale: string,
-  file: ScannedFile
-): Promise<TranslationResult> => {
-  const res = await fetch(`${apiUrl}/api/translate`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ content: file.content, locale, type: file.type }),
-  });
-
-  if (res.status === 402) {
-    const payment = res.headers.get("X-Payment") ?? res.headers.get("Payment-Required");
-    throw new Error(
-      `Payment required. The hosted service uses x402 — your HTTP client needs an x402-compatible wallet.\n` +
-      `See: https://docs.cdp.coinbase.com/x402/quickstart-for-buyers\n` +
-      (payment ? `Payment details: ${payment}` : "")
-    );
-  }
-
-  if (!res.ok) {
-    throw new Error(`Translation API error (${res.status}): ${await res.text()}`);
-  }
-
-  const data = await res.json() as { translated: string };
-  return { locale, file, translated: data.translated };
-};
 
 export type RemoteTranslateOptions = Omit<TranslateJobOptions, "translateFn"> & {
   apiUrl?: string;
@@ -39,8 +9,33 @@ export type RemoteTranslateOptions = Omit<TranslateJobOptions, "translateFn"> & 
 export const translateRemote = ({
   apiUrl = DEFAULT_API_URL,
   ...opts
-}: RemoteTranslateOptions) =>
-  runTranslationJobs({
+}: RemoteTranslateOptions): Promise<TranslationRun> => {
+  const endpoint = `${apiUrl.replace(/\/+$/, "")}/api/translate`;
+  const controller = new AbortController();
+  return runTranslationJobs({
     ...opts,
-    translateFn: (locale, file) => translateFileRemote(apiUrl, locale, file),
+    translateFn: async (locale, file) => {
+      controller.signal.throwIfAborted();
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: file.content, locale, type: file.type }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(60_000)]),
+      });
+      if (res.status === 402) {
+        const payment = res.headers.get("X-Payment") ?? res.headers.get("Payment-Required");
+        controller.abort(new Error(
+          "Payment required. Use an x402-compatible wallet to pay for hosted translation.\n" +
+          "See: https://docs.cdp.coinbase.com/x402/quickstart-for-buyers" +
+          (payment ? `\nPayment details: ${payment}` : "")
+        ));
+        controller.signal.throwIfAborted();
+      }
+      if (!res.ok) {
+        throw new Error(`Translation API error (${res.status}): ${await res.text()}`);
+      }
+      const { translated } = TranslationSchema.parse(await res.json());
+      return { locale, file, translated };
+    },
   });
+};

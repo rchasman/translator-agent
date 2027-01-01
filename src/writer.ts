@@ -1,5 +1,5 @@
-import { mkdir, symlink, copyFile } from "node:fs/promises";
-import { join, dirname, relative as toRelative } from "node:path";
+import { mkdir, rm, copyFile } from "node:fs/promises";
+import { join, dirname } from "node:path";
 import type { TranslationResult } from "./translator.ts";
 import type { StaticFile } from "./scanner.ts";
 import { generateMiddleware } from "./middleware-gen.ts";
@@ -19,8 +19,7 @@ const injectHtmlAttrs = (html: string, locale: string): string => {
 
   return html.replace(/<html([^>]*)>/i, (_match, attrs: string) => {
     const cleaned = attrs
-      .replace(/\s*lang="[^"]*"/g, "")
-      .replace(/\s*dir="[^"]*"/g, "")
+      .replace(/\s+(?:lang|dir)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
       .trim();
     const space = cleaned ? " " : "";
     return `<html lang="${locale}" dir="${dir}"${space}${cleaned}>`;
@@ -62,24 +61,15 @@ export const writeResults = async (
     generateLocaleStylesheet(locales)
   );
 
-  // Symlink static files into each locale dir (avoids O(locales * files) disk copies)
+  // Unlink legacy symlinks before copying so a rerun cannot overwrite the source.
   if (staticFiles.length > 0) {
     await Promise.all(
       locales.flatMap((locale) =>
         staticFiles.map(async (file) => {
           const outPath = join(outputDir, locale, file.relativePath);
           await mkdir(dirname(outPath), { recursive: true });
-          const target = toRelative(dirname(outPath), file.absolutePath);
-          try {
-            await symlink(target, outPath);
-          } catch (err: unknown) {
-            const code = err instanceof Error && "code" in err ? (err as NodeJS.ErrnoException).code : null;
-            if (code === "EEXIST" || code === "EPERM") {
-              await copyFile(file.absolutePath, outPath);
-            } else {
-              throw err;
-            }
-          }
+          await rm(outPath, { force: true });
+          await copyFile(file.absolutePath, outPath);
         })
       )
     );

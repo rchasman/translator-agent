@@ -9,6 +9,9 @@
   },
   "scripts": {
     "start": "bun run src/cli.ts",
+    "build:site": "bun run scripts/build-site.ts",
+    "dev:site": "bun run scripts/build-site.ts --serve",
+    "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
   "license": "MIT",
@@ -23,25 +26,25 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/roeychasman/translator-agent"
+    "url": "https://github.com/rchasman/translator-agent"
   },
   "files": [
     "src/"
   ],
   "devDependencies": {
+    "@chenglou/pretext": "1.0.0",
     "@types/bun": "latest"
   },
   "peerDependencies": {
-    "typescript": "^5"
+    "typescript": "^5 || ^7"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^3.0.70",
-    "@ai-sdk/google": "^3.0.64",
-    "@ai-sdk/openai": "^3.0.53",
-    "@chenglou/pretext": "^0.0.5",
-    "ai": "^6.0.164",
-    "commander": "^14.0.3",
-    "p-limit": "^7.3.0",
-    "zod": "^4.3.6"
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/google": "^4.0.150",
+    "@ai-sdk/openai": "^4.0.145",
+    "ai": "^7.1.23",
+    "commander": "^15.1.0",
+    "p-limit": "^7.3.3",
+    "zod": "^4.6.7"
   }
 }

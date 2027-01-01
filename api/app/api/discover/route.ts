@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { MAX_PRICE, NETWORK, PAY_TO } from "../../../lib/x402";
 
-export const GET = async () =>
-  NextResponse.json({
+export const GET = async () => {
+  if (!PAY_TO) {
+    return NextResponse.json({ error: "Payments are not configured" }, { status: 503 });
+  }
+  return NextResponse.json({
     name: "translator-agent",
     description: "Culture-aware transcreation. No keys, no signup — pay per translation with USDC.",
     version: "0.1.0",
@@ -24,3 +27,4 @@ export const GET = async () =>
       },
     },
   });
+};
