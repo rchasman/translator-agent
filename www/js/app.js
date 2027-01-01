@@ -154,6 +154,13 @@ function show(locale) {
   current = locale
   const { code, name, native, dir } = locale
   setText(locale)
+  if (locale.ui) {
+    for (const el of document.querySelectorAll('[data-ui]')) {
+      const value = locale.ui[el.dataset.ui]
+      if (value != null) el.textContent = value
+    }
+    if (locale.ui.search_placeholder) search.placeholder = locale.ui.search_placeholder
+  }
   showBrand(locale)
   fit(locale)
   document.title = locale.title
@@ -278,6 +285,15 @@ for (const tab of tabs) {
   }
 }
 
+for (const trigger of document.querySelectorAll('[data-select-tab]')) {
+  trigger.onclick = () => {
+    const tab = document.getElementById(trigger.dataset.selectTab)
+    if (!tab) return
+    tab.click()
+    tab.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
+}
+
 for (const button of document.querySelectorAll('[data-copy]')) {
   let timer
   button.onclick = async () => {
@@ -285,14 +301,14 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     button.classList.remove('copied')
     try {
       await navigator.clipboard.writeText(button.previousElementSibling.textContent)
-      button.textContent = 'Copied'
+      button.textContent = current?.ui?.copied || 'Copied'
       button.classList.add('copied')
     } catch {
       button.textContent = 'Failed'
     }
     $('#status').textContent = button.textContent
     timer = setTimeout(() => {
-      button.textContent = 'Copy'
+      button.textContent = current?.ui?.copy || 'Copy'
       button.classList.remove('copied')
     }, 1600)
   }

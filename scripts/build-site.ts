@@ -114,8 +114,9 @@ function render(locale: typeof locales[number]) {
   const pills = showcase.map(item =>
     `<a href="${pathFor(item)}" data-code="${item}"${item === code ? ' aria-current="page"' : ''}>${item}</a>`
   ).join("");
+  const uiValues = Object.fromEntries(Object.entries(locale.ui).map(([k, v]) => [`ui_${k}`, v]));
   const values: Record<string, unknown> = {
-    ...locale, ...locale.texts, wordBreak: locale.wordBreak ?? "normal", details, entry, data, canonical: urlFor(code),
+    ...locale, ...locale.texts, ...uiValues, wordBreak: locale.wordBreak ?? "normal", details, entry, data, canonical: urlFor(code),
     image: `${SITE_URL}/og.png`, imageAlt,
   };
   return template.replace(/\{\{([\w-]+)\}\}/g, (_, key: string) => {
