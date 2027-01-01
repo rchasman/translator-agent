@@ -150,7 +150,12 @@ pre { margin: 0; min-width: 0; white-space: pre-wrap; font: 13.5px/1.65 var(--mo
 pre code { font: inherit; }
 .ps::before { content: '$ '; color: var(--accent); }
 .cm { color: var(--muted); }
-.terminal button { align-self: flex-start; flex: none; width: 64px; padding-inline: 4px; font: 12px/1.5 var(--mono); letter-spacing: .02em; }
+.terminal button {
+  align-self: flex-start; flex: none; width: auto; min-width: 64px; height: 32px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  font: 12px/1 var(--mono); letter-spacing: .02em;
+}
+.quickstart .terminal pre { overflow-x: auto; white-space: nowrap; }
 .quickstart .terminal button { align-self: center; }
 .terminal .copied { border-color: var(--accent); }
 .workbench h2, .nuance h2 { font-size: 28px; line-height: 1.2; letter-spacing: -.03em; margin-bottom: 8px; color: var(--ink); }
@@ -249,6 +254,7 @@ input { padding: 8px 10px; border-radius: 3px; background: var(--well); border: 
   html:has(dialog[open]) .controls { opacity: 0; pointer-events: none; }
   footer { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   .controls button, #all, .terminal button, .icon-link, form button, input, .brand { min-height: 44px; min-width: 44px; }
+  .terminal button { height: 44px; }
   main { width: calc(100% - 40px); }
   .terminal { padding: 10px; }
   [role=tab] { min-height: 44px; }
