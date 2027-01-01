@@ -61,12 +61,12 @@
     <section class="hero">
       <h1 id="t-hero">{{t-hero}}</h1>
       <p id="t-sub">{{t-sub}}</p>
-      <div class="quickstart" dir="ltr" lang="en">
-        <div class="terminal">
+      <div class="quickstart">
+        <a class="cta-primary" href="#start" data-ui="cta_start">{{ui_cta_start}}</a>
+        <div class="terminal" dir="ltr" lang="en">
           <pre translate="no"><code><span class="ps"></span>bunx translator-agent translate -s ./dist -l all</code></pre>
-          <button data-copy>Copy</button>
+          <button data-copy data-ui="copy">{{ui_copy}}</button>
         </div>
-        <a href="#start">Setup, MCP &amp; Skill ↓</a>
       </div>
     </section>
     <p id="t-gap">{{t-gap}}</p>
@@ -80,7 +80,7 @@
         <pre translate="no"><code><span class="ps"></span>bunx translator-agent quote -s ./dist -l ja,ar,de
 <span class="ps"></span>bunx translator-agent translate -s ./dist -l ja,ar,de
 <span class="ps"></span>bunx translator-agent build -s ./dist -o ./out</code></pre>
-        <button data-copy>Copy</button>
+        <button data-copy data-ui="copy">{{ui_copy}}</button>
       </div>
       <p id="t-how-body">{{t-how-body}}</p>
     </section>
@@ -88,41 +88,69 @@
       <h2 id="t-proof">{{t-proof}}</h2>
       <p id="t-proof-body">{{t-proof-body}}</p>
     </section>
-    <section id="start" class="workbench" dir="ltr" lang="en">
-      <h2>Start in 30 seconds</h2>
-      <p>No account or signup required. Bring your own model key for free local runs, or pay per request over API and HTTP 402.</p>
-      <div role="tablist" aria-label="Setup options">
-        <button role="tab" id="tab-cli" aria-controls="cli" aria-selected="true">CLI</button>
-        <button role="tab" id="tab-mcp" aria-controls="mcp" aria-selected="false" tabindex="-1">MCP</button>
-        <button role="tab" id="tab-skill" aria-controls="skill" aria-selected="false" tabindex="-1">Agent Skill</button>
-        <button role="tab" id="tab-hosted" aria-controls="hosted" aria-selected="false" tabindex="-1">Hosted &amp; Billing</button>
+    <section id="start" class="workbench">
+      <h2 data-ui="wb_title">{{ui_wb_title}}</h2>
+      <p data-ui="wb_sub">{{ui_wb_sub}}</p>
+      <div class="pricing">
+        <div>
+          <h3 data-ui="hosted_title">{{ui_hosted_title}}</h3>
+          <strong data-ui="hosted_price">{{ui_hosted_price}}</strong>
+          <p data-ui="hosted_desc">{{ui_hosted_desc}}</p>
+          <button class="cta-primary" data-select-tab="tab-hosted" data-ui="hosted_cta">{{ui_hosted_cta}}</button>
+        </div>
+        <div>
+          <h3 data-ui="byok_title">{{ui_byok_title}}</h3>
+          <strong data-ui="byok_price">{{ui_byok_price}}</strong>
+          <p data-ui="byok_desc">{{ui_byok_desc}}</p>
+          <button class="cta-secondary" data-select-tab="tab-cli" data-ui="byok_cta">{{ui_byok_cta}}</button>
+        </div>
       </div>
-      <div role="tabpanel" id="cli" aria-labelledby="tab-cli" tabindex="0">
-        <p><strong>Free local (BYOK):</strong> Export one key to use its default model. Your provider bills usage.</p>
-        <dl class="models">
+      <div role="tablist" aria-label="Setup options">
+        <button role="tab" id="tab-hosted" aria-controls="hosted" aria-selected="true" data-ui="tab_hosted">{{ui_tab_hosted}}</button>
+        <button role="tab" id="tab-cli" aria-controls="cli" aria-selected="false" tabindex="-1" data-ui="tab_cli">{{ui_tab_cli}}</button>
+        <button role="tab" id="tab-mcp" aria-controls="mcp" aria-selected="false" tabindex="-1" data-ui="tab_mcp">{{ui_tab_mcp}}</button>
+        <button role="tab" id="tab-skill" aria-controls="skill" aria-selected="false" tabindex="-1" data-ui="tab_skill">{{ui_tab_skill}}</button>
+      </div>
+      <div role="tabpanel" id="hosted" aria-labelledby="tab-hosted" tabindex="0">
+        <p data-ui="hosted_intro">{{ui_hosted_intro}}</p>
+        <div class="terminal" dir="ltr" lang="en">
+          <pre translate="no"><code><span class="cm" data-ui="cm_quote">{{ui_cm_quote}}</span>
+<span class="ps"></span>bunx translator-agent quote -s ./dist -l ja,ar,de
+
+<span class="cm" data-ui="cm_hosted">{{ui_cm_hosted}}</span>
+<span class="ps"></span>bunx translator-agent translate -s ./dist -l ja,ar,de --rail remote
+
+<span class="cm" data-ui="cm_build3">{{ui_cm_build3}}</span>
+<span class="ps"></span>bunx translator-agent build -s ./dist -o ./out</code></pre>
+          <button data-copy data-ui="copy">{{ui_copy}}</button>
+        </div>
+        <div class="links"><a href="/.well-known/agent.json" data-ui="link_agent_card">{{ui_link_agent_card}}</a><a href="/llms.txt" translate="no">llms.txt</a><a href="/llms-full.txt" translate="no">llms-full.txt</a></div>
+      </div>
+      <div role="tabpanel" id="cli" aria-labelledby="tab-cli" tabindex="0" hidden>
+        <p data-ui="cli_intro">{{ui_cli_intro}}</p>
+        <dl class="models" dir="ltr" lang="en">
           <dt><code>ANTHROPIC_API_KEY</code></dt><dd><code>claude-sonnet-5-6</code></dd>
           <dt><code>OPENAI_API_KEY</code></dt><dd><code>gpt-6.2-sol</code></dd>
           <dt><code>GOOGLE_GENERATIVE_AI_API_KEY</code></dt><dd><code>gemini-helium</code></dd>
         </dl>
-        <p><strong>No model key / hosted:</strong> Pay per word-locale with <code>--rail remote</code> and <code>TRANSLATOR_API_KEY</code>, or use HTTP 402 on a payment-enabled server.</p>
-        <div class="terminal">
-          <pre translate="no"><code><span class="cm"># 1. Estimate words and cost (free)</span>
+        <div class="terminal" dir="ltr" lang="en">
+          <pre translate="no"><code><span class="cm" data-ui="cm_quote">{{ui_cm_quote}}</span>
 <span class="ps"></span>bunx translator-agent quote -s ./dist -l ja,ar,de
 
-<span class="cm"># 2. Transcreate into committed .translator/ catalogs</span>
+<span class="cm" data-ui="cm_local">{{ui_cm_local}}</span>
 <span class="ps"></span>bunx translator-agent translate -s ./dist -l ja,ar,de
 
-<span class="cm"># 3. Verify placeholders, URLs, and HTML structure</span>
+<span class="cm" data-ui="cm_verify">{{ui_cm_verify}}</span>
 <span class="ps"></span>bunx translator-agent verify -s ./dist
 
-<span class="cm"># 4. Build localized output offline in CI (free, deterministic)</span>
+<span class="cm" data-ui="cm_build4">{{ui_cm_build4}}</span>
 <span class="ps"></span>bunx translator-agent build -s ./dist -o ./out</code></pre>
-          <button data-copy>Copy</button>
+          <button data-copy data-ui="copy">{{ui_copy}}</button>
         </div>
       </div>
       <div role="tabpanel" id="mcp" aria-labelledby="tab-mcp" tabindex="0" hidden>
-        <p>Connect any MCP client (Claude Code, Cursor, Codex, fx) to extract segments, quote, transcreate, verify, and build locally over stdio.</p>
-        <div class="terminal">
+        <p data-ui="mcp_intro">{{ui_mcp_intro}}</p>
+        <div class="terminal" dir="ltr" lang="en">
           <pre translate="no"><code>{
   "mcpServers": {
     "translator-agent": {
@@ -131,74 +159,54 @@
     }
   }
 }</code></pre>
-          <button data-copy>Copy</button>
+          <button data-copy data-ui="copy">{{ui_copy}}</button>
         </div>
         <dl class="tools">
-          <div><dt><code>extract_segments</code></dt><dd>Preview text and word counts.</dd></div>
-          <div><dt><code>quote_translation</code></dt><dd>Estimate cost by locale.</dd></div>
-          <div><dt><code>translate_project</code></dt><dd>Update changed segments.</dd></div>
-          <div><dt><code>build_localized</code></dt><dd>Render files offline.</dd></div>
-          <div><dt><code>verify_catalog</code></dt><dd>Check structure and placeholders.</dd></div>
-          <div><dt><code>list_payment_rails</code></dt><dd>Inspect rates and payment options.</dd></div>
+          <div><dt><code>extract_segments</code></dt><dd data-ui="tool_extract">{{ui_tool_extract}}</dd></div>
+          <div><dt><code>quote_translation</code></dt><dd data-ui="tool_quote">{{ui_tool_quote}}</dd></div>
+          <div><dt><code>translate_project</code></dt><dd data-ui="tool_translate">{{ui_tool_translate}}</dd></div>
+          <div><dt><code>build_localized</code></dt><dd data-ui="tool_build">{{ui_tool_build}}</dd></div>
+          <div><dt><code>verify_catalog</code></dt><dd data-ui="tool_verify">{{ui_tool_verify}}</dd></div>
+          <div><dt><code>list_payment_rails</code></dt><dd data-ui="tool_rails">{{ui_tool_rails}}</dd></div>
         </dl>
-        <a href="/.well-known/mcp.json">MCP manifest</a>
+        <a href="/.well-known/mcp.json" data-ui="link_mcp_manifest">{{ui_link_mcp_manifest}}</a>
       </div>
       <div role="tabpanel" id="skill" aria-labelledby="tab-skill" tabindex="0" hidden>
-        <p>Install the translator-agent skill so coding agents follow the transcreation workflow, hydration guardrails, and offline build pattern automatically.</p>
-        <div class="terminal">
+        <p data-ui="skill_intro">{{ui_skill_intro}}</p>
+        <div class="terminal" dir="ltr" lang="en">
           <pre translate="no"><code><span class="ps"></span>npx skills add rchasman/translator-agent
-<span class="cm"># or download directly</span>
+<span class="cm" data-ui="cm_download">{{ui_cm_download}}</span>
 <span class="ps"></span>curl -fsSL https://translator-agent-six.vercel.app/skill.md -o SKILL.md</code></pre>
-          <button data-copy>Copy</button>
+          <button data-copy data-ui="copy">{{ui_copy}}</button>
         </div>
         <ul>
-          <li>Adapt idioms, humor and currency for each culture.</li>
-          <li>Update <code>.translator/</code> catalogs incrementally and protect human edits.</li>
-          <li>Use source catalogs instead of hydrated Next.js, React or Astro HTML.</li>
+          <li data-ui="skill_b1">{{ui_skill_b1}}</li>
+          <li data-ui="skill_b2">{{ui_skill_b2}}</li>
+          <li data-ui="skill_b3">{{ui_skill_b3}}</li>
         </ul>
-        <div class="links"><a href="/skill.md">/skill.md</a><a translate="no" href="https://github.com/rchasman/translator-agent/blob/main/skills/translator-agent/SKILL.md">GitHub SKILL.md</a></div>
-      </div>
-      <div role="tabpanel" id="hosted" aria-labelledby="tab-hosted" tabindex="0" hidden>
-        <div class="pricing">
-          <div>
-            <h3>BYOK Local CLI</h3>
-            <strong>$0 platform fee</strong>
-            <p>Run locally with your Anthropic, OpenAI, or Google key. You pay only your model provider. MIT licensed.</p>
-          </div>
-          <div>
-            <h3>Hosted API</h3>
-            <strong>$0.10 / 1,000 word-locales</strong>
-            <p>Zero signup. Vercel Workflows and Vercel Blob handle jobs and files without a database.</p>
-            <p>Connect Stripe or another provider through <code>FundingAdapter</code>, or configure <code>ChallengeRail</code> for HTTP 402 payments per call with x402 or L402.</p>
-          </div>
-        </div>
-        <div class="terminal">
-          <pre translate="no"><code><span class="ps"></span>curl -s https://translator-agent-six.vercel.app/.well-known/agent.json</code></pre>
-          <button data-copy>Copy</button>
-        </div>
-        <div class="links"><a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">llms-full.txt</a><a href="/.well-known/agent.json">Agent Card</a></div>
+        <div class="links"><a href="/skill.md" translate="no">/skill.md</a><a translate="no" href="https://github.com/rchasman/translator-agent/blob/main/skills/translator-agent/SKILL.md">GitHub SKILL.md</a></div>
       </div>
     </section>
     <p id="t-cta">{{t-cta}}</p>
     <footer>
       <p id="t-foot">{{t-foot}}</p>
-      <div class="links" dir="ltr" lang="en">
+      <div class="links">
         <a translate="no" href="https://github.com/rchasman/translator-agent" target="_blank" rel="noopener">GitHub</a>
-        <a href="/skill.md">Skill</a>
-        <a href="/.well-known/mcp.json">MCP</a>
-        <a href="/llms.txt">llms.txt</a>
-        <a href="/.well-known/agent.json">Agent Card</a>
+        <a href="/skill.md" data-ui="link_skill">{{ui_link_skill}}</a>
+        <a href="/.well-known/mcp.json" translate="no">MCP</a>
+        <a href="/llms.txt" translate="no">llms.txt</a>
+        <a href="/.well-known/agent.json" data-ui="link_agent_card">{{ui_link_agent_card}}</a>
         <a translate="no" href="https://github.com/chenglou/pretext" target="_blank" rel="noopener">@chenglou/pretext 1.0</a>
       </div>
     </footer>
   </main>
   <dialog id="locale-modal" dir="ltr" lang="en" aria-label="Choose a language">
     <form method="dialog">
-      <input type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search languages" placeholder="Search 70 languages…">
-      <button autofocus>Close</button>
+      <input type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search languages" placeholder="{{ui_search_placeholder}}">
+      <button autofocus data-ui="close">{{ui_close}}</button>
     </form>
     <div id="results"></div>
-    <p id="empty" hidden>No matching languages</p>
+    <p id="empty" hidden data-ui="no_matches">{{ui_no_matches}}</p>
     <p class="hint"><kbd>Enter</kbd> select · <kbd>Esc</kbd> close</p>
   </dialog>
 </body>

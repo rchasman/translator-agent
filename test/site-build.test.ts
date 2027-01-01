@@ -122,9 +122,14 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
       expect(html).toContain(`<h1 id="t-hero">${Bun.escapeHTML(texts["t-hero"] ?? "")}</h1>`);
       expect(html.match(/<style>(.*?)<\/style>/s)?.[1]).toMatch(/\{[^}]+:[^}]+\}/);
       expect(html).toContain('<link rel="alternate" type="text/markdown" title="Agent Skill" href="/skill.md">');
-      expect(html).toContain('<section id="start" class="workbench" dir="ltr" lang="en">');
+      expect(html).toContain('<section id="start" class="workbench">');
       const tabs = [...html.matchAll(/<button role="tab" id="([\w-]+)" aria-controls="([\w-]+)" aria-selected="(true|false)"[^>]*>([^<]+)<\/button>/g)];
-      expect(tabs.map(tab => tab[4])).toEqual(["CLI", "MCP", "Agent Skill", "Hosted &amp; Billing"]);
+      expect(tabs).toHaveLength(4);
+      if (code === "en") expect(tabs.map(tab => tab[4])).toEqual(["Hosted", "CLI (BYOK)", "MCP", "Agent Skill"]);
+      if (code === "ja") expect(html).toContain("30秒ではじめられます");
+      if (code === "ar") expect(html).toContain("ابدأ خلال 30 ثانية");
+      expect(html).not.toContain("Vercel Workflows");
+      expect(html).not.toContain("Vercel Blob");
       for (const [index, [, tab, panel, selected]] of tabs.entries()) {
         expect(selected).toBe(String(index === 0));
         expect(html).toContain(`role="tabpanel" id="${panel}" aria-labelledby="${tab}"`);
