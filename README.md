@@ -4,7 +4,7 @@ The $10,000 localization problem, solved in 90 seconds.
 
 Companies pay agencies $0.10–0.25 per word to localize their sites. A 5,000-word site into 10 languages costs $5,000–12,000 and takes 2–4 weeks. Every time you change a headline, the meter restarts.
 
-This tool does it in one command, into 71 languages, during your build step:
+Ship in **70 languages** during your build step: keep your English original and generate 69 target locales with one command:
 
 ```bash
 bunx translator-agent -s ./dist -l all
@@ -14,7 +14,7 @@ No agency. No spreadsheets. No vendor lock-in. No signup. Your keys, your build,
 
 > **You're reading the proof.** This README was translated by running `bunx translator-agent -s README.md -l all`. Go read the [Japanese version](./translations/ja/README.md) — it didn't just translate "the meter restarts," it replaced it with a Japanese business idiom. The [German version](./translations/de/README.md) is 30% longer because German always is. The [Arabic version](./translations/ar/README.md) reads right-to-left. The [Brazilian Portuguese version](./translations/pt-BR/README.md) sounds like a Brazilian wrote it, because that's the point.
 >
-> [ja](./translations/ja/README.md) | [de](./translations/de/README.md) | [ar](./translations/ar/README.md) | [ko](./translations/ko/README.md) | [fr](./translations/fr/README.md) | [pt-BR](./translations/pt-BR/README.md) | [all 71...](./translations/)
+> [ja](./translations/ja/README.md) | [de](./translations/de/README.md) | [ar](./translations/ar/README.md) | [ko](./translations/ko/README.md) | [fr](./translations/fr/README.md) | [pt-BR](./translations/pt-BR/README.md) | [all 69 translations](./translations/)
 
 ---
 
@@ -59,7 +59,7 @@ your-site/                          translations/
                                         ...
 ```
 
-Every HTML file gets `lang` and `dir="rtl"` injected. Every locale gets CSS with the correct font stack, line-height, and text direction. A Vercel middleware is generated that reads `Accept-Language` and rewrites to the right locale.
+Each HTML document gets `lang` and either `dir="rtl"` or `dir="ltr"`. Every locale gets CSS with the correct font stack, line-height, and text direction. A Vercel middleware is generated that reads `Accept-Language` and rewrites to the right locale.
 
 Deploy to Vercel. A user in Tokyo sees Japanese with Hiragino Sans at 1.8 line-height. A user in Cairo sees RTL Arabic with Noto Naskh at 110% size. A user in Bangkok sees Thai with `word-break: keep-all` because Thai has no spaces. No config.
 
@@ -75,13 +75,15 @@ $ bunx translator-agent -s ./messages.json -l fr,de,ja
   [100%] ja/messages.json
 Done. 3 files written in 9.5s
 
-# Your entire site, every language on earth
+# Your entire site, all 69 target locales
 $ bunx translator-agent -s ./dist -l all
   [1%] zh-CN/index.html
   ...
   [100%] mn/about.html
-Done. 142 files translated, 284 static files copied in 94s
+Done. 138 files translated, 276 static files copied in 94s
 ```
+
+If any translation fails, the CLI exits with status 1. Only complete locales are written and included in the generated middleware. If no locale completes, the CLI leaves the output untouched. Static assets are copied so the output does not depend on your source directory.
 
 ### In your build pipeline
 
@@ -94,30 +96,27 @@ Done. 142 files translated, 284 static files copied in 94s
 }
 ```
 
-Every deploy ships in 71 languages. Translations are build artifacts — cached, regenerated only when source changes.
+Keep the English source alongside the 69 generated locales to ship in 70 languages. Cache the output in CI to skip unchanged builds.
 
 ---
 
 ## Bring your own keys or don't
 
-```bash
-# You have keys — runs local, you pay your LLM provider directly
-export ANTHROPIC_API_KEY=sk-...
-bunx translator-agent -s ./dist -l all
+With an API key, the CLI calls your provider directly. If several keys are set, it prefers Anthropic, then OpenAI, then Google Gemini. Use `-p` to choose a provider and `-m` to override its default model.
 
-# You don't have keys — just works
-# Automatically uses the hosted service
-# Pay per translation with USDC via x402 — no signup, no account
-bunx translator-agent -s ./dist -l all
-```
-
-Same command. If API keys are present, it runs locally with your provider. If not, it hits the hosted API and pays per request via [x402](https://x402.org) — the HTTP 402 payment protocol. Your client pays USDC on Base, gets translations back. No auth, no vendor relationship, no invoices.
-
-Supports Anthropic and OpenAI. Bring whichever model you want:
+| Provider | API key | Default model |
+|---|---|---|
+| Anthropic (`anthropic`) | `ANTHROPIC_API_KEY` | `claude-sonnet-5-6` |
+| OpenAI (`openai`) | `OPENAI_API_KEY` | `gpt-6.1-terra` |
+| Google Gemini (`google`) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-helium` |
 
 ```bash
-bunx translator-agent -s ./dist -l all -p openai -m gpt-4o
+bunx translator-agent -s ./dist -l ja -p anthropic -m claude-sonnet-5-6
+bunx translator-agent -s ./dist -l fr -p openai -m gpt-6.1-terra
+bunx translator-agent -s ./dist -l de -p google -m gemini-helium
 ```
+
+An explicit `-p` requires that provider's key. `--api-url` overrides provider selection and sends the source to the specified endpoint, even when local keys are set. Without a key or an explicit provider, the CLI calls the hosted API. The service requests USDC on Base via [x402](https://x402.org). The CLI reports HTTP 402 payment details but does not sign payments. Use an x402-compatible client with a wallet to pay. The API accepts 1 to 100,000 characters per request and settles actual token usage, with a $0.001 minimum and a default $0.10 maximum.
 
 ---
 
@@ -191,12 +190,12 @@ Usage: translator-agent [options]
 
 Options:
   -s, --source <path>      source directory or file to scan
-  -l, --locales <locales>  target locales, comma-separated or "all" for 71 languages
+  -l, --locales <locales>  target locales, comma-separated or "all" for 69 locales (70 languages with English)
   -o, --output <path>      output directory (default: "./translations")
-  -p, --provider <name>    anthropic | openai (default: "anthropic")
-  -m, --model <id>         model override
+  -p, --provider <name>    anthropic | openai | google (auto-detected from API keys)
+  -m, --model <id>         model override (e.g. claude-sonnet-5-6, gpt-6.1-terra, gemini-helium)
   -c, --concurrency <n>    max parallel LLM calls (default: 10)
-  --api-url <url>          hosted service URL (auto-used when no API keys set)
+  --api-url <url>          force hosted translation at this URL
 ```
 
 | Extension | Strategy |
@@ -206,11 +205,21 @@ Options:
 | `.html` / `.htm` | Translate text, preserve tags, inject `lang`/`dir` |
 | Everything else | Copy into each locale directory |
 
-### All 71 locales
+### All 69 target locales
 
 `-l all` covers ~95% of internet users: zh-CN, zh-TW, ja, ko, vi, th, id, ms, fil, my, hi, bn, ta, te, mr, gu, kn, ml, pa, ur, fa, tr, he, ar, kk, uz, fr, de, es, pt, pt-BR, it, nl, ca, gl, sv, da, no, fi, is, pl, cs, sk, hu, ro, bg, hr, sr, sl, uk, ru, lt, lv, et, el, ga, sw, am, ha, yo, zu, af, km, lo, ne, si, ka, az, mn
 
 ---
+
+## Marketing site
+
+From the [repository](https://github.com/rchasman/translator-agent) root, run `bun install` once, then:
+
+```bash
+bun run build:site  # Build the static site
+bun run dev:site    # Build and serve it locally
+bun test            # Run the test suite
+```
 
 ## License
 

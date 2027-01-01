@@ -1,7 +1,6 @@
-import { generateObject } from "ai";
+import { generateText, Output, type LanguageModel } from "ai";
 import { z } from "zod";
 import pLimit from "p-limit";
-import type { LanguageModel } from "ai";
 import type { ScannedFile } from "./scanner.ts";
 
 export type TranslationResult = {
@@ -55,9 +54,8 @@ export type TranslateJobOptions = {
   translateFn: (locale: string, file: ScannedFile) => Promise<TranslationResult>;
 };
 
-type JobResult =
-  | { ok: true; result: TranslationResult }
-  | { ok: false; locale: string; file: string; error: string };
+export type TranslationFailure = { locale: string; file: string; error: string };
+export type TranslationRun = { results: TranslationResult[]; failures: TranslationFailure[] };
 
 export const runTranslationJobs = async ({
   files,
@@ -65,7 +63,7 @@ export const runTranslationJobs = async ({
   concurrency = 10,
   onProgress,
   translateFn,
-}: TranslateJobOptions): Promise<TranslationResult[]> => {
+}: TranslateJobOptions): Promise<TranslationRun> => {
   const limit = pLimit(concurrency);
   const tasks = locales.flatMap((locale) =>
     files.map((file) => ({ locale, file }))
@@ -73,33 +71,28 @@ export const runTranslationJobs = async ({
   const total = tasks.length;
   let completed = 0;
 
-  const outcomes: JobResult[] = await Promise.all(
+  const outcomes = await Promise.all(
     tasks.map(({ locale, file }) =>
-      limit(async (): Promise<JobResult> => {
+      limit(async () => {
         try {
           const result = await translateFn(locale, file);
-          completed++;
-          onProgress?.(completed, total, locale, file.relativePath);
-          return { ok: true, result };
+          onProgress?.(++completed, total, locale, file.relativePath);
+          return result;
         } catch (err) {
           completed++;
-          const msg = err instanceof Error ? err.message : String(err);
-          console.error(`  [FAIL] ${locale}/${file.relativePath}: ${msg}`);
-          return { ok: false, locale, file: file.relativePath, error: msg };
+          const error = err instanceof Error ? err.message : String(err);
+          return { locale, file: file.relativePath, error };
         }
       })
     )
   );
 
-  const failures = outcomes.filter((o): o is Extract<JobResult, { ok: false }> => !o.ok);
-  if (failures.length > 0) {
-    console.error(`\n${failures.length} translation(s) failed:`);
-    console.error(failures.map((f) => `  ${f.locale}/${f.file}: ${f.error}`).join("\n"));
+  const run: TranslationRun = { results: [], failures: [] };
+  for (const outcome of outcomes) {
+    if ("error" in outcome) run.failures.push(outcome);
+    else run.results.push(outcome);
   }
-
-  return outcomes
-    .filter((o): o is Extract<JobResult, { ok: true }> => o.ok)
-    .map((o) => o.result);
+  return run;
 };
 
 // ── Local translation (BYOK) ────────────────────────────────────────
@@ -109,14 +102,14 @@ const translateFile = async (
   locale: string,
   file: ScannedFile
 ): Promise<TranslationResult> => {
-  const { object } = await generateObject({
+  const { output } = await generateText({
     model,
-    schema: TranslationSchema,
-    system: SYSTEM_PROMPT,
+    output: Output.object({ schema: TranslationSchema }),
+    instructions: SYSTEM_PROMPT,
     prompt: buildUserPrompt(locale, file),
   });
 
-  return { locale, file, translated: object.translated };
+  return { locale, file, translated: output.translated };
 };
 
 export type TranslateOptions = {
@@ -127,7 +120,7 @@ export type TranslateOptions = {
   onProgress?: (completed: number, total: number, locale: string, file: string) => void;
 };
 
-export const translate = (opts: TranslateOptions): Promise<TranslationResult[]> =>
+export const translate = (opts: TranslateOptions): Promise<TranslationRun> =>
   runTranslationJobs({
     ...opts,
     translateFn: (locale, file) => translateFile(opts.model, locale, file),

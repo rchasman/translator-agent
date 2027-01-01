@@ -9,9 +9,9 @@ export type ProviderConfig = {
 };
 
 const defaults: Record<ProviderConfig["provider"], string> = {
-  anthropic: "claude-sonnet-4-6-20250217",
-  openai: "gpt-4.1-mini",
-  google: "gemini-3-flash",
+  anthropic: "claude-sonnet-5-6",
+  openai: "gpt-6.1-terra",
+  google: "gemini-helium",
 };
 
 export const resolveModel = (config: ProviderConfig): LanguageModel => {

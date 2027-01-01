@@ -1,4 +1,4 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { anthropic } from "@ai-sdk/anthropic";
 import { z } from "zod";
 
@@ -26,26 +26,31 @@ const TranslationSchema = z.object({
 });
 
 export const RequestSchema = z.object({
-  content: z.string(),
-  locale: z.string(),
+  content: z.string().min(1).max(100_000),
+  locale: z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/),
   type: z.enum(["json", "markdown", "html"]).default("json"),
 });
 
-export const translateContent = async (content: string, locale: string, type: string) => {
-  const model = anthropic(process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-6-20250217");
+export const translateContent = async (content: string, locale: string, type: string, maxPrice: number) => {
+  const model = anthropic(process.env.ANTHROPIC_MODEL?.trim() || "claude-sonnet-5-6");
 
-  const { object, usage } = await generateObject({
+  const { output, usage } = await generateText({
     model,
-    schema: TranslationSchema,
-    system: SYSTEM_PROMPT,
+    maxOutputTokens: 16384,
+    output: Output.object({ schema: TranslationSchema }),
+    instructions: SYSTEM_PROMPT,
     prompt: `Target locale: ${locale}\n\n${FORMAT_INSTRUCTIONS[type]}\n\nSource content:\n\`\`\`\n${content}\n\`\`\``,
   });
 
-  const totalTokens = usage?.totalTokens ?? 0;
-  const cost = Math.max(0.001, totalTokens * 0.000001);
+  const { inputTokens, outputTokens } = usage;
+  const totalTokens = usage.totalTokens ?? (inputTokens ?? 0) + (outputTokens ?? 0);
+  const tokenCost = inputTokens != null && outputTokens != null
+    ? inputTokens * 2e-6 + outputTokens * 10e-6
+    : totalTokens * 6e-6;
+  const cost = Math.min(maxPrice, Math.max(0.001, tokenCost));
 
   return {
-    translated: object.translated,
+    translated: output.translated,
     locale,
     usage: { totalTokens, cost: `$${cost.toFixed(6)}` },
   };

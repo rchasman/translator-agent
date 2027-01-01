@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { withX402 } from "@x402/next";
+import { setSettlementOverrides, withX402 } from "@x402/next";
 import { translateContent, RequestSchema } from "../../../lib/translate";
-import { resourceServer, routeConfig } from "../../../lib/x402";
+import { maxPriceUSD, PAY_TO, resourceServer, routeConfig } from "../../../lib/x402";
 
-const handler = async (request: NextRequest) => {
-  const body = await request.json();
+const handler = async (request: NextRequest): Promise<NextResponse> => {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
   const parsed = RequestSchema.safeParse(body);
 
   if (!parsed.success) {
@@ -12,9 +17,13 @@ const handler = async (request: NextRequest) => {
   }
 
   const { content, locale, type } = parsed.data;
-  const result = await translateContent(content, locale, type);
+  const result = await translateContent(content, locale, type, maxPriceUSD);
 
-  return NextResponse.json(result);
+  const response = NextResponse.json(result);
+  setSettlementOverrides(response, { amount: result.usage.cost });
+  return response;
 };
 
-export const POST = withX402(handler as (request: NextRequest) => Promise<NextResponse>, routeConfig, resourceServer);
+export const POST = PAY_TO
+  ? withX402(handler, routeConfig, resourceServer)
+  : async () => NextResponse.json({ error: "Payments are not configured" }, { status: 503 });
