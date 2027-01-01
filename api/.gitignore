@@ -1,4 +1,7 @@
 .vercel
 .next
 next-env.d.ts
+.workflow
+app/.well-known/workflow
 
+/.swc
