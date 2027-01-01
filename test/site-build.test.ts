@@ -25,6 +25,7 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
 
     const locales: {
       code: string; script: string; fontStack: string; texts: Record<string, string>; description: string; brand: string;
+      ui: Record<string, string>;
       wm: { k: "dot"; w: number; h: number; d: string } | { k: "text"; t: string };
     }[] = JSON.parse(json);
     expect(JSON.stringify(locales.map(({ wm, ...locale }) => locale))).not.toMatch(/71|७१|၇၁|৭১|۷۱|٧١|７１/);
@@ -87,7 +88,7 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     expect(mcp.skillUrl).toBe(skillUrl);
     expect(agent.skillUrl).toBe(skillUrl);
     expect(agent).toMatchObject({ name: "translator-agent", description: expect.stringMatching(/transcreation/i) });
-    for (const { code, script, fontStack, texts, description, brand, wm } of locales) {
+    for (const { code, script, fontStack, texts, ui, description, brand, wm } of locales) {
       expect(Object.keys(texts).sort()).toEqual([...textIds].sort());
       expect(Object.values(texts).every(text => text.trim())).toBe(true);
       expect(description).not.toMatch(/[<>]/);
@@ -123,6 +124,19 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
       expect(html.match(/<style>(.*?)<\/style>/s)?.[1]).toMatch(/\{[^}]+:[^}]+\}/);
       expect(html).toContain('<link rel="alternate" type="text/markdown" title="Agent Skill" href="/skill.md">');
       expect(html).toContain('<section id="start" class="workbench">');
+      const nuance = html.match(/<section class="nuance">(.*?)<\/section>/s)?.[1] ?? "";
+      expect(nuance).toContain('<bdi lang="fa">«۷۵ میلیون تومن کارت‌به‌کارت کن»</bdi>');
+      expect(nuance).toContain('<bdi lang="ja">お名前カード</bdi>');
+      expect(nuance).toContain('<bdi lang="ar">شريك حياتك</bdi>');
+      const keys = ["title", "sub", "col_src", "col_lit", "col_tr", "col_why", "why_1", "why_2", "why_3", "why_4", "why_5", "why_6"];
+      for (const key of keys) {
+        const value = ui[`nuance_${key}`] ?? "";
+        expect(value.trim()).not.toBe("");
+        expect(nuance).toContain(Bun.escapeHTML(value));
+      }
+      if (code === "en") expect(nuance).toContain("Nuance in Production");
+      if (code === "ja") expect(nuance).toContain("直訳の罠");
+      if (code === "ar") expect(nuance).toContain("فخ الترجمة الحرفية");
       const tabs = [...html.matchAll(/<button role="tab" id="([\w-]+)" aria-controls="([\w-]+)" aria-selected="(true|false)"[^>]*>([^<]+)<\/button>/g)];
       expect(tabs).toHaveLength(4);
       if (code === "en") expect(tabs.map(tab => tab[4])).toEqual(["Hosted", "CLI (BYOK)", "MCP", "Agent Skill"]);

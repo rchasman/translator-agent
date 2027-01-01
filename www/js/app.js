@@ -6,6 +6,7 @@ const search = $('input')
 const results = $('#results')
 const nav = $('#nav nav')
 const texts = [...main.querySelectorAll('[id^="t-"]')]
+const uiLabels = document.querySelectorAll('[data-ui]')
 let current
 let loading
 let data
@@ -155,7 +156,7 @@ function show(locale) {
   const { code, name, native, dir } = locale
   setText(locale)
   if (locale.ui) {
-    for (const el of document.querySelectorAll('[data-ui]')) {
+    for (const el of uiLabels) {
       const value = locale.ui[el.dataset.ui]
       if (value != null) el.textContent = value
     }

@@ -88,6 +88,21 @@
       <h2 id="t-proof">{{t-proof}}</h2>
       <p id="t-proof-body">{{t-proof-body}}</p>
     </section>
+    <section class="nuance">
+      <h2 data-ui="nuance_title">{{ui_nuance_title}}</h2>
+      <p data-ui="nuance_sub">{{ui_nuance_sub}}</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" data-ui="nuance_col_src">{{ui_nuance_col_src}}</th>
+            <th scope="col" data-ui="nuance_col_lit">{{ui_nuance_col_lit}}</th>
+            <th scope="col" data-ui="nuance_col_tr">{{ui_nuance_col_tr}}</th>
+            <th scope="col" data-ui="nuance_col_why">{{ui_nuance_col_why}}</th>
+          </tr>
+        </thead>
+        <tbody>{{nuanceRows}}</tbody>
+      </table>
+    </section>
     <section id="start" class="workbench">
       <h2 data-ui="wb_title">{{ui_wb_title}}</h2>
       <p data-ui="wb_sub">{{ui_wb_sub}}</p>

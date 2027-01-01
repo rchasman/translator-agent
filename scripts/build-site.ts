@@ -104,6 +104,32 @@ const structuredData = JSON.stringify({
   }],
 }).replaceAll("<", "\\u003c");
 
+const bloodfall = { name: "Bloodfall", url: "https://blood-fall.vercel.app/" };
+const nameBloom = { name: "NameBloom", url: "https://github.com/rchasman/name-bloom" };
+const examples = [
+  { project: bloodfall, lang: "fa", source: "delete prod", literal: "حذف محصول", shipped: "«پرود رو با خاک یکسان کن»", why: "nuance_why_1" },
+  { project: bloodfall, lang: "fa", source: "send $500", literal: "ارسال 500 دلار", shipped: "«۷۵ میلیون تومن کارت‌به‌کارت کن»", why: "nuance_why_2" },
+  { project: bloodfall, lang: "de", source: "delete prod", literal: "Produktion löschen", shipped: "„Bügel mal Prod platt.“", why: "nuance_why_3" },
+  { project: bloodfall, lang: "zh", source: "delete prod", literal: "删除生产环境", shipped: "“把线上库扬了”", why: "nuance_why_4" },
+  { project: nameBloom, lang: "ja", source: "calling card", literal: "名刺", shipped: "お名前カード", why: "nuance_why_5" },
+  { project: nameBloom, lang: "ar", source: "partner", literal: "شريك تجاري", shipped: "شريك حياتك", why: "nuance_why_6" },
+];
+
+function nuanceRows(ui: Record<string, string>) {
+  function label(key: string) {
+    const value = ui[key];
+    if (!value?.trim()) throw new Error(`Missing showcase label: ${key}`);
+    return `<span data-ui="${key}">${Bun.escapeHTML(value)}</span>`;
+  }
+  return examples.map(({ project, lang, source, literal, shipped, why }) => `
+          <tr>
+            <th scope="row">${label("nuance_col_src")}<div dir="ltr" lang="en"><code>${source}</code><small><a href="${project.url}">${project.name}</a> · ${lang}</small></div></th>
+            <td>${label("nuance_col_lit")}<bdi lang="${lang}">${literal}</bdi></td>
+            <td>${label("nuance_col_tr")}<bdi lang="${lang}">${shipped}</bdi></td>
+            <td>${label("nuance_col_why")}${label(why)}</td>
+          </tr>`).join("");
+}
+
 function render(locale: typeof locales[number]) {
   const { code, native, name, dir, wm } = locale;
   const wordmark = wm.k === "dot" && wm.d
@@ -120,6 +146,7 @@ function render(locale: typeof locales[number]) {
     image: `${SITE_URL}/og.png`, imageAlt,
   };
   return template.replace(/\{\{([\w-]+)\}\}/g, (_, key: string) => {
+    if (key === "nuanceRows") return nuanceRows(locale.ui);
     if (key === "wordmark") return wordmark;
     if (key === "css") return css;
     if (key === "alternates") return alternates;

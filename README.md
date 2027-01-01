@@ -2,6 +2,19 @@
 
 Translate HTML, Markdown, MDX and JSON into one or more locales. Commit the translations alongside the source, then build localized files offline. Use `-l all` for 69 targets, or specify a list such as `fr,ja,ar`.
 
+## Nuance in production
+
+[Bloodfall](https://blood-fall.vercel.app/) speaks to developers in 30 languages. [NameBloom](https://github.com/rchasman/name-bloom) helps parents choose baby names in 70.
+
+| Project | Source | Literal trap | Shipped | Why |
+|---|---|---|---|---|
+| Bloodfall · fa | `delete prod` | <bdi lang="fa">حذف محصول</bdi> | <bdi lang="fa">«پرود رو با خاک یکسان کن»</bdi> | “Raze prod to the ground” targets the live server, not a product. |
+| Bloodfall · fa | `send $500` | <bdi lang="fa">ارسال 500 دلار</bdi> | <bdi lang="fa">«۷۵ میلیون تومن کارت‌به‌کارت کن»</bdi> | Tomans and *kart-be-kart* fit everyday bank transfers in Iran. |
+| Bloodfall · de | `delete prod` | Produktion löschen | „Bügel mal Prod platt.“ | A coworker joking, not a manual. |
+| Bloodfall · zh | `delete prod` | 删除生产环境 | “把线上库扬了” | A developer meme about wiping the live database. |
+| NameBloom · ja | `calling card` | 名刺 | お名前カード | The glossary specifies an illustrated baby keepsake, not a business card. |
+| NameBloom · ar | `partner` | <bdi lang="ar">شريك تجاري</bdi> | <bdi lang="ar">شريك حياتك</bdi> | A life partner or co-parent, not a business partner. |
+
 ## Production workflow
 
 Run these commands with [Bun](https://bun.sh). The `translate` example requires a provider key. The other three commands need neither credentials nor network access once the package is installed.
