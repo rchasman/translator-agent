@@ -20,6 +20,10 @@ const { values } = parseArgs({
 });
 const out = resolve(values.out ?? "www-out");
 const template = await Bun.file("www/index.html").text();
+// Keep the copyable workflow identical to the documented example.
+const readme = await Bun.file("README.md").text();
+const ciWorkflow = readme.match(/```yaml\n(name: i18n\n[\s\S]*?)\n```/)?.[1];
+if (!ciWorkflow) throw new Error("Missing i18n workflow in README.md");
 const json = JSON.stringify(locales);
 const hash = new Bun.CryptoHasher("sha256").update(json).digest("hex").slice(0, 16);
 const data = `/data/locales-${hash}.json`;
@@ -143,7 +147,7 @@ function render(locale: typeof locales[number]) {
   const uiValues = Object.fromEntries(Object.entries(locale.ui).map(([k, v]) => [`ui_${k}`, v]));
   const values: Record<string, unknown> = {
     ...locale, ...locale.texts, ...uiValues, wordBreak: locale.wordBreak ?? "normal", details, entry, data, canonical: urlFor(code),
-    image: `${SITE_URL}/og.png`, imageAlt,
+    image: `${SITE_URL}/og.png`, imageAlt, ciWorkflow,
   };
   return template.replace(/\{\{([\w-]+)\}\}/g, (_, key: string) => {
     if (key === "nuanceRows") return nuanceRows(locale.ui);

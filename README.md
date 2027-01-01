@@ -2,6 +2,88 @@
 
 Translate HTML, Markdown, MDX and JSON into one or more locales. Commit the translations alongside the source, then build localized files offline. Use `-l all` for 69 targets, or specify a list such as `fr,ja,ar`.
 
+## Hosted SaaS or bring your own key?
+
+**Check every pull request for free.** GitHub Actions runs `quote --json` and `verify` on the runner, even for forks. See how much copy is missing and exactly what the catalog delta would cost before you merge. Neither command sends your copy to a model or needs a secret.
+
+| When you want to sync | What to configure | Who bills you |
+|---|---|---|
+| **Hosted SaaS** (`translate --rail remote`) | One `TRANSLATOR_API_KEY` for all 69 targets. No model provider keys in CI. | $0.10 per 1,000 uncached word-locales. For example, 20 new words across 3 locales quote at $0.006. |
+| **BYOK** (`translate --rail byok`) | Your own [model provider key](#model-providers). | Your provider bills you directly. No hosted fee. |
+
+Both paths write reviewable catalogs to Git. Merge them once and `build` renders offline. **Set `--rail remote` explicitly**: the hosted key alone does not select the service.
+
+## Hosted CI & GitHub Actions
+
+1. With a key provisioned for the default hosted service (`https://translate.translator-agent.com`), run this in your repository and paste the key at the prompt:
+
+   ```sh
+   gh secret set TRANSLATOR_API_KEY
+   ```
+
+2. In **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**. The workflow uses GitHub's built-in token to open PRs, not to approve them.
+3. Save this as **`.github/workflows/i18n.yml`**. It uses a pinned CLI from GitHub. Replace `./content` and `content/.translator/` together if your source lives elsewhere. Change `all` in every command to a list like `fr,ja` to start small.
+
+```yaml
+name: i18n
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+env:
+  CLI: github:rchasman/translator-agent#4c03fe655a2e4181f953a5d9858abb3165b019a2
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Show translation drift and catalog quote
+        shell: bash
+        run: |
+          bunx --package "$CLI" translator-agent quote -s ./content -l all --json |
+            jq -r '"### Translation delta\n\(.misses) missing segments across locales · \(.missWords) word-locales · $\(.costUsd) quoted"' >> "$GITHUB_STEP_SUMMARY"
+      - name: Check for missing, stale or invalid translations
+        run: bunx --package "$CLI" translator-agent verify -s ./content -l all
+
+  sync:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: i18n-sync
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: oven-sh/setup-bun@v2
+      - name: Translate only uncached segments
+        env:
+          TRANSLATOR_API_KEY: ${{ secrets.TRANSLATOR_API_KEY }}
+        run: bunx --package "$CLI" translator-agent translate -s ./content -l all --rail remote --max-spend 5
+      - run: bunx --package "$CLI" translator-agent verify -s ./content -l all
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: i18n/sync
+          base: main
+          add-paths: content/.translator/
+          title: Sync translation catalogs
+          commit-message: Sync translation catalogs
+```
+
+**On a PR**, open the Actions run summary from the PR's Checks tab for the quote. `verify` fails on drift, including missing first-run catalogs. Leave this check optional if you sync after merge. To enforce it before merge, translate and commit the catalogs on the source branch instead.
+
+**On a push to `main` or a manual run on `main`**, the hosted job rejects quotes over $5 before translating. Adjust `--max-spend` for your first sync. If verification passes and catalogs changed, the job opens or updates one `i18n/sync` PR. Review and merge it promptly: until those catalogs land on `main`, another run can charge for the same misses.
+
 ## Nuance in production
 
 [Bloodfall](https://blood-fall.vercel.app/) speaks to developers in 30 languages. [NameBloom](https://github.com/rchasman/name-bloom) helps parents choose baby names in 70.
@@ -58,7 +140,7 @@ Review `translated` values in a pull request. To protect a human edit, set its `
 
 ## Pricing and payment rails
 
-The catalog rate is **$0.10 / 1,000 word-locales**. For example, 500 uncached words in three target locales cost $0.15. JSON represents USD with six decimal places and integer microdollars as strings. `--max-spend` rejects a quote above the limit before any calls. This limit applies to the catalog quote, not a third-party provider's bill.
+The catalog rate is **$0.10 / 1,000 word-locales**. For example, 500 uncached words in three target locales quote at $0.15. The PR summary shows the exact catalog quote, not a guaranteed invoice. The hosted API counts at least one billable word per five characters (rounded up per batch), so actual charges can be higher. JSON represents USD with six decimal places and integer microdollars as strings. `--max-spend` rejects a quote above the limit before any calls. This limit applies to the catalog quote, not a third-party provider's bill.
 
 `translate` defaults to `byok` when a provider key is present and `mock-x402` otherwise. For a local demonstration that uses neither a wallet nor a real model, use a separate catalog:
 
