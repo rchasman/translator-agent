@@ -14,6 +14,34 @@ Transcreate for the reader, not word for word. Adapt idioms, humor, currency exa
 - Without a model key, use `--rail remote` with `TRANSLATOR_API_KEY` for the hosted API. For HTTP 402 pay-per-use, use a payment-enabled server and authorized client. Confirm the cost before sending a payment proof.
 - For a no-write preview, append `--dry-run` to `translate`. For a simulated local demo, append `--rail mock-x402 --mock-llm --catalog ./demo-catalog` instead. Keep mock entries out of production catalogs, even if they pass structural checks.
 
+## Voice, glossary & nuance QA
+
+Before `translate`, set `voice`, `formality`, `doNotTranslate` and a per-locale `glossary` in `translator.config.json`. Bloodfall (30 languages) uses blunt, brutalist systems language. NameBloom (70 languages) uses a warm, understated luxury voice for parents choosing baby names:
+
+```json
+{
+  "voice": "Warm, refined and personal. A calling card is an illustrated baby keepsake.",
+  "formality": "Address expectant parents as a couple, conversationally.",
+  "doNotTranslate": ["NameBloom"],
+  "glossary": {
+    "calling card": { "ja": "お名前カード" },
+    "partner": { "ar": "شريك حياتك" }
+  }
+}
+```
+
+Reject `名刺` (business card) and business partners where the reader expects a spouse or co-parent. Bump `voiceVersion` when the voice changes. Keep the provider defaults (`claude-sonnet-5-6`, `gpt-6.2-sol`, `gemini-helium`) for marketing copy. Mini models can turn “delete prod” into `حذف محصول` (“delete product”) and leave an illustrative `$500` untouched.
+
+Audit key locales before release:
+
+1. **Domain:** Check slang and false friends against the product. `prod` means the live server.
+2. **Money:** Adapt example amounts and payment idioms: `70만 원 송금해`, Persian *kart-be-kart*, `75,000円振り込んで`. Preserve actual prices.
+3. **Address:** Check gender and inclusive couple wording in Hebrew, Arabic, French and German. Stick to `du` or `Sie` throughout.
+4. **Cadence:** Read display headlines aloud. Rewrite stiff literal commands to fit the voice and line breaks.
+5. **Dialect:** Choose deliberately: neutral pan-Arabic or Gulf slang, Hong Kong Cantonese or Mandarin.
+
+Export dynamic JavaScript and iOS strings to translatable JSON alongside static HTML. Require 100% source-key parity per locale. Check self-referencing canonical URLs, `hreflang`, `sitemap.xml`, `robots.txt` and `llms.txt` in the final site.
+
 ## Production workflow
 
 Use Bun. Substitute the real source and target locales throughout. Keep catalogs in version control outside disposable build trees if needed, using the same `--catalog` path for all four steps.
