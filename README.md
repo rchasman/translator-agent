@@ -79,6 +79,20 @@ Use `-p` to select a provider, `-m` to override its model and `-c` to limit conc
 | OpenAI (`openai`) | `OPENAI_API_KEY` | `gpt-6.1-terra` |
 | Google Gemini (`google`) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-helium` |
 
+## Agent Skill
+
+Install the [translator-agent skill](skills/translator-agent/SKILL.md) for coding agents to follow the catalog workflow, avoid hydrated HTML and build offline:
+
+```bash
+npx skills add rchasman/translator-agent
+```
+
+Or inspect the published Markdown directly:
+
+```bash
+curl -fsSL https://translator-agent-six.vercel.app/skill.md
+```
+
 ## MCP server
 
 Start the stdio server with `bunx translator-agent mcp`, or add it to your MCP client's configuration:

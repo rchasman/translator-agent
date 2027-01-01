@@ -65,9 +65,10 @@ ${locales.map(({ code }) => `  <url>
     ${xmlLinks}
   </url>`).join("\n")}
 </urlset>\n`;
+const skillUrl = `${SITE_URL}/skill.md`;
 const robots = ["*", "GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot"]
   .map(bot => `User-agent: ${bot}\nAllow: /\n`).join("\n") +
-  `\nSitemap: ${SITE_URL}/sitemap.xml\n# llms.txt: ${SITE_URL}/llms.txt\n`;
+  `\nSitemap: ${SITE_URL}/sitemap.xml\n# llms.txt: ${SITE_URL}/llms.txt\n# Agent Skill: ${skillUrl}\n`;
 
 const description = "Culture-aware AI transcreation for websites in 70 languages. Adapt idioms, humor and local currency instead of translating word for word.";
 const faq = [
@@ -104,7 +105,10 @@ const structuredData = JSON.stringify({
 }).replaceAll("<", "\\u003c");
 
 function render(locale: typeof locales[number]) {
-  const { code, native, name, dir, script } = locale;
+  const { code, native, name, dir, script, wm } = locale;
+  const wordmark = wm.k === "dot" && wm.d
+    ? `<svg class="wm-dot" viewBox="0 0 ${wm.w} ${wm.h}"><path d="${Bun.escapeHTML(wm.d)}" fill="none" stroke="currentColor" stroke-width="8.4" stroke-linecap="round"/></svg>`
+    : `<span class="wm-text" lang="${Bun.escapeHTML(code)}" dir="${Bun.escapeHTML(dir)}">${Bun.escapeHTML(locale.brand)}</span>`;
   const details = [native === name ? null : name, code, script === name ? null : script, dir.toUpperCase()]
     .filter(Boolean).map(part => ` · ${part}`).join("");
   const pills = showcase.concat(showcase.includes(code) ? [] : [code]).map(item =>
@@ -115,6 +119,7 @@ function render(locale: typeof locales[number]) {
     image: `${SITE_URL}/og.png`, imageAlt,
   };
   return template.replace(/\{\{([\w-]+)\}\}/g, (_, key: string) => {
+    if (key === "wordmark") return wordmark;
     if (key === "css") return css;
     if (key === "alternates") return alternates;
     if (key === "structuredData") return structuredData;
@@ -142,11 +147,11 @@ async function listTools() {
 const tools = await listTools();
 const launch = { command: "bunx", args: [name, "mcp"] };
 const mcp = {
-  name, version, description, transport: "stdio", ...launch, tools, workspaceConfinement: "TRANSLATOR_MCP_ROOT",
+  name, version, description, skillUrl, transport: "stdio", ...launch, tools, workspaceConfinement: "TRANSLATOR_MCP_ROOT",
 };
 const endpoint = "https://translate.translator-agent.com/api/translate-batch";
 const agent = {
-  name, version, description, url: urlFor("en"), documentationUrl: `${SITE_URL}/llms-full.txt`,
+  name, version, description, skillUrl, url: urlFor("en"), documentationUrl: `${SITE_URL}/llms-full.txt`,
   capabilities: { transcreation: true, offlineBuilds: true },
   skills: [{ id: "transcreation", name: "AI transcreation", description, tags: ["localization", "i18n"] }],
   interfaces: [
@@ -176,6 +181,7 @@ ${agent.billing} Protocols: ${agent.paymentRails.join(", ")}.
 
 ## Resources
 
+- [Agent Skill](${skillUrl})
 - [Complete reference](${SITE_URL}/llms-full.txt)
 - [MCP manifest](${SITE_URL}/.well-known/mcp.json)
 - [Agent card](${SITE_URL}/.well-known/agent.json)
@@ -219,6 +225,7 @@ ${locales.map(({ code, name, script, dir }) => `- [${name} (${code})](${urlFor(c
 
 await Promise.all([
   Bun.write(out + data, json),
+  Bun.write(`${out}/skill.md`, Bun.file("skills/translator-agent/SKILL.md")),
   Bun.write(`${out}/llms.txt`, brief),
   Bun.write(`${out}/llms-full.txt`, full),
   Bun.write(`${out}/.well-known/mcp.json`, JSON.stringify(mcp, null, 2)),

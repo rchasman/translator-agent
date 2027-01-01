@@ -107,11 +107,35 @@ function setText(locale) {
   for (const element of texts) element.textContent = locale.texts[element.id]
 }
 
+function showBrand({ brand, wm, code, dir }) {
+  const link = $('.brand')
+  link.setAttribute('aria-label', brand)
+  link.lang = code
+  let label
+  if (wm.k === 'dot') {
+    const svg = 'http://www.w3.org/2000/svg'
+    label = document.createElementNS(svg, 'svg')
+    label.setAttribute('class', 'wm-dot')
+    label.setAttribute('viewBox', `0 0 ${wm.w} ${wm.h}`)
+    const path = document.createElementNS(svg, 'path')
+    path.setAttribute('d', wm.d)
+    label.append(path)
+  } else {
+    label = document.createElement('span')
+    label.className = 'wm-text'
+    label.lang = code
+    label.dir = dir
+    label.textContent = brand
+  }
+  $('.wm').replaceChildren(label)
+}
+
 function show(locale) {
   if (!locale) return
   current = locale
   const { code, name, native, dir, script } = locale
   setText(locale)
+  showBrand(locale)
   fit(locale)
   document.title = locale.title
   for (const field of ['title', 'description']) {
@@ -214,7 +238,7 @@ document.addEventListener('click', event => {
 
 document.addEventListener('keydown', event => {
   if (dialog.open || event.metaKey || event.ctrlKey || event.altKey || event.isComposing ||
-      event.target.closest('button, a, input, textarea, select, [contenteditable]')) return
+      event.target.closest('button, a, input, textarea, select, summary, [role=tab], [role=tabpanel], [contenteditable]')) return
   if ([' ', 'ArrowRight', 'l', 'j'].includes(event.key)) cycle(1)
   else if (['ArrowLeft', 'h', 'k'].includes(event.key)) cycle(-1)
   else if (['Escape', 'q'].includes(event.key)) switchTo('en')
@@ -223,16 +247,37 @@ document.addEventListener('keydown', event => {
   event.preventDefault()
 })
 
+const tabs = [...document.querySelectorAll('[role="tab"]')]
+for (const tab of tabs) {
+  tab.onclick = () => {
+    for (const item of tabs) {
+      const active = item === tab
+      item.tabIndex = active ? 0 : -1
+      item.setAttribute('aria-selected', active)
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !active
+    }
+  }
+  tab.onkeydown = event => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    event.preventDefault()
+    const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length]
+    next.click()
+    next.focus()
+  }
+}
+
 for (const button of document.querySelectorAll('[data-copy]')) {
   let timer
   button.onclick = async () => {
     clearTimeout(timer)
+    button.classList.remove('copied')
     try {
-      await navigator.clipboard.writeText(button.dataset.copy)
+      await navigator.clipboard.writeText(button.previousElementSibling.textContent)
       button.textContent = 'Copied'
       button.classList.add('copied')
     } catch {
-      button.textContent = 'Copy failed'
+      button.textContent = 'Failed'
     }
     $('#status').textContent = button.textContent
     timer = setTimeout(() => {

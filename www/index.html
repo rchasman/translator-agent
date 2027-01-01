@@ -11,6 +11,7 @@
   <link rel="canonical" href="{{canonical}}">
   {{alternates}}
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
+  <link rel="alternate" type="text/markdown" title="Agent Skill" href="/skill.md">
   <link rel="describedby" type="application/json" href="/.well-known/agent.json">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="translator-agent">
@@ -36,10 +37,14 @@
 <body>
   <div id="status" lang="en" role="status" aria-live="polite"></div>
   <header id="nav" dir="ltr" lang="en">
-    <a class="brand" href="/" data-code="en">translator-agent</a>
+    <!-- DotMatrix Sans by Stefan Schmidt, The DotMatrix Project Authors, SIL OFL-1.1. -->
+    <a class="brand" href="/" data-code="en" aria-label="{{brand}}" lang="{{code}}" translate="no">
+      <svg class="mark" aria-hidden="true" viewBox="0 0 81 74"><path d="M5 52h0m8-7h0m8-8h0m8-8h0m-8-8h0m-8-8h0m-8-8h0m40 64h0m8 0h0m8-1h0m8 0h0m7 1h0"/></svg>
+      <span class="wm" aria-hidden="true">{{wordmark}}</span>
+    </a>
     <nav aria-label="Languages">{{pills}}</nav>
     <button id="all" aria-haspopup="dialog">All 70 <kbd>/</kbd></button>
-    <a href="https://github.com/rchasman/translator-agent" target="_blank" rel="noopener">GitHub</a>
+    <a translate="no" href="https://github.com/rchasman/translator-agent" target="_blank" rel="noopener">GitHub</a>
   </header>
   <main style="--locale-font:{{fontStack}};--locale-lh:{{lineHeight}};--locale-wb:{{wordBreak}}">
     <div class="strip" dir="ltr" lang="en">
@@ -53,6 +58,13 @@
     <section class="hero">
       <h1 id="t-hero">{{t-hero}}</h1>
       <p id="t-sub">{{t-sub}}</p>
+      <div class="quickstart" dir="ltr" lang="en">
+        <div class="terminal">
+          <pre translate="no"><code><span class="ps"></span>bunx translator-agent translate -s ./dist -l all</code></pre>
+          <button data-copy>Copy</button>
+        </div>
+        <a href="#start">Setup, MCP &amp; Skill ↓</a>
+      </div>
     </section>
     <p id="t-gap">{{t-gap}}</p>
     <section>
@@ -62,8 +74,10 @@
     <section>
       <h2 id="t-how">{{t-how}}</h2>
       <div class="terminal" dir="ltr" lang="en">
-        <code>bunx translator-agent -s ./dist -l all</code>
-        <button data-copy="bunx translator-agent -s ./dist -l all">Copy</button>
+        <pre translate="no"><code><span class="ps"></span>bunx translator-agent quote -s ./dist -l ja,ar,de
+<span class="ps"></span>bunx translator-agent translate -s ./dist -l ja,ar,de
+<span class="ps"></span>bunx translator-agent build -s ./dist -o ./out</code></pre>
+        <button data-copy>Copy</button>
       </div>
       <p id="t-how-body">{{t-how-body}}</p>
     </section>
@@ -71,28 +85,118 @@
       <h2 id="t-proof">{{t-proof}}</h2>
       <p id="t-proof-body">{{t-proof-body}}</p>
     </section>
-    <section>
-      <div class="terminal" dir="ltr" lang="en">
-        <code>bunx translator-agent -s ./dist -l all</code>
-        <button data-copy="bunx translator-agent -s ./dist -l all">Copy</button>
+    <section id="start" class="workbench" dir="ltr" lang="en">
+      <h2>Start in 30 seconds</h2>
+      <p>No account or signup required. Bring your own model key for free local runs, or pay per request over API and HTTP 402.</p>
+      <div role="tablist" aria-label="Setup options">
+        <button role="tab" id="tab-cli" aria-controls="cli" aria-selected="true">CLI</button>
+        <button role="tab" id="tab-mcp" aria-controls="mcp" aria-selected="false" tabindex="-1">MCP</button>
+        <button role="tab" id="tab-skill" aria-controls="skill" aria-selected="false" tabindex="-1">Agent Skill</button>
+        <button role="tab" id="tab-hosted" aria-controls="hosted" aria-selected="false" tabindex="-1">Hosted &amp; Billing</button>
       </div>
-      <p id="t-cta">{{t-cta}}</p>
+      <div role="tabpanel" id="cli" aria-labelledby="tab-cli" tabindex="0">
+        <p><strong>Free local (BYOK):</strong> Export one key to use its default model. Your provider bills usage.</p>
+        <dl class="models">
+          <dt><code>ANTHROPIC_API_KEY</code></dt><dd><code>claude-sonnet-5-6</code></dd>
+          <dt><code>OPENAI_API_KEY</code></dt><dd><code>gpt-6.1-terra</code></dd>
+          <dt><code>GOOGLE_GENERATIVE_AI_API_KEY</code></dt><dd><code>gemini-helium</code></dd>
+        </dl>
+        <p><strong>No model key / hosted:</strong> Pay per word-locale with <code>--rail remote</code> and <code>TRANSLATOR_API_KEY</code>, or use HTTP 402 on a payment-enabled server.</p>
+        <div class="terminal">
+          <pre translate="no"><code><span class="cm"># 1. Estimate words and cost (free)</span>
+<span class="ps"></span>bunx translator-agent quote -s ./dist -l ja,ar,de
+
+<span class="cm"># 2. Transcreate into committed .translator/ catalogs</span>
+<span class="ps"></span>bunx translator-agent translate -s ./dist -l ja,ar,de
+
+<span class="cm"># 3. Verify placeholders, URLs, and HTML structure</span>
+<span class="ps"></span>bunx translator-agent verify -s ./dist
+
+<span class="cm"># 4. Build localized output offline in CI (free, deterministic)</span>
+<span class="ps"></span>bunx translator-agent build -s ./dist -o ./out</code></pre>
+          <button data-copy>Copy</button>
+        </div>
+      </div>
+      <div role="tabpanel" id="mcp" aria-labelledby="tab-mcp" tabindex="0" hidden>
+        <p>Connect any MCP client (Claude Code, Cursor, Codex, fx) to extract segments, quote, transcreate, verify, and build locally over stdio.</p>
+        <div class="terminal">
+          <pre translate="no"><code>{
+  "mcpServers": {
+    "translator-agent": {
+      "command": "bunx",
+      "args": ["translator-agent", "mcp"]
+    }
+  }
+}</code></pre>
+          <button data-copy>Copy</button>
+        </div>
+        <dl class="tools">
+          <div><dt><code>extract_segments</code></dt><dd>Preview text and word counts.</dd></div>
+          <div><dt><code>quote_translation</code></dt><dd>Estimate cost by locale.</dd></div>
+          <div><dt><code>translate_project</code></dt><dd>Update changed segments.</dd></div>
+          <div><dt><code>build_localized</code></dt><dd>Render files offline.</dd></div>
+          <div><dt><code>verify_catalog</code></dt><dd>Check structure and placeholders.</dd></div>
+          <div><dt><code>list_payment_rails</code></dt><dd>Inspect rates and payment options.</dd></div>
+        </dl>
+        <a href="/.well-known/mcp.json">MCP manifest</a>
+      </div>
+      <div role="tabpanel" id="skill" aria-labelledby="tab-skill" tabindex="0" hidden>
+        <p>Install the translator-agent skill so coding agents follow the transcreation workflow, hydration guardrails, and offline build pattern automatically.</p>
+        <div class="terminal">
+          <pre translate="no"><code><span class="ps"></span>npx skills add rchasman/translator-agent
+<span class="cm"># or download directly</span>
+<span class="ps"></span>curl -fsSL https://translator-agent-six.vercel.app/skill.md -o SKILL.md</code></pre>
+          <button data-copy>Copy</button>
+        </div>
+        <ul>
+          <li>Adapt idioms, humor and currency for each culture.</li>
+          <li>Update <code>.translator/</code> catalogs incrementally and protect human edits.</li>
+          <li>Use source catalogs instead of hydrated Next.js, React or Astro HTML.</li>
+        </ul>
+        <div class="links"><a href="/skill.md">/skill.md</a><a translate="no" href="https://github.com/rchasman/translator-agent/blob/main/skills/translator-agent/SKILL.md">GitHub SKILL.md</a></div>
+      </div>
+      <div role="tabpanel" id="hosted" aria-labelledby="tab-hosted" tabindex="0" hidden>
+        <div class="pricing">
+          <div>
+            <h3>BYOK Local CLI</h3>
+            <strong>$0 platform fee</strong>
+            <p>Run locally with your Anthropic, OpenAI, or Google key. You pay only your model provider. MIT licensed.</p>
+          </div>
+          <div>
+            <h3>Hosted API</h3>
+            <strong>$0.10 / 1,000 word-locales</strong>
+            <p>Zero signup. Vercel Workflows and Vercel Blob handle jobs and files without a database.</p>
+            <p>Connect Stripe or another provider through <code>FundingAdapter</code>, or configure <code>ChallengeRail</code> for HTTP 402 payments per call with x402 or L402.</p>
+          </div>
+        </div>
+        <div class="terminal">
+          <pre translate="no"><code><span class="ps"></span>curl -s https://translator-agent-six.vercel.app/.well-known/agent.json</code></pre>
+          <button data-copy>Copy</button>
+        </div>
+        <div class="links"><a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">llms-full.txt</a><a href="/.well-known/agent.json">Agent Card</a></div>
+      </div>
     </section>
+    <p id="t-cta">{{t-cta}}</p>
     <footer>
       <p id="t-foot">{{t-foot}}</p>
-      <div dir="ltr" lang="en">
-        <a href="https://github.com/rchasman/translator-agent" target="_blank" rel="noopener">GitHub</a>
-        · Text fitting by <a href="https://github.com/chenglou/pretext" target="_blank" rel="noopener">@chenglou/pretext 1.0</a>
+      <div class="links" dir="ltr" lang="en">
+        <a translate="no" href="https://github.com/rchasman/translator-agent" target="_blank" rel="noopener">GitHub</a>
+        <a href="/skill.md">Skill</a>
+        <a href="/.well-known/mcp.json">MCP</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/.well-known/agent.json">Agent Card</a>
+        <a translate="no" href="https://github.com/chenglou/pretext" target="_blank" rel="noopener">@chenglou/pretext 1.0</a>
       </div>
     </footer>
   </main>
   <dialog id="locale-modal" dir="ltr" lang="en" aria-label="Choose a language">
     <form method="dialog">
-      <input autofocus type="search" aria-label="Search languages" placeholder="Search language, code or script">
+      <input autofocus type="search" aria-label="Search languages" placeholder="Language, code or script">
       <button>Close</button>
     </form>
     <div id="results"></div>
     <p id="empty" hidden>No matching languages</p>
+    <p class="hint"><kbd>Enter</kbd> select · <kbd>Esc</kbd> close</p>
   </dialog>
 </body>
 </html>

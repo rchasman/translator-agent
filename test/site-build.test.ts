@@ -22,8 +22,17 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     const data = home.match(/name="ta-locales" content="(\/data\/locales-[\w-]+\.json)"/)?.[1];
     expect(data).toBeDefined();
     const json = await Bun.file(`${out}${data}`).text();
-    expect(json).not.toMatch(/71|७१|၇၁|৭১|۷۱|٧١|７１/);
-    const locales: { code: string; texts: Record<string, string>; description: string }[] = JSON.parse(json);
+
+    const locales: {
+      code: string; texts: Record<string, string>; description: string; brand: string;
+      wm: { k: "dot"; w: number; h: number; d: string } | { k: "text"; t: string };
+    }[] = JSON.parse(json);
+    expect(JSON.stringify(locales.map(({ wm, ...locale }) => locale))).not.toMatch(/71|७१|၇၁|৭১|۷۱|٧١|７１/);
+    expect(home.match(/<(?:script[^>]* src=|link rel="icon"|img |iframe |link rel="(?:preload|stylesheet|modulepreload)")/g)).toHaveLength(2);
+    const labels: Record<string, string> = {
+      en: "translator-agent", de: "Übersetzer-Agent", ru: "агент-переводчик", he: "סוכן-תרגום",
+      ja: "翻訳エージェント", ar: "وكيل الترجمة",
+    };
     expect(locales).toHaveLength(70);
     expect(locales.map(l => l.code).sort()).toEqual(["en", ...ALL_LOCALES].sort());
     expect(home.match(/<style>(.*?)<\/style>/s)?.[1]).toContain("touch-action:manipulation");
@@ -36,6 +45,11 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     const header = new DataView(image.buffer, image.byteOffset);
     expect([header.getUint32(16), header.getUint32(20)]).toEqual([1200, 630]);
     const robots = await Bun.file(`${out}/robots.txt`).text();
+    const skill = await Bun.file("skills/translator-agent/SKILL.md").text();
+    expect(skill).toMatch(/^---\nname: translator-agent\ndescription: .+\n---\n/);
+    expect(await Bun.file(`${out}/skill.md`).text()).toBe(skill);
+    const skillUrl = `${site}/skill.md`;
+    expect(robots).toContain(skillUrl);
     expect(robots).toContain(`Sitemap: ${site}/sitemap.xml`);
     for (const bot of ["*", "GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot"]) {
       expect(robots).toContain(`User-agent: ${bot}`);
@@ -55,6 +69,8 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     const brief = await Bun.file(`${out}/llms.txt`).text();
     const full = await Bun.file(`${out}/llms-full.txt`).text();
     expect(brief).toContain(`${site}/llms-full.txt`);
+    expect(brief).toContain(skillUrl);
+    expect(full).toContain(skillUrl);
     expect(brief).toMatch(/AI transcreation/i);
     const mcp = await Bun.file(`${out}/.well-known/mcp.json`).json();
     expect(mcp).toMatchObject({ command: "bunx", args: ["translator-agent", "mcp"], transport: "stdio" });
@@ -62,20 +78,46 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     expect(mcp.tools).toHaveLength(names.length);
     for (const name of names) {
       expect(full).toContain(name);
+      expect(skill).toContain(name);
+      expect(home).toContain(`<code>${name}</code>`);
       expect(mcp.tools).toContainEqual(expect.objectContaining({ name, description: expect.any(String),
         inputSchema: expect.objectContaining({ properties: expect.any(Object) }) }));
     }
     const agent = await Bun.file(`${out}/.well-known/agent.json`).json();
+    expect(mcp.skillUrl).toBe(skillUrl);
+    expect(agent.skillUrl).toBe(skillUrl);
     expect(agent).toMatchObject({ name: "translator-agent", description: expect.stringMatching(/transcreation/i) });
-    for (const { code, texts, description } of locales) {
+    for (const { code, texts, description, brand, wm } of locales) {
       expect(Object.keys(texts).sort()).toEqual([...textIds].sort());
       expect(Object.values(texts).every(text => text.trim())).toBe(true);
       expect(description).not.toMatch(/[<>]/);
       const html = code === "en" ? home : await Bun.file(`${out}/${code}/index.html`).text();
       const dir = ["ar", "fa", "he", "ur"].includes(code) ? "rtl" : "ltr";
+      expect(html).not.toMatch(/@font-face|\.(?:ttf|woff2?)\b/);
+      expect(brand.trim()).not.toBe("");
+      if (labels[code]) expect(brand).toBe(labels[code]);
+      expect(html).toContain(`class="brand" href="/" data-code="en" aria-label="${Bun.escapeHTML(brand)}"`);
+      expect(html).toContain('<svg class="mark" aria-hidden="true"');
+      if (["en", "de", "ru", "he"].includes(code)) expect(wm.k).toBe("dot");
+      if (["ja", "ar"].includes(code)) expect(wm.k).toBe("text");
+      if (wm.k === "dot") {
+        expect(wm.d).toMatch(/^M[0-9mh -]+$/);
+        expect(html).toContain(`<svg class="wm-dot" viewBox="0 0 ${wm.w} ${wm.h}"><path d="${wm.d}"`);
+      } else {
+        expect(wm.t).toBe(brand);
+        expect(html).toContain(`<span class="wm-text" lang="${code}" dir="${dir}">${Bun.escapeHTML(brand)}</span>`);
+      }
       expect(html).toContain(`<html lang="${code}" dir="${dir}">`);
       expect(html).toContain(`<h1 id="t-hero">${Bun.escapeHTML(texts["t-hero"] ?? "")}</h1>`);
       expect(html.match(/<style>(.*?)<\/style>/s)?.[1]).toMatch(/\{[^}]+:[^}]+\}/);
+      expect(html).toContain('<link rel="alternate" type="text/markdown" title="Agent Skill" href="/skill.md">');
+      expect(html).toContain('<section id="start" class="workbench" dir="ltr" lang="en">');
+      const tabs = [...html.matchAll(/<button role="tab" id="([\w-]+)" aria-controls="([\w-]+)" aria-selected="(true|false)"[^>]*>([^<]+)<\/button>/g)];
+      expect(tabs.map(tab => tab[4])).toEqual(["CLI", "MCP", "Agent Skill", "Hosted &amp; Billing"]);
+      for (const [index, [, tab, panel, selected]] of tabs.entries()) {
+        expect(selected).toBe(String(index === 0));
+        expect(html).toContain(`role="tabpanel" id="${panel}" aria-labelledby="${tab}"`);
+      }
       const canonical = site + (code === "en" ? "/" : `/${code}`);
       expect(html).toContain(`<link rel="canonical" href="${canonical}">`);
       expect(html).toContain(`<meta property="og:url" content="${canonical}">`);
@@ -95,8 +137,8 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     const entry = home.match(/src="(\/js\/app-[\w-]+\.js)"/)?.[1];
     expect(entry).toBeDefined();
     const script = Bun.file(`${out}${entry}`);
-    expect(script.size).toBeLessThan(10_000);
-    expect(Bun.gzipSync(await script.bytes()).byteLength).toBeLessThan(4096);
+    expect(script.size).toBeLessThan(8_000);
+    expect(Bun.gzipSync(await script.bytes()).byteLength).toBeLessThan(3_500);
     const chunk = (await script.text()).match(/import\(["']\.\/(chunk-[\w-]+\.js)["']\)/)?.[1];
     expect(chunk).toBeDefined();
     expect(await Bun.file(`${out}/js/${chunk}`).text()).toContain("measureText");
