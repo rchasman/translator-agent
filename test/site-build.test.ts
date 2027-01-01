@@ -24,7 +24,7 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     const json = await Bun.file(`${out}${data}`).text();
 
     const locales: {
-      code: string; texts: Record<string, string>; description: string; brand: string;
+      code: string; script: string; fontStack: string; texts: Record<string, string>; description: string; brand: string;
       wm: { k: "dot"; w: number; h: number; d: string } | { k: "text"; t: string };
     }[] = JSON.parse(json);
     expect(JSON.stringify(locales.map(({ wm, ...locale }) => locale))).not.toMatch(/71|७१|၇၁|৭১|۷۱|٧١|７１/);
@@ -87,7 +87,7 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     expect(mcp.skillUrl).toBe(skillUrl);
     expect(agent.skillUrl).toBe(skillUrl);
     expect(agent).toMatchObject({ name: "translator-agent", description: expect.stringMatching(/transcreation/i) });
-    for (const { code, texts, description, brand, wm } of locales) {
+    for (const { code, script, fontStack, texts, description, brand, wm } of locales) {
       expect(Object.keys(texts).sort()).toEqual([...textIds].sort());
       expect(Object.values(texts).every(text => text.trim())).toBe(true);
       expect(description).not.toMatch(/[<>]/);
@@ -107,7 +107,18 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
         expect(wm.t).toBe(brand);
         expect(html).toContain(`<span class="wm-text" lang="${code}" dir="${dir}">${Bun.escapeHTML(brand)}</span>`);
       }
-      expect(html).toContain(`<html lang="${code}" dir="${dir}">`);
+      expect(html).toContain(`<html lang="${code}" dir="${dir}" translate="no" class="notranslate">`);
+      expect(html).toContain('<meta name="google" content="notranslate">');
+      if (["Latin", "Cyrillic", "Greek"].includes(script)) {
+        expect(fontStack).not.toMatch(/system-ui|-apple-system/);
+        expect(fontStack).toStartWith('"Helvetica Neue", Arial');
+      }
+      const header = html.match(/<header[^>]*>(.*?)<\/header>/s)?.[1] ?? "";
+      expect([...header.matchAll(/<nav[^>]*>(.*?)<\/nav>/gs)].flatMap(match =>
+        Array.from(match[1]?.matchAll(/data-code="([^"]+)"/g) ?? [], link => link[1])
+      )).toEqual(["en", "ja", "ar", "de", "fr", "es", "ko", "hi"]);
+      expect(header).toMatch(/<a class="icon-link" href="https:\/\/github.com\/rchasman\/translator-agent"[^>]*aria-label="GitHub">\s*<svg[^>]*width="17" height="17"[^>]*><path d="[^"]+"\/><\/svg>\s*<\/a>\s*<button id="all"/);
+      expect(header.trim()).toEndWith(`<button id="all" aria-haspopup="dialog" aria-label="Switch language (70 available)"><span id="active-code">${code}</span></button>`);
       expect(html).toContain(`<h1 id="t-hero">${Bun.escapeHTML(texts["t-hero"] ?? "")}</h1>`);
       expect(html.match(/<style>(.*?)<\/style>/s)?.[1]).toMatch(/\{[^}]+:[^}]+\}/);
       expect(html).toContain('<link rel="alternate" type="text/markdown" title="Agent Skill" href="/skill.md">');

@@ -36,7 +36,7 @@ function elementIsHeading(id) {
 
 function largestScale(target, budget, ratio) {
   if (target.height(1, ratio) <= budget) return 1
-  let low = .45
+  let low = .38
   let high = 1
   for (let i = 0; i < 10; i++) {
     const mid = (low + high) / 2
@@ -48,7 +48,6 @@ function largestScale(target, budget, ratio) {
 
 export function fit(metrics, initialCode, locale) {
   setLocale(locale.code)
-  let pending = []
   for (const metric of metrics) {
     const { style } = metric.element
     style.height = `${metric.boxHeight}px`
@@ -57,7 +56,7 @@ export function fit(metrics, initialCode, locale) {
       style.removeProperty('--lh')
       continue
     }
-    // Resize creates new metrics, so confirmed browser fits expire with the box.
+    // Resize creates new metrics, so cached measurements expire with the box.
     metric.fits ??= new Map()
     const known = metric.fits.get(locale.code)
     if (known) {
@@ -67,7 +66,7 @@ export function fit(metrics, initialCode, locale) {
     }
     const target = measure(locale, metric)
     if (!target) continue
-    const budget = Math.max(16, metric.contentHeight - 2)
+    const budget = Math.max(16, metric.contentHeight - 4)
     let ratio = target.ratio
     let scale = largestScale(target, budget, ratio)
     if (scale < .8 && ratio > 1.55) {
@@ -76,18 +75,6 @@ export function fit(metrics, initialCode, locale) {
     }
     style.setProperty('--scale', scale.toFixed(4))
     style.setProperty('--lh', String(ratio))
-    const fit = { scale, ratio }
-    metric.fits.set(locale.code, fit)
-    pending.push({ element: metric.element, fit })
-  }
-
-  // Canvas and DOM can disagree at a line break, especially with fallback fonts.
-  // Batch reads before writes and correct only overflowing boxes before paint.
-  for (let step = .02; pending.length; step *= 2) {
-    pending = pending.filter(({ element, fit }) => fit.scale > .45 && element.scrollHeight > element.clientHeight)
-    for (const { element, fit } of pending) {
-      fit.scale = Math.max(.45, fit.scale - step)
-      element.style.setProperty('--scale', fit.scale.toFixed(4))
-    }
+    metric.fits.set(locale.code, { scale, ratio })
   }
 }
