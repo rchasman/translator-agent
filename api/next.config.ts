@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
+import { withWorkflow } from "workflow/next";
 
-const config: NextConfig = {
-  turbopack: { root: __dirname },
+const nextConfig: NextConfig = {
+  turbopack: { root: import.meta.dirname },
 };
 
-export default config;
+export default withWorkflow(nextConfig);

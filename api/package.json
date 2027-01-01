@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.129",
+    "@vercel/blob": "^3.0.1",
     "@x402/core": "^2.35.0",
     "@x402/evm": "^2.35.0",
     "@x402/next": "^2.35.0",
@@ -17,6 +18,7 @@
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "workflow": "^5.13.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
