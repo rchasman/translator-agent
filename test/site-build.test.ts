@@ -37,6 +37,16 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     expect(locales).toHaveLength(70);
     expect(locales.map(l => l.code).sort()).toEqual(["en", ...ALL_LOCALES].sort());
     expect(home.match(/<style>(.*?)<\/style>/s)?.[1]).toContain("touch-action:manipulation");
+    const css = home.match(/<style>(.*?)<\/style>/s)?.[1] ?? "";
+    expect(css).toMatch(/pre\{[^}]*white-space:pre[;}]/);
+    expect(css).toMatch(/pre\{[^}]*overflow-x:auto/);
+    expect(css).not.toMatch(/text-wrap:(pretty|balance)/);
+    expect(css).toMatch(/\.quickstart\{[^}]*flex-wrap:nowrap/);
+    expect(css).toMatch(/\.quickstart\{[^}]*flex-direction:column/);
+    expect(css).toMatch(/\[role=tab\]\{[^}]*white-space:nowrap/);
+    expect(css).toMatch(/\.links\{[^}]*white-space:nowrap/);
+    expect(css).toMatch(/\.nuance tr\{[^}]*grid-template-columns:/);
+    expect(css).toMatch(/\.nuance tbody span\[data-ui\]\{[^}]*display:block/);
     expect(home).not.toContain("user-scalable=no");
     expect(home).toContain('<meta property="og:locale" content="en_US">');
     expect(home).toContain('<link rel="describedby" type="application/json" href="/.well-known/agent.json">');
@@ -171,7 +181,14 @@ test("build:site ships 70 complete static pages with lazy text fitting", async (
     expect(Bun.gzipSync(await script.bytes()).byteLength).toBeLessThan(3_500);
     const chunk = (await script.text()).match(/import\(["']\.\/(chunk-[\w-]+\.js)["']\)/)?.[1];
     expect(chunk).toBeDefined();
-    expect(await Bun.file(`${out}/js/${chunk}`).text()).toContain("measureText");
+    const fitter = await Bun.file(`${out}/js/${chunk}`).text();
+    expect(fitter).toContain("measureText");
+    expect(fitter).toContain("scrollHeight");
+    const entryText = await script.text();
+    expect(entryText).toContain("paddingLeft");
+    expect(entryText).toContain("paddingRight");
+    expect(entryText).toContain("letterSpacing");
+    expect(entryText).toContain("scrollWidth");
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
