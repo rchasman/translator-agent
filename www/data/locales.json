@@ -7,8 +7,8 @@
     "script": "Latin",
     "fontStack": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "lineHeight": 1.5,
-    "title": "translator-agent: Global websites, one command",
-    "description": "AI transcreation turns your site into 70 localized versions. One command. 90 seconds. No agency.",
+    "title": "translator-agent: AI Transcreation for Global Websites, Not Just Translation",
+    "description": "Culture-aware AI transcreation for 70 languages. Rewrites idioms, humor, currency, and RTL/CJK/Indic typography via CLI and MCP. Offline builds, zero agencies.",
     "texts": {
       "t-hero": "The web was built for everyone. Now it speaks to everyone.",
       "t-sub": "AI transcreation turns your site into 70 localized versions. Not translated: rewritten for each culture. Every idiom adapted, every joke landed, every script system handled.",

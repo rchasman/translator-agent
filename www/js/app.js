@@ -15,9 +15,9 @@ let historyTimer
 let viewportWidth
 let columnWidth
 let metrics = []
-let resizeTimer
+const initialCode = root.lang
 
-// Only read typography after the browser delivers layout, never during a swap.
+// Measure the original page, even if a different language is active on resize.
 const observer = new ResizeObserver(entries => {
   let changed = false
   for (const { target, contentRect: { width } } of entries) {
@@ -30,17 +30,26 @@ const observer = new ResizeObserver(entries => {
     }
   }
   if (!changed || !columnWidth) return
+  const initial = data?.locales.find(locale => locale.code === initialCode)
+  if (current && current !== initial) setText(initial)
+  for (const { style } of texts) {
+    style.height = ''
+    style.removeProperty('--scale')
+    style.removeProperty('--lh')
+  }
   metrics = texts.map(element => {
     const style = getComputedStyle(element)
-    const scale = Number(element.style.getPropertyValue('--scale')) || 1
-    const size = parseFloat(style.fontSize) / scale
-    return { element, width: columnWidth, size,
+    const boxHeight = element.getBoundingClientRect().height
+    const padBorderY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+      parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+    return { element, boxHeight, contentHeight: boxHeight - padBorderY,
+      width: element.clientWidth, size: parseFloat(style.fontSize),
       fontWeight: style.fontWeight, tracking: Number(style.getPropertyValue('--tracking')) }
   })
-  clearTimeout(resizeTimer)
-  resizeTimer = setTimeout(() => {
-    if (current) fit(current)
-  }, 100)
+  if (current) {
+    if (current !== initial) setText(current)
+    fit(current)
+  }
 })
 observer.observe(main)
 observer.observe(root)
@@ -69,11 +78,13 @@ for (const area of [$('#nav'), $('.strip')]) {
 
 function fit(locale) {
   if (!metrics.length) return
-  data.fitter.fit(metrics, data.locales[0], locale)
+  data.fitter.fit(metrics, initialCode, locale)
 }
 
 function updateURL(path) {
-  $('link[rel="canonical"]').href = path
+  const canonical = $('link[rel="canonical"]')
+  canonical.href = new URL(path, canonical.href).href
+  $('meta[property="og:url"]').content = canonical.href
   clearTimeout(historyTimer)
   historyTimer = setTimeout(() => {
     const url = new URL(location.href)
@@ -87,18 +98,27 @@ function updateURL(path) {
   }, 150)
 }
 
-function show(locale) {
-  if (!locale) return
-  current = locale
-  const { code, name, native, dir, script } = locale
-  root.lang = code
-  root.dir = dir
-  document.title = locale.title
-  $('meta[name="description"]').content = locale.description
+function setText(locale) {
+  root.lang = locale.code
+  root.dir = locale.dir
   main.style.setProperty('--locale-font', locale.fontStack)
   main.style.setProperty('--locale-lh', locale.lineHeight)
   main.style.setProperty('--locale-wb', locale.wordBreak || 'normal')
   for (const element of texts) element.textContent = locale.texts[element.id]
+}
+
+function show(locale) {
+  if (!locale) return
+  current = locale
+  const { code, name, native, dir, script } = locale
+  setText(locale)
+  fit(locale)
+  document.title = locale.title
+  for (const field of ['title', 'description']) {
+    $(`meta[property="og:${field}"]`).content = $(`meta[name="twitter:${field}"]`).content = locale[field]
+  }
+  $('meta[name="description"]').content = locale.description
+  $('meta[property="og:locale"]').content = locale.ogLocale
   $('#language bdi').lang = code
   $('#language bdi').textContent = native
   $('#language span').textContent = [name === native ? null : name, code, script === name ? null : script, dir.toUpperCase()]
@@ -119,7 +139,6 @@ function show(locale) {
     else pill.removeAttribute('aria-current')
   }
   $('#status').textContent = `Language changed to ${name}`
-  fit(locale)
   updateURL(path)
 }
 
