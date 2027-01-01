@@ -5,12 +5,10 @@ const dialog = $('#locale-modal')
 const search = $('input')
 const results = $('#results')
 const nav = $('#nav nav')
-const pills = [...nav.children].slice(0, 8)
 const texts = [...main.querySelectorAll('[id^="t-"]')]
 let current
 let loading
 let data
-let extra = nav.children[pills.length]
 let historyTimer
 let viewportWidth
 let columnWidth
@@ -79,6 +77,27 @@ for (const area of [$('#nav'), $('.strip')]) {
 function fit(locale) {
   if (!metrics.length) return
   data.fitter.fit(metrics, initialCode, locale)
+  // Batch layout reads, then correct only boxes where the browser used different glyph metrics.
+  let pending = texts
+  for (let step = 0; step < 3 && pending.length; step++) {
+    const corrections = []
+    for (const element of pending) {
+      const { scrollHeight, clientHeight, style } = element
+      if (scrollHeight <= clientHeight) continue
+      // A single pixel of rounded line-box overflow needs less leading, not smaller type.
+      if (scrollHeight === clientHeight + 1) {
+        const ratio = Number(style.getPropertyValue('--lh'))
+        if (ratio) corrections.push({ element, property: '--lh', value: ratio - .05 })
+        continue
+      }
+      const scale = Number(style.getPropertyValue('--scale') || 1)
+      corrections.push({ element, property: '--scale', value: scale * (clientHeight / scrollHeight) * .94 })
+    }
+    pending = corrections.map(({ element, property, value }) => {
+      element.style.setProperty(property, value.toFixed(4))
+      return element
+    })
+  }
 }
 
 function updateURL(path) {
@@ -133,7 +152,7 @@ function showBrand({ brand, wm, code, dir }) {
 function show(locale) {
   if (!locale) return
   current = locale
-  const { code, name, native, dir, script } = locale
+  const { code, name, native, dir } = locale
   setText(locale)
   showBrand(locale)
   fit(locale)
@@ -145,19 +164,10 @@ function show(locale) {
   $('meta[property="og:locale"]').content = locale.ogLocale
   $('#language bdi').lang = code
   $('#language bdi').textContent = native
-  $('#language span').textContent = [name === native ? null : name, code, script === name ? null : script, dir.toUpperCase()]
+  $('#language span').textContent = [name === native ? null : name, dir === 'rtl' ? 'RTL' : null]
     .filter(Boolean).map(part => ` · ${part}`).join('')
   const path = code === 'en' ? '/' : `/${code}`
-  const featured = pills.some(pill => pill.dataset.code === code)
-  if (!featured) {
-    if (!extra) {
-      extra = document.createElement('a')
-      nav.append(extra)
-    }
-    extra.textContent = extra.dataset.code = code
-    extra.href = path
-  }
-  if (extra) extra.hidden = featured
+  $('#active-code').textContent = code
   for (const pill of nav.children) {
     if (pill.dataset.code === code) pill.setAttribute('aria-current', 'page')
     else pill.removeAttribute('aria-current')
@@ -207,6 +217,7 @@ async function openPicker() {
   search.value = ''
   filter()
   dialog.showModal()
+  if (matchMedia('(pointer: fine)').matches) search.focus()
   results.scrollTop = 0
 }
 

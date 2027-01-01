@@ -105,13 +105,13 @@ const structuredData = JSON.stringify({
 }).replaceAll("<", "\\u003c");
 
 function render(locale: typeof locales[number]) {
-  const { code, native, name, dir, script, wm } = locale;
+  const { code, native, name, dir, wm } = locale;
   const wordmark = wm.k === "dot" && wm.d
     ? `<svg class="wm-dot" viewBox="0 0 ${wm.w} ${wm.h}"><path d="${Bun.escapeHTML(wm.d)}" fill="none" stroke="currentColor" stroke-width="8.4" stroke-linecap="round"/></svg>`
     : `<span class="wm-text" lang="${Bun.escapeHTML(code)}" dir="${Bun.escapeHTML(dir)}">${Bun.escapeHTML(locale.brand)}</span>`;
-  const details = [native === name ? null : name, code, script === name ? null : script, dir.toUpperCase()]
+  const details = [native === name ? null : name, dir === "rtl" ? "RTL" : null]
     .filter(Boolean).map(part => ` · ${part}`).join("");
-  const pills = showcase.concat(showcase.includes(code) ? [] : [code]).map(item =>
+  const pills = showcase.map(item =>
     `<a href="${pathFor(item)}" data-code="${item}"${item === code ? ' aria-current="page"' : ''}>${item}</a>`
   ).join("");
   const values: Record<string, unknown> = {
