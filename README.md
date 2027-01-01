@@ -76,7 +76,7 @@ Use `-p` to select a provider, `-m` to override its model and `-c` to limit conc
 | Provider | API key | Default model |
 |---|---|---|
 | Anthropic (`anthropic`) | `ANTHROPIC_API_KEY` | `claude-sonnet-5-6` |
-| OpenAI (`openai`) | `OPENAI_API_KEY` | `gpt-6.1-terra` |
+| OpenAI (`openai`) | `OPENAI_API_KEY` | `gpt-6.2-sol` |
 | Google Gemini (`google`) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-helium` |
 
 ## Agent Skill

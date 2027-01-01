@@ -10,7 +10,7 @@ export type ProviderConfig = {
 
 const defaults: Record<ProviderConfig["provider"], string> = {
   anthropic: "claude-sonnet-5-6",
-  openai: "gpt-6.1-terra",
+  openai: "gpt-6.2-sol",
   google: "gemini-helium",
 };
 

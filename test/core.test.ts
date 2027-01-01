@@ -321,7 +321,7 @@ test("CLI rejects invalid options before scanning files or choosing a payment pa
 
 const defaults: Record<ProviderConfig["provider"], string> = {
   anthropic: "claude-sonnet-5-6",
-  openai: "gpt-6.1-terra",
+  openai: "gpt-6.2-sol",
   google: "gemini-helium",
 };
 

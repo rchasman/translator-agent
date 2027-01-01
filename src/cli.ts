@@ -89,7 +89,7 @@ const program = new Command()
   )
   .option("-o, --output <path>", "output directory", "./translations")
   .option("-p, --provider <name>", "anthropic | openai | google", parseProvider)
-  .option("-m, --model <id>", "model override (e.g. claude-sonnet-5-6, gpt-6.1-terra, gemini-helium)")
+  .option("-m, --model <id>", "model override (e.g. claude-sonnet-5-6, gpt-6.2-sol, gemini-helium)")
   .option("-c, --concurrency <n>", "max parallel LLM calls", parseConcurrency, 10)
   .option("--api-url <url>", "force hosted translation at this URL")
   .action(async (opts: CliOptions) => {
