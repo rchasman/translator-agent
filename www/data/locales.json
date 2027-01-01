@@ -21,6 +21,13 @@
       "t-proof-body": "Every word you are reading was processed by the tool it describes. Press space to cycle through languages. The Japanese version uses business idioms a native speaker would choose. Arrow to Arabic and watch the layout mirror. The German version is longer because German always is. Every version reads like someone from that culture wrote it.",
       "t-cta": "No agency. No spreadsheets. No signup. Your keys, your build, your languages.",
       "t-foot": "MIT Licensed. Your keys, your build, your languages."
+    },
+    "brand": "translator-agent",
+    "wm": {
+      "k": "dot",
+      "w": 711,
+      "h": 76,
+      "d": "M18 54h0m7 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m20 32h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-23-8h0m7-1h0m8 1h0m9 0h0m-1-8h0m-20-8h0m8 0h0m8 1h0m25 31h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m24 32h0m8 0h0m9 0h0m6-1h0m5-7h0m-27-8h0m7 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0m20 31h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m0-7h0m0-8h0m-8-8h0m8-1h0m28 49h0m8 0h0m8 0h0m11-1h0m-31-7h0m27 0h0m-23-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m37 31h0m7 0h0m9 0h0m-21-7h0m1-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m40 50h0m8-1h0m8 1h0m8 0h0m-27-9h0m31 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m8-2h0m8 1h0m8 1h0m20 31h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m16 8h0m8 1h0m8-1h0m8 0h0m8 0h0m20 24h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-23-8h0m7-1h0m8 1h0m9 0h0m-1-8h0m-19-8h0m7 0h0m8 1h0m33 47h0m8 0h0m7 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m9 0h0m-29-8h0m28 0h0m-28-7h0m28 0h0m-28-9h0m28 0h0m-24-8h0m8 0h0m8 0h0m9 0h0m19 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m28 0h0m-29-8h0m29 0h0m-28-7h0m28-1h0m-28-8h0m27 0h0m-27-8h0m8 0h0m8 0h0m8 0h0m32 32h0m8 0h0m8 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m0-9h0"
     }
   },
   {
@@ -45,6 +52,11 @@
       "t-proof-body": "今ご覧の文章は、このツールで処理されたものです。スペースキーで言語を切り替え可能。日本語版はネイティブが使うビジネス慣用句を採用。アラビア語版ではレイアウトが鏡映しになります。ドイツ語版は文字数が多め。どの言語版も、その文化の人が書いたように読めます。",
       "t-cta": "代理店不要。スプレッドシート不要。登録不要。あなたのキーで、あなたのビルドを、あなたの言語へ。",
       "t-foot": "MITライセンス。あなたのキーで、あなたのビルドを、あなたの言語へ。"
+    },
+    "brand": "翻訳エージェント",
+    "wm": {
+      "k": "text",
+      "t": "翻訳エージェント"
     }
   },
   {
@@ -69,6 +81,11 @@
       "t-proof-body": "كل كلمة تقرأها هنا تمت معالجتها بواسطة الأداة التي تصفها. اضغط المسافة لتتصفّح اللغات. النسخة اليابانية تستخدم تعابير أعمال يختارها المتحدث الأصلي. انتقل إلى العربية وشاهد كيف يعكس التصميم بالكامل. النسخة الألمانية أطول لأن الألمانية دائماً كذلك. كل نسخة تبدو كما لو كتبها شخص من تلك الثقافة.",
       "t-cta": "بدون وكالات. بدون جداول بيانات. بدون تسجيل. مفاتيحك، وبناء موقعك، ولغاتك.",
       "t-foot": "مرخص بموجب MIT. مفاتيحك، وبناء موقعك، ولغاتك."
+    },
+    "brand": "وكيل الترجمة",
+    "wm": {
+      "k": "text",
+      "t": "وكيل الترجمة"
     }
   },
   {
@@ -93,6 +110,13 @@
       "t-proof-body": "Jedes Wort, das Sie gerade lesen, wurde vom beschriebenen Tool verarbeitet. Drücken Sie Leertaste, um die Sprachen durchzuschalten. Die japanische Version verwendet branchentypische Redewendungen, wie sie ein Muttersprachler wählen würde. Wechseln Sie zu Arabisch und beobachten Sie, wie das Layout gespiegelt wird. Die deutsche Version ist länger, weil Deutsch immer etwas umfangreicher ist. Jede Version liest sich so, als hätte sie ein Einheimischer geschrieben.",
       "t-cta": "Keine Agenturen. Keine Tabellenkalkulationen. Keine Anmeldung. Ihre Keys, Ihr Build, Ihre Sprachen.",
       "t-foot": "MIT-lizenziert. Ihre Keys, Ihr Build, Ihre Sprachen."
+    },
+    "brand": "Übersetzer-Agent",
+    "wm": {
+      "k": "dot",
+      "w": 723,
+      "h": 91,
+      "d": "M13 5h0m16 0h0m-20 64h0m8 0h0m8 0h0m8 1h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-32-8h0m32 0h0m-32-7h0m32-1h0m-32-8h0m32 1h0m16 47h0m7 0h0m9 0h0m8 0h0m-24-8h0m28 0h0m-28-8h0m28 0h0m-29-7h0m28-1h0m-28-8h0m9 0h0m8 0h0m8 0h0m-24-8h0m0-9h0m47 49h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m19 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m9 0h0m19 32h0m8 0h0m9 0h0m6-1h0m5-7h0m-28-8h0m8 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0m24 31h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m32 32h0m7 0h0m9 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m9 0h0m8 0h0m8 0h0m-21-8h0m8-8h0m9-8h0m-21-8h0m8 0h0m8-1h0m8 1h0m20 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m16 8h0m8 1h0m8-1h0m8 0h0m7 0h0m17 23h0m32 1h0m-33-8h0m33 0h0m-33-8h0m8 0h0m9 0h0m8 0h0m7 1h0m-31-9h0m31 0h0m-27-8h0m23 1h0m-19-8h0m16-1h0m-12-8h0m7 1h0m37 63h0m8 0h0m7 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-7h0m28 0h0m-28-9h0m28 0h0m-24-8h0m8 0h0m8 0h0m9 0h0m19 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m28 0h0m-29-8h0m29 0h0m-28-7h0m28-1h0m-28-8h0m27 0h0m-27-8h0m8 0h0m8 0h0m8 0h0m32 32h0m8 0h0m8 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0"
     }
   },
   {
@@ -117,6 +141,13 @@
       "t-proof-body": "Chaque mot que vous lisez a été traité par l’outil qu’il décrit. Appuyez sur espace pour passer d’une langue à l’autre. La version japonaise utilise des expressions business choisies par un natif. Fléchez vers l’arabe et regardez la mise en page se refléter. La version allemande est plus longue, comme toujours. Chaque version semble avoir été écrite par quelqu’un de cette culture.",
       "t-cta": "Pas d’agence. Pas de tableurs. Pas d’inscription. Vos clés, votre build, vos langues.",
       "t-foot": "Licence MIT. Vos clés, votre build, vos langues."
+    },
+    "brand": "agent-traducteur",
+    "wm": {
+      "k": "dot",
+      "w": 723,
+      "h": 76,
+      "d": "M9 54h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m36 25h0m8 1h0m8-1h0m8 0h0m8 0h0m28 24h0m7 0h0m9 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-7-7h0m11-1h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m0-9h0m0-7h0m19 48h0m9 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m28 0h0m-28-8h0m28 0h0m24 32h0m7 0h0m8 0h0m9 0h0m-29-7h0m0-9h0m1-8h0m3-7h0m9-1h0m8 0h0m7 0h0m29 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m23 32h0m9 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m28 0h0m-28-8h0m28 0h0m20 32h0m0-8h0m-1-8h0m1-7h0m7-1h0m-7-7h0m12-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -141,6 +172,13 @@
       "t-proof-body": "Cada palabra que lees fue procesada por la herramienta que describe. Pulsa espacio para cambiar de idioma. La versión japonesa usa expresiones empresariales naturales para un hablante nativo. Pasa a árabe y mira cómo se invierte el diseño. La versión alemana es más larga, como siempre en alemán. Cada versión parece escrita por alguien de esa cultura.",
       "t-cta": "Sin agencias. Sin hojas de cálculo. Sin registro. Tus claves, tu build, tus idiomas.",
       "t-foot": "Licencia MIT. Tus claves, tu build, tus idiomas."
+    },
+    "brand": "agente-traductor",
+    "wm": {
+      "k": "dot",
+      "w": 723,
+      "h": 76,
+      "d": "M9 54h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 8h0m8 1h0m8-1h0m7 0h0m8 0h0m29 24h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m9 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m9 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m-1-9h0m0-7h0m20 48h0m9 1h0m8 0h0m11-2h0m-31-7h0m27 0h0m-28-8h0m29 1h0m-29-9h0m28 0h0m-27-8h0m28 0h0m24 32h0m7 0h0m8 0h0m8 0h0m-28-7h0m0-9h0m0-8h0m4-7h0m8-1h0m9 0h0m7 0h0m29 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 50h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m20 31h0m0-8h0m-1-8h0m1-7h0m7-1h0m-7-7h0m12-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -165,6 +203,11 @@
       "t-proof-body": "지금 보고 있는 모든 문장은 바로 이 도구로 생성된 콘텐츠입니다. 스페이스바를 눌러 언어를 바꿔보세요. 일본어 버전은 원어민이 선택하는 비즈니스 표현을 사용합니다. 화살표 키로 아랍어를 선택하면 레이아웃이 거울처럼 반전됩니다. 독일어는 늘 그렇듯 길어지고, 각 버전은 마치 해당 문화권 사람이 직접 쓴 것처럼 자연스럽습니다.",
       "t-cta": "에이전시 불필요, 스프레드시트도 필요없고 가입도 없습니다. 키와 빌드, 언어는 모두 당신의 손에 있습니다.",
       "t-foot": "MIT 라이선스. 키, 빌드, 언어는 모두 당신에게 있습니다."
+    },
+    "brand": "번역 에이전트",
+    "wm": {
+      "k": "text",
+      "t": "번역 에이전트"
     }
   },
   {
@@ -189,6 +232,11 @@
       "t-proof-body": "您正在阅读的每个字都经过本工具处理。按空格键可切换语言。日文版使用地道的商务表达。切换到阿拉伯语，布局会自动镜像。德语版内容更多，因为德语本来就比其他语言长。每个版本都像由当地人亲自撰写。",
       "t-cta": "无需中介，无需表格，无需注册。您的密钥，您的构建，您的语言。",
       "t-foot": "MIT 许可。您的密钥，您的构建，您的语言。"
+    },
+    "brand": "翻译智能体",
+    "wm": {
+      "k": "text",
+      "t": "翻译智能体"
     }
   },
   {
@@ -213,6 +261,11 @@
       "t-proof-body": "你正在閱讀的每一句話，都是透過本工具處理。按空白鍵切換語言吧，日文版本會用地道職場語句，阿拉伯文則會左右鏡像排版，德文篇幅多出不少，因為德文就喜歡面面俱到。每一版本，都像是當地人才寫的。",
       "t-cta": "不須代理商、不用試算表、不必註冊。你的金鑰、你的建置、你的語言。",
       "t-foot": "MIT 授權。你的金鑰、你的建置、你的語言。"
+    },
+    "brand": "翻譯智能體",
+    "wm": {
+      "k": "text",
+      "t": "翻譯智能體"
     }
   },
   {
@@ -237,6 +290,13 @@
       "t-proof-body": "Cada palavra que você lê foi processada pela própria ferramenta que descreve. Pressione espaço para alternar os idiomas. A versão japonesa usa expressões de negócio escolhidas por nativos. Vá para o árabe e veja a página se espelhar. A versão alemã é mais longa, porque alemão é sempre assim. Cada versão parece escrita por alguém daquela cultura.",
       "t-cta": "Sem agência. Sem planilhas. Sem cadastro. Suas chaves, sua build, seus idiomas.",
       "t-foot": "Licença MIT. Suas chaves, sua build, seus idiomas."
+    },
+    "brand": "agente-tradutor",
+    "wm": {
+      "k": "dot",
+      "w": 679,
+      "h": 76,
+      "d": "M9 54h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 8h0m8 1h0m8-1h0m7 0h0m8 0h0m29 24h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m9 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m9 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m-1-9h0m0-7h0m20 48h0m9 1h0m8 0h0m11-2h0m-31-7h0m27 0h0m-28-8h0m29 1h0m-29-9h0m28 0h0m-27-8h0m28 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 50h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m8-2h0m8 1h0m8 1h0m20 31h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -261,6 +321,11 @@
       "t-proof-body": "आप जो भी शब्द पढ़ रहे हैं, इसे उसी टूल ने तैयार किया है जिसकी बातें यह पेज कर रहा है। स्पेस दबाएं और भाषाएं बदलते जाएं। जापानी संस्करण में ऐसे व्यापार के मुहावरे हैं जो वहां के लोगों की भाषा जैसे हैं। अरबी में एरो से लेआउट उलटते देखें। जर्मन संस्करण हमेशा लंबा होता है, यहां भी वैसा ही है। हर भाषा ऐसा पढ़े जैसे वो संस्कृति की अपनी ही हो।",
       "t-cta": "कोई एजेंसी नहीं। कोई स्प्रेडशीट नहीं। कोई साइनअप नहीं। आपकी चाबियाँ, आपका बिल्ड, आपकी भाषाएँ।",
       "t-foot": "MIT लाइसेंसधारी। आपकी चाबियाँ, आपका बिल्ड, आपकी भाषाएँ।"
+    },
+    "brand": "अनुवाद एजेंट",
+    "wm": {
+      "k": "text",
+      "t": "अनुवाद एजेंट"
     }
   },
   {
@@ -286,6 +351,11 @@
       "t-proof-body": "ทุกคำที่คุณกำลังอ่านผ่านกระบวนการจากเครื่องมือที่กล่าวถึง กด space เพื่อสลับภาษา เวอร์ชันญี่ปุ่นใช้สำนวนธุรกิจที่เจ้าของภาษาเลือกใช้ เวอร์ชันอาหรับจะพลิกเลย์เอาต์ให้สะท้อนความเหมาะสม เวอร์ชันเยอรมันยาวกว่าเพราะเป็นแบบนั้นจริงๆ ทุกเวอร์ชันอ่านแล้วเหมือนคนในวัฒนธรรมนั้นเขียนเอง",
       "t-cta": "ไม่ต้องพึ่งเอเจนซี่ ไม่มีสเปรดชีต ไม่ต้องสมัคร เปิดกุญแจของคุณ ใช้บิวด์ของคุณ เลือกภาษาของคุณเอง",
       "t-foot": "ได้รับอนุญาตภายใต้ MIT ใบอนุญาต เปิดกุญแจของคุณ ใช้บิวด์ของคุณ เลือกภาษาของคุณเอง"
+    },
+    "brand": "เอเจนต์แปลภาษา",
+    "wm": {
+      "k": "text",
+      "t": "เอเจนต์แปลภาษา"
     }
   },
   {
@@ -310,6 +380,13 @@
       "t-proof-body": "Каждое слово, что вы читаете, обработано нашим инструментом. Нажмите пробел — и переключайтесь между языками. Японская версия наполнена бизнес-идиомами, которые выбирал бы носитель. Переключитесь на арабский и увидите зеркальное отображение интерфейса. Немецкий текст длиннее — это его особенность. Каждая версия звучит так, будто её написал человек из этой культуры.",
       "t-cta": "Без агентств. Без таблиц. Без регистрации. Ваши ключи, ваша сборка, ваши языки.",
       "t-foot": "Лицензия MIT. Ваши ключи, ваша сборка, ваши языки."
+    },
+    "brand": "агент-переводчик",
+    "wm": {
+      "k": "dot",
+      "w": 735,
+      "h": 58,
+      "d": "M9 39h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8 1h0m8-2h0m8 1h0m0-7h0m-20-9h0m8-1h0m8 1h0m24 32h0m0-8h0m0-8h0m0-8h0m0-8h0m8 0h0m8 0h0m8 0h0m19 32h0m9-1h0m8 0h0m8 2h0m-28-9h0m0-9h0m7 2h0m9-1h0m7 0h0m9 0h0m-32-8h0m31 0h0m-28-8h0m8 0h0m8 1h0m9-1h0m19 32h0m32 0h0m-32-9h0m32 1h0m-32-8h0m8 0h0m8 1h0m8-1h0m8 0h0m-32-8h0m32 0h0m-32-7h0m32 0h0m32 32h0m0-9h0m0-8h0m0-9h0m-16-7h0m8-1h0m8 2h0m8 0h0m8-1h0m16 8h0m8 1h0m8-1h0m8 0h0m8 0h0m16 24h0m31 0h0m-31-7h0m31-1h0m-31-8h0m31 0h0m-31-8h0m31 0h0m-31-8h0m8 0h0m7 1h0m9-1h0m7 0h0m20 32h0m8-1h0m8 0h0m9 2h0m-28-9h0m-1-9h0m8 2h0m8-1h0m8 0h0m9 0h0m-33-8h0m32 0h0m-28-8h0m8 0h0m8 1h0m8-1h0m20 47h0m0-7h0m1-8h0m7 1h0m8-1h0m8 0h0m-24-8h0m29-1h0m-28-7h0m27 0h0m-28-8h0m28 1h0m-28-8h0m8 0h0m8 0h0m8-1h0m24 32h0m8-1h0m8 0h0m8 2h0m-28-9h0m0-9h0m8 2h0m8-1h0m8 0h0m8 0h0m-32-8h0m31 0h0m-27-8h0m7 0h0m8 1h0m9-1h0m20 32h0m7 0h0m9 0h0m8 1h0m-21-8h0m29 0h0m-28-8h0m8-1h0m7 0h0m9 0h0m-24-8h0m27-1h0m-31-7h0m8 0h0m8 0h0m8 0h0m28 32h0m8 0h0m8 0h0m7 0h0m-27-8h0m31 0h0m-31-8h0m31 1h0m-31-9h0m32 0h0m-29-8h0m8 1h0m9-1h0m7 0h0m20 40h0m33 0h0m-32-8h0m7 0h0m8 0h0m8 0h0m8-1h0m-28-7h0m24-1h0m-20-7h0m20 0h0m-16-8h0m17 0h0m-17-8h0m8 0h0m8 0h0m48 32h0m0-8h0m-24-8h0m8 0h0m8 1h0m8-1h0m-28-9h0m28 0h0m-28-7h0m28 1h0m16 31h0m32 1h0m-32-8h0m8-1h0m23 0h0m-31-9h0m16 1h0m16 0h0m-32-8h0m24 0h0m8 1h0m-32-8h0m31-1h0m17 32h0m24 0h0m-24-7h0m15-2h0m-16-6h0m9-1h0m-8-8h0m15 1h0m-15-9h0m24 0h0"
     }
   },
   {
@@ -334,6 +411,13 @@
       "t-proof-body": "Mỗi chữ bạn đang đọc đều được công cụ này xử lý. Nhấn phím cách để chuyển đổi ngôn ngữ. Phiên bản tiếng Nhật dùng thành ngữ thương mại người bản xứ chọn. Chuyển sang tiếng Ả Rập để xem giao diện phản chiếu. Phiên bản tiếng Đức dài hơn vì Đức vốn vậy. Mỗi phiên bản đọc lên như do một người trong văn hóa đó viết ra.",
       "t-cta": "Không qua công ty trung gian. Không bảng tính. Không cần đăng ký. Chìa khóa bạn giữ, bản dựng bạn làm, ngôn ngữ bạn chọn.",
       "t-foot": "Giấy phép MIT. Chìa khóa bạn giữ, bản dựng bạn làm, ngôn ngữ bạn chọn."
+    },
+    "brand": "trợ-lý-dịch",
+    "wm": {
+      "k": "dot",
+      "w": 476,
+      "h": 81,
+      "d": "M18 60h0m7 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m31 48h0m20-48h0m4-8h0m-36 41h0m9-1h0m7 1h0m8 0h0m-27-9h0m32 1h0m-33-9h0m32 0h0m-31-8h0m31 0h0m-28-7h0m8-2h0m9 1h0m8 1h0m27 7h0m8 1h0m9-1h0m7 0h0m8 0h0m16 24h0m8 0h0m8 0h0m-8-8h0m0-8h0m0-9h0m0-7h0m0-8h0m-8-8h0m8-1h0m40 1h0m4-7h0m-12 71h0m4-7h0m4-8h0m-4-9h0m8 1h0m-12-10h0m16 2h0m-20-9h0m24 0h0m-28-8h0m32 0h0m16 8h0m8 1h0m8-1h0m7 0h0m8 0h0m20 24h0m9 0h0m7 0h0m8 0h0m-27-8h0m27 0h0m-28-8h0m28 0h0m-27-8h0m27 0h0m-23-8h0m7 0h0m8-1h0m8 1h0m0-9h0m0-7h0m24 64h0m0-63h0m-8 47h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m-7-6h0m7-1h0m28 32h0m8 0h0m8 0h0m8 0h0m-28-7h0m0-9h0m0-8h0m4-7h0m8-1h0m8 0h0m8 0h0m16 32h0m28 0h0m-28-8h0m27 0h0m-27-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m-24-8h0m0-8h0"
     }
   },
   {
@@ -358,6 +442,13 @@
       "t-proof-body": "Ogni parola che stai leggendo è stata elaborata dallo strumento che descrive. Premi spazio per passare da una lingua all'altra. La versione giapponese usa idiomi aziendali scelti da un madrelingua. Passa all’arabo e guarda il layout capovolgersi. La versione tedesca è più lunga, perché il tedesco è sempre così. Ogni versione sembra scritta da qualcuno di quella cultura.",
       "t-cta": "Niente agenzie. Niente fogli di calcolo. Niente iscrizioni. Le tue chiavi, il tuo progetto, le tue lingue.",
       "t-foot": "Licenza MIT. Le tue chiavi, il tuo progetto, le tue lingue."
+    },
+    "brand": "agente-traduttore",
+    "wm": {
+      "k": "dot",
+      "w": 771,
+      "h": 76,
+      "d": "M9 54h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 8h0m8 1h0m8-1h0m7 0h0m8 0h0m29 24h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m9 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m9 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m-1-9h0m0-7h0m20 48h0m9 1h0m8 0h0m11-2h0m-31-7h0m27 0h0m-28-8h0m29 1h0m-29-9h0m28 0h0m-27-8h0m28 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m49 49h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 50h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m20 31h0m0-8h0m-1-8h0m1-7h0m7-1h0m-7-7h0m12-1h0m8 0h0m8 0h0m19 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m1-8h0m8 0h0m8 1h0m7 0h0m9-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m7 0h0m9 0h0"
     }
   },
   {
@@ -382,6 +473,13 @@
       "t-proof-body": "Elk woord dat je leest is verwerkt door het apparaat dat het beschrijft. Druk op spatie om talen te wisselen. De Japanse versie gebruikt zakelijke uitdrukkingen die een native zou kiezen. Ga naar Arabisch en zie hoe de lay-out spiegelt. De Duitse versie is langer, want Duits is dat nu eenmaal. Elke versie leest alsof iemand uit die cultuur het geschreven heeft.",
       "t-cta": "Geen bureau. Geen spreadsheets. Geen registratie. Jouw sleutels, jouw build, jouw talen.",
       "t-foot": "MIT-licentie. Jouw sleutels, jouw build, jouw talen."
+    },
+    "brand": "vertaal-agent",
+    "wm": {
+      "k": "dot",
+      "w": 580,
+      "h": 76,
+      "d": "M21 55h0m-4-8h0m8-1h0m-12-8h0m16 0h0m-20-9h0m24 1h0m-28-8h0m32 0h0m20 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m-1-8h0m0-8h0m0-7h0m8-1h0m-7-7h0m11-1h0m9 0h0m8 0h0m28 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m-1-8h0m-19-8h0m8 0h0m8 1h0m24 31h0m7 0h0m9 0h0m-9-8h0m1-8h0m0-9h0m-1-7h0m0-8h0m-7-8h0m8-1h0m24 25h0m8 1h0m8-1h0m7 0h0m8 0h0m20 24h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-7h0m27 0h0m-27-9h0m28 0h0m-24-8h0m8 0h0m8 0h0m8 0h0m20 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-27-7h0m27-1h0m-28-8h0m28 0h0m-27-8h0m8 0h0m7 0h0m9 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0"
     }
   },
   {
@@ -406,6 +504,13 @@
       "t-proof-body": "Okuduğunuz her kelime, tanımladığı araçla işlenmiştir. Dil değiştirmek için boşluk tuşuna basın. Japonca sürüm, yerel konuşurun seçeceği iş dünyası deyimlerini kullanır. Sağ ok ile Arapçaya geçip düzenin aynalanışını izleyin. Almanca sürüm uzundur çünkü Almanca hep uzundur. Her sürüm, o kültürden birinin yazdığı gibi okunur.",
       "t-cta": "Ajans yok. Tablo yok. Kayıt yok. Anahtarlarınız, yapınız, diller sizde.",
       "t-foot": "MIT Lisanslı. Anahtarlarınız, yapınız, diller sizde."
+    },
+    "brand": "çeviri-ajanı",
+    "wm": {
+      "k": "dot",
+      "w": 495,
+      "h": 72,
+      "d": "M17 67h0m4-7h0m-12-8h0m8 0h0m8 0h0m8 0h0m-28-7h0m0-9h0m0-8h0m4-7h0m8-1h0m8 0h0m8 0h0m20 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m35 33h0m-3-8h0m8-1h0m-12-8h0m15 0h0m-20-9h0m24 1h0m-27-8h0m32 0h0m23-15h0m-8 47h0m8 0h0m8 0h0m-8-8h0m0-8h0m0-9h0m-7-6h0m7-1h0m24 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m24-15h0m-8 47h0m7 0h0m9 0h0m-8-8h0m-1-8h0m1-9h0m-8-6h0m8-1h0m24 8h0m8 1h0m8-1h0m8 0h0m7 0h0m21 24h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-23-8h0m7-1h0m8 1h0m9 0h0m-1-8h0m-20-8h0m8 0h0m8 1h0m44-16h0m-20 55h0m8 0h0m8 0h0m4-8h0m0-8h0m1-8h0m-1-8h0m-8-9h0m8 1h0m20 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m24 31h0m28 0h0m-29-8h0m29 0h0m-28-7h0m28-1h0m-28-8h0m27 0h0m-27-8h0m8 0h0m8 0h0m8 0h0m20 32h0m7 0h0m8 0h0m-7-8h0m-1-8h0m1-9h0m-8-6h0m8-1h0"
     }
   },
   {
@@ -430,6 +535,13 @@
       "t-proof-body": "Każde słowo, które czytasz, przeszło przez opisane narzędzie. Naciśnij spację, by zmieniać języki. Wersja japońska używa biznesowych idiomów, jakby pisał rodowity użytkownik. Przejdź do arabskiego i zobacz, jak układ się odwraca. Niemiecka wersja jest dłuższa, bo tak zawsze jest po niemiecku. Każda wersja brzmi jakby napisała ją osoba z danej kultury.",
       "t-cta": "Bez agencji. Bez arkuszy kalkulacyjnych. Bez rejestracji. Twoje klucze, Twój build, Twoje języki.",
       "t-foot": "Na licencji MIT. Twoje klucze, Twój build, Twoje języki."
+    },
+    "brand": "agent-tłumacz",
+    "wm": {
+      "k": "dot",
+      "w": 572,
+      "h": 76,
+      "d": "M9 54h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m36 25h0m8 1h0m8-1h0m8 0h0m8 0h0m28 24h0m7 0h0m9 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m8 0h0m9 0h0m-8-9h0m-1-7h0m-8-8h0m9 0h0m-1-8h0m8 0h0m-8-8h0m-8-7h0m8-1h0m28 48h0m8 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m28 0h0m-28-8h0m28 0h0m20 32h0m16 1h0m15-1h0m-31-7h0m16 0h0m16-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m29 31h0m7 0h0m8 0h0m9 0h0m-29-7h0m0-9h0m1-8h0m3-7h0m9-1h0m8 0h0m8 0h0m15 32h0m9 0h0m8 0h0m8 0h0m-21-8h0m8-8h0m9-8h0m-21-8h0m8 0h0m8-1h0m8 1h0"
     }
   },
   {
@@ -454,6 +566,13 @@
       "t-proof-body": "Varje ord du läser är bearbetat av verktyget det beskriver. Tryck mellanslag för att växla språk. Den japanska versionen använder affärsidom som en infödd skulle välja. Svep till arabiska och se layouten spegelvändas. Den tyska versionen är längre, för tyskan är ju alltid lite mer utförlig. Varje version känns som om någon från den kulturen skrivit den.",
       "t-cta": "Ingen byrå. Inga kalkylblad. Ingen registrering. Dina nycklar, din byggda version, dina språk.",
       "t-foot": "MIT-licensierad. Dina nycklar, din byggda version, dina språk."
+    },
+    "brand": "översättar-agent",
+    "wm": {
+      "k": "dot",
+      "w": 731,
+      "h": 76,
+      "d": "M13 6h0m16 0h0m-20 49h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m36 32h0m-4-8h0m8-1h0m-12-8h0m16 0h0m-20-9h0m23 1h0m-27-8h0m32 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m7 0h0m9 0h0m19 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m9 0h0m19 32h0m8 0h0m9 0h0m6-1h0m5-7h0m-28-8h0m8 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0m28-17h0m16 0h0m-20 48h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m-1-8h0m-19-8h0m8 0h0m8 1h0m36 31h0m7 0h0m9 0h0m-21-7h0m1-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m49 49h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m9 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m24 31h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m16 8h0m8 1h0m8-1h0m8 0h0m7 0h0m21 24h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-23-8h0m7-1h0m8 1h0m9 0h0m-1-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m9 0h0m7 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-7h0m28 0h0m-28-9h0m28 0h0m-24-8h0m8 0h0m8 0h0m8 0h0m20 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m28 0h0m-29-8h0m29 0h0m-28-7h0m28-1h0m-28-8h0m27 0h0m-27-8h0m8 0h0m8 0h0m8 0h0m32 32h0m7 0h0m9 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0"
     }
   },
   {
@@ -478,6 +597,13 @@
       "t-proof-body": "Кожне слово, яке ви читаєте, пройшло через той інструмент, про який йдеться. Натисніть пробіл, щоб прокрутити мови. Японська версія використовує бізнес-ідіоми, які вибрав би носій мови. Перейдіть на арабську — і побачите, як макет дзеркально відображається. Німецька версія довша, бо німецька не вміє коротко. Кожна версія читається, наче її написав носій цієї культури.",
       "t-cta": "Без агентств. Без таблиць Excel. Без реєстрації. Ваші ключі, ваш билд, ваші мови.",
       "t-foot": "Ліцензія MIT. Ваші ключі, ваш билд, ваші мови."
+    },
+    "brand": "агент-перекладач",
+    "wm": {
+      "k": "dot",
+      "w": 735,
+      "h": 58,
+      "d": "M9 39h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8 1h0m8-2h0m8 1h0m0-7h0m-20-9h0m8-1h0m8 1h0m24 32h0m0-8h0m0-8h0m0-8h0m0-8h0m8 0h0m8 0h0m8 0h0m19 32h0m9-1h0m8 0h0m8 2h0m-28-9h0m0-9h0m7 2h0m9-1h0m7 0h0m9 0h0m-32-8h0m31 0h0m-28-8h0m8 0h0m8 1h0m9-1h0m19 32h0m32 0h0m-32-9h0m32 1h0m-32-8h0m8 0h0m8 1h0m8-1h0m8 0h0m-32-8h0m32 0h0m-32-7h0m32 0h0m32 32h0m0-9h0m0-8h0m0-9h0m-16-7h0m8-1h0m8 2h0m8 0h0m8-1h0m16 8h0m8 1h0m8-1h0m8 0h0m8 0h0m16 24h0m31 0h0m-31-7h0m31-1h0m-31-8h0m31 0h0m-31-8h0m31 0h0m-31-8h0m8 0h0m7 1h0m9-1h0m7 0h0m20 32h0m8-1h0m8 0h0m9 2h0m-28-9h0m-1-9h0m8 2h0m8-1h0m8 0h0m9 0h0m-33-8h0m32 0h0m-28-8h0m8 0h0m8 1h0m8-1h0m20 47h0m0-7h0m1-8h0m7 1h0m8-1h0m8 0h0m-24-8h0m29-1h0m-28-7h0m27 0h0m-28-8h0m28 1h0m-28-8h0m8 0h0m8 0h0m8-1h0m24 32h0m8-1h0m8 0h0m8 2h0m-28-9h0m0-9h0m8 2h0m8-1h0m8 0h0m8 0h0m-32-8h0m31 0h0m-27-8h0m7 0h0m8 1h0m9-1h0m20 32h0m24 0h0m-24-7h0m16-2h0m-17-6h0m9-1h0m-8-8h0m15 1h0m-15-9h0m24 0h0m16 32h0m31 0h0m-24-9h0m24 1h0m-24-8h0m25 1h0m-25-9h0m24 0h0m-23-8h0m7 0h0m9 0h0m7 0h0m20 33h0m8-1h0m8 0h0m12-1h0m-32-7h0m29 0h0m-24-8h0m7 1h0m9-2h0m7 1h0m0-7h0m-20-9h0m8-1h0m8 1h0m24 40h0m33 0h0m-32-8h0m7 0h0m8 0h0m8 0h0m8-1h0m-28-7h0m24-1h0m-20-7h0m20 0h0m-16-8h0m16 0h0m-16-8h0m8 0h0m8 0h0m24 33h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8 1h0m8-2h0m8 1h0m0-7h0m-20-9h0m8-1h0m8 1h0m52 32h0m-1-8h0m-23-8h0m7 0h0m8 1h0m8-1h0m-28-9h0m28 0h0m-28-7h0m28 1h0"
     }
   },
   {
@@ -502,6 +628,13 @@
       "t-proof-body": "Κάθε λέξη που διαβάζετε έχει περάσει από το ίδιο εργαλείο που περιγράφει. Πατήστε το κενό για να αλλάξετε γλώσσες. Η ιαπωνική εκδοχή χρησιμοποιεί επιχειρηματικές εκφράσεις που θα διάλεγε ένας ντόπιος. Πηγαίνετε στα αραβικά και δείτε όλη τη διάταξη να καθρεφτίζεται. Η γερμανική έκδοση είναι πιο μακριά, όπως πάντα στα γερμανικά. Κάθε εκδοχή διαβάζεται σαν να τη γράφει κάποιος από τον αντίστοιχο πολιτισμό.",
       "t-cta": "Χωρίς γραφεία. Χωρίς πίνακες. Χωρίς εγγραφή. Τα κλειδιά σας, η κατασκευή σας, οι γλώσσες σας.",
       "t-foot": "Με άδεια MIT. Τα κλειδιά σας, η κατασκευή σας, οι γλώσσες σας."
+    },
+    "brand": "μεταφραστής",
+    "wm": {
+      "k": "dot",
+      "w": 491,
+      "h": 81,
+      "d": "M5 76h0m0-8h0m0-8h0m8 1h0m8-1h0m8 1h0m8-2h0m-32-7h0m28 0h0m-28-7h0m28-1h0m-28-7h0m28-1h0m-28-8h0m28 0h0m23 32h0m9 0h0m8 0h0m8 1h0m-28-9h0m4-8h0m8 0h0m8 0h0m-20-7h0m4-9h0m8 0h0m8 1h0m8-1h0m31 33h0m9-1h0m-13-8h0m1-8h0m-1-7h0m-11-9h0m7 1h0m9-1h0m8 0h0m19 32h0m8 0h0m8 0h0m12 0h0m-32-8h0m28 0h0m-27-7h0m28-1h0m-29-8h0m28 0h0m-24-7h0m8-1h0m8 1h0m12 0h0m32 47h0m0-8h0m-8-7h0m9-2h0m7 1h0m-24-8h0m16 0h0m16 0h0m-32-8h0m16 0h0m16 0h0m-31-8h0m15 0h0m16 0h0m-28-8h0m16 0h0m8 1h0m20 47h0m0-7h0m0-9h0m8 0h0m8 0h0m8 0h0m-24-8h0m32 0h0m-32-8h0m32 0h0m-32-8h0m32 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m23 32h0m9 0h0m8 0h0m11 0h0m-32-8h0m29 0h0m-28-7h0m28-1h0m-29-8h0m29 0h0m-24-7h0m7-1h0m9 1h0m12 0h0m20 31h0m8 0h0m8 0h0m-21-8h0m29 0h0m-29-8h0m28-1h0m-27-7h0m24 0h0m-21-7h0m8-1h0m9 0h0m7 1h0m32 32h0m8-1h0m-12-8h0m0-8h0m0-7h0m-12-9h0m8 1h0m8-1h0m8 0h0m28-16h0m4-7h0m12 71h0m0-8h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 1h0m8-1h0m48 48h0m3-8h0m-27-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m-1-8h0m1-9h0m4-8h0m8 1h0m8 0h0m7 0h0"
     }
   },
   {
@@ -526,6 +659,13 @@
       "t-proof-body": "Každé slovo, které čtete, prošlo tím nástrojem, o kterém mluví. Stiskněte mezerník pro přepínání jazyků. Japonská verze používá obchodní obraty, které by tamní rodilý mluvčí zvolil. Přejděte na arabštinu a sledujte, jak se rozvržení převrátí. Němčina je delší — vždycky je. Každá verze zní, jako by ji napsal někdo z té kultury.",
       "t-cta": "Žádná agentura. Žádné tabulky. Žádná registrace. Vaše klíče, vaše verze, vaše jazyky.",
       "t-foot": "Licence MIT. Vaše klíče, vaše verze, vaše jazyky."
+    },
+    "brand": "překladatel",
+    "wm": {
+      "k": "dot",
+      "w": 464,
+      "h": 82,
+      "d": "M5 77h0m0-7h0m0-8h0m8 0h0m8 0h0m8 0h0m-24-8h0m28 0h0m-27-8h0m27 0h0m-28-8h0m28 0h0m-28-8h0m8 1h0m8 0h0m8-1h0m36-16h0m-8-9h0m15 1h0m-23 56h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m19 32h0m24 0h0m-24-7h0m16-1h0m-15-7h0m7-1h0m-7-8h0m15 0h0m-16-8h0m24 0h0m-23-7h0m-1-8h0m40 47h0m8 0h0m8 0h0m-8-8h0m0-8h0m0-9h0m0-7h0m0-8h0m-8-8h0m8-1h0m28 49h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m-1-9h0m0-7h0m21 48h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-24-8h0m8-1h0m8 1h0m9 0h0m-1-8h0m-20-8h0m8 0h0m8 1h0m37 31h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m0-7h0m0-8h0m-8-8h0m8-1h0"
     }
   },
   {
@@ -550,6 +690,13 @@
       "t-proof-body": "Setiap kata yang Anda baca diproses oleh alat yang dijelaskan ini. Tekan spasi untuk berganti bahasa. Versi Jepang pakai idiom bisnis yang dipilih penutur asli. Geser ke Arab dan lihat tata letak berbalik. Versi Jerman lebih panjang, karena memang begitu sifat bahasa Jerman. Setiap versi terasa seperti ditulis oleh orang dari budaya tersebut.",
       "t-cta": "Tanpa agen. Tanpa spreadsheet. Tanpa daftar. Kunci Anda, build Anda, bahasa Anda.",
       "t-foot": "MIT Licensed. Kunci Anda, build Anda, bahasa Anda."
+    },
+    "brand": "agen penerjemah",
+    "wm": {
+      "k": "dot",
+      "w": 675,
+      "h": 75,
+      "d": "M9 53h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m68 47h0m0-7h0m-1-8h0m9 0h0m8 0h0m7 0h0m-23-8h0m28 0h0m-27-8h0m27 0h0m-28-8h0m28 0h0m-28-8h0m8 1h0m8 0h0m8-1h0m24 32h0m7 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m9 0h0m23 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m36-15h0m-20 55h0m7 0h0m9 0h0m3-8h0m0-8h0m1-8h0m0-8h0m-8-9h0m8 1h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m15 1h0m16-1h0m-32-7h0m17 0h0m15-1h0m-31-8h0m15 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m24 31h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m-24-8h0m0-8h0"
     }
   },
   {
@@ -574,6 +721,13 @@
       "t-proof-body": "Setiap kata yang anda baca diproses oleh alat yang ia terangkan. Tekan ruang untuk beralih bahasa. Versi Jepun menggunakan idiom perniagaan yang dipilih oleh penutur asli. Tukar ke Arab dan saksikan susun atur dibalikkan. Versi Jerman lebih panjang kerana bahasa Jerman memang begitu. Setiap versi terasa seolah-olah ditulis oleh seseorang dari budaya tersebut.",
       "t-cta": "Tiada agensi. Tiada hamparan. Tiada pendaftaran. Kunci anda, binaan anda, bahasa anda.",
       "t-foot": "Dilesenkan MIT. Kunci anda, binaan anda, bahasa anda."
+    },
+    "brand": "ejen penterjemah",
+    "wm": {
+      "k": "dot",
+      "w": 711,
+      "h": 74,
+      "d": "M9 54h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m40-15h0m-20 55h0m7 0h0m9 0h0m3-8h0m0-8h0m1-8h0m0-8h0m-8-9h0m8 1h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m68 47h0m0-7h0m-1-8h0m9 0h0m8 0h0m7 0h0m-23-8h0m28 0h0m-27-8h0m27 0h0m-28-8h0m28 0h0m-28-8h0m8 1h0m8 0h0m8-1h0m24 32h0m7 0h0m8 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m9 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m35-15h0m-19 55h0m7 0h0m9 0h0m3-8h0m0-8h0m1-8h0m0-8h0m-8-9h0m8 1h0m19 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m0-8h0m9 0h0m8 1h0m7 0h0m9-1h0m-33-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m21 32h0m15 1h0m15-1h0m-31-7h0m16 0h0m16-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m24 31h0m28 0h0m-28-8h0m27 0h0m-27-8h0m28 0h0m-28-8h0m27 0h0m-27-8h0m8 0h0m8 0h0m7 0h0m-24-8h0m1-8h0"
     }
   },
   {
@@ -598,6 +752,13 @@
       "t-proof-body": "Bawat salitang binabasa mo ay dumaan sa prosesong inilalarawan ng tool na ito. Pindutin ang space para magpalit-palit ng wika. Ang bersyong Hapones ay gumagamit ng mga idyoma sa negosyo na gagamitin ng isang katutubong nagsasalita. Pumunta naman sa Arabic at panoorin ang layout na sumasalamin. Mas mahaba ang bersyong Aleman dahil ganoon talaga ito. Bawat bersyon ay parang isinulat ng isang tao mula sa kulturang iyon.",
       "t-cta": "Walang ahensya. Walang spreadsheets. Walang signup. Keys mo, build mo, mga wika mo.",
       "t-foot": "Lisensyado sa ilalim ng MIT. Keys mo, build mo, mga wika mo."
+    },
+    "brand": "tagasalin",
+    "wm": {
+      "k": "dot",
+      "w": 380,
+      "h": 76,
+      "d": "M18 54h0m7 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m33 47h0m8 0h0m7 1h0m5-9h0m-24-8h0m7 0h0m9 0h0m8 0h0m-29-8h0m28 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-24-8h0m8 0h0m8 0h0m9 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m9 0h0m6-1h0m5-7h0m-28-8h0m8 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0m24 31h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m-1-8h0m-19-8h0m8 0h0m8 1h0m24 31h0m7 0h0m9 0h0m-9-8h0m1-8h0m0-9h0m-1-7h0m0-8h0m-7-8h0m8-1h0m31 2h0m-8 47h0m8 0h0m8 0h0m-8-8h0m0-8h0m0-9h0m-7-6h0m7-1h0m25 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0"
     }
   },
   {
@@ -622,6 +783,11 @@
       "t-proof-body": "သင်ဖတ်နေသော စကားလုံးတိုင်းကို ဤကိရိယာက အလုပ်လုပ်ပုံကို ဖော်ပြတဲ့ စနစ်ဖြင့် ပြန်လည်ဆောင်ရွက်ထားတာပါ။ space key ကို နှိပ်ပြီး ဘာသာစကားပေါင်းများစွာအပြောင်းအလဲ ကြည့်ရှုနိုင်ပါသည်။ ဂျပန်ဗားရှင်းက native စကားသုံးစကားပုံအသုံးအနှုန်းတွေကို သုံးထားပါတယ်။ အာရပ်ဗားရှင်းက စာမျက်နှာကို အိတ်ဖွင့် Layout အတိုင်း ပြောင်းသွားမှာကို ကြည့်ရှုနိုင်ပါသည်။ ဂျာမန်ဗားရှင်းသည် ပိုရှည်ကာ ပိုကြီးပါတယ်၊ ထို့ကြောင့် လူတိုင်းရဲ့ စကားများသဘောတူပါတယ်။ တိုင်းပြည်တစ်ခုချင်းစီနဲ့ ကိုက်ညီအောင် ကုန်ကြမ်းပါ သည်။",
       "t-cta": "အေဂျင်စီး မလို၊ စာရင်း ထားဖို့ မလို၊ မှတ်ပုံတင်ရေး မလို။ သင့် key တွေ၊ သင့်အဆောက်အအုံ၊ သင့်ဘာသာစကားတွေကို မိမိကိုယ်ပိုင်အသုံးပြုပါ။",
       "t-foot": "MIT စံချိန်စံညွှန်းဖြင့် ခွင့်ပြုထားသည်။ သင့် key တွေ၊ သင့်အဆောက်အအုံ၊ သင့်ဘာသာစကားတွေကို မိမိကိုယ်ပိုင်အသုံးပြုပါ။"
+    },
+    "brand": "ဘာသာပြန်အကူ",
+    "wm": {
+      "k": "text",
+      "t": "ဘာသာပြန်အကူ"
     }
   },
   {
@@ -646,6 +812,11 @@
       "t-proof-body": "যে প্রতিটি শব্দ আপনি পড়ছেন, তা তৈরি করেছে এই সরঞ্জামটি। স্পেস বার চাপুন ভাষা পরিবর্তনের জন্য। জাপানি সংস্করণে ব্যবহার হয়েছে ব্যবসায়িক প্রচলিত বাক্যাংশ যা একজন দেশীয় বাচ্চা বেছে নেবে। আরবিতে এ্যারো চাপুন এবং দেখুন লেআউট পুরোপুরি প্রতিবিম্বিত। জার্মান সংস্করণ বেশি বড় কারণ জার্মান ভাষায় সবসময়ই হয়। প্রতিটি সংস্করণ পড়লে মনে হবে যেন সেই সংস্কৃতির কেউ এটি লিখেছেন।",
       "t-cta": "কোন এজেন্সি নয়। কোনো স্প্রেডশীট নয়। কোন সাইনআপ নয়। আপনার কী, আপনার বিল্ড, আপনার ভাষা।",
       "t-foot": "MIT লাইসেন্সপ্রাপ্ত। আপনার কী, আপনার বিল্ড, আপনার ভাষা।"
+    },
+    "brand": "অনুবাদ সহায়ক",
+    "wm": {
+      "k": "text",
+      "t": "অনুবাদ সহায়ক"
     }
   },
   {
@@ -670,6 +841,11 @@
       "t-proof-body": "நீங்கள் படிப்பது எல்லாம் இந்த கருவி உருவாக்கியது. இடைவெளி தட்டுவதன் மூலம் மொழிகளை மாறிக்கொள்ளலாம். ஜப்பானிய பதிப்பு தொழில் பழமொழிகளை உள்ளூர் பேச்சாளரின் தேர்வில் பயன்படுத்துகிறது. அரபு மொழியை தேர்வு செய்வதற்குக் கட்டமைப்பு மிரறுகிறது. ஜெர்மன் பதிப்பு நீளமாகிறது, ஏனெனில் அது எப்போதும் அப்படியே இருக்கும். ஒவ்வொரு பதிப்பும் அந்த கலாச்சாரவரால் எழுதப்பட்டதைப் போல வாசிக்கிறது.",
       "t-cta": "எந்த முகவர் நிறுவனமும் இல்லை. எதையும் நிரலாக்கக் கோப்புகளோடும் இல்லை. பதிவு தேவையில்லை. உங்கள் ஆன்மிகைகள், உங்கள் கட்டமைப்பு, உங்கள் மொழிகள்.",
       "t-foot": "MIT உரிமம் பெற்றது. உங்கள் ஆன்மிகைகள், உங்கள் கட்டமைப்பு, உங்கள் மொழிகள்."
+    },
+    "brand": "மொழிபெயர்ப்பாளர்",
+    "wm": {
+      "k": "text",
+      "t": "மொழிபெயர்ப்பாளர்"
     }
   },
   {
@@ -694,6 +870,11 @@
       "t-proof-body": "మీరు చదవుతున్న ప్రతి పదం ఈ సాధనంతో రూపొందించబడింది. భాషల మధ్య మారేందుకు స్పేస్ బార్ నొక్కండి. జపనీస్ వెర్షన్ స్థానికులు ఎంచుకునే వ్యాపార మాటలను ఉపయోగిస్తుంది. అరబిక్‌కి తరలితే లేఅవుట్ అద్దులా మారుతుంది. జర్మన్ వెర్షన్ ఎక్కువ కాలం ఉంటుంది, ఎందుకంటే జర్మన్ ఎప్పుడూ ఎక్కువ ఉంటుంది. ప్రతి వెర్షన్ ఆ సంస్కృతికి చెందిన వారు రాసినట్లు ఉంటుంది.",
       "t-cta": "ఏజెన్సీ లేదు. ఎక్సెల్ షీట్‌లు లేదు. సైన్ అప్ అవసరం లేదు. మీ కీలు, మీ బిల్డ్, మీ భాషలు.",
       "t-foot": "MIT అనుమతితో. మీ కీలు, మీ బిల్డ్, మీ భాషలు."
+    },
+    "brand": "అనువాద సహాయకుడు",
+    "wm": {
+      "k": "text",
+      "t": "అనువాద సహాయకుడు"
     }
   },
   {
@@ -718,6 +899,11 @@
       "t-proof-body": "तुम्ही वाचत असलेले प्रत्येक वाक्य या साधनाद्वारे प्रक्रिया केले गेले आहे. स्पेसबार दाबा आणि भाषांमध्ये फेरफटका मारा. जपानी आवृत्तीमध्ये स्थानिक व्यापारी म्हणी वापरल्या आहेत जशा स्थानिक व्यक्ती निवडतील. अरबी आवृत्तीवर जा आणि लेआउट कसे पलटते ते बघा. जर्मन आवृत्ती लांब आहे कारण जर्मन नेहमीच अशीच असते. प्रत्येक आवृत्ती त्या संस्कृतीतील कोणी तरी लिहीलेली वाटेल.",
       "t-cta": "कोणतीही एजन्सी नाही. कोणतेही स्प्रेडशीट नाही. नोंदणी नाही. तुमच्या कीज, तुमचा बिल्ड, तुमच्या भाषा.",
       "t-foot": "MIT परवानाधारक. तुमच्या कीज, तुमचा बिल्ड, तुमच्या भाषा."
+    },
+    "brand": "भाषांतर सहाय्यक",
+    "wm": {
+      "k": "text",
+      "t": "भाषांतर सहाय्यक"
     }
   },
   {
@@ -742,6 +928,11 @@
       "t-proof-body": "તમે જે દરેક શબ્દ વાંચી રહ્યા છો તે આ સાધન દ્વારા તૈયાર કરવામાં આવ્યો છે. ભાષા બદલવા માટે સ્પેસ દબાવો. જાપાની સંસ્કરણમાં વ્યાવસાયિક વાતચીતના શબ્દો પસંદ કરાયેલા છે. તીર દબાવીને અાઢીલી પર વિચાર કરો અને લેઆઉટની ઉલટફેર જુઓ. જર્મન સંસ્કરણ લંબાયેલી છે કારણ કે જર્મન હંમેશા એવું હોય છે. દરેક સંસ્કરણ એવું લાગે કે તે સંસ્કૃતિના કોઈ સ્થાનિક વ્યક્તિએ લખેલું હોય.",
       "t-cta": "કોઇ એજન્સી નહીં. કોઇ સ્પ્રેડશીટ નહીં. કોઇ સાઇનઅપ નહીં. તમારી કીઓ, તમારું બિલ્ડ, તમારી ભાષાઓ.",
       "t-foot": "MIT લાઇસન્સ હેઠળ. તમારી કીઓ, તમારું બિલ્ડ, તમારી ભાષાઓ."
+    },
+    "brand": "અનુવાદ સહાયક",
+    "wm": {
+      "k": "text",
+      "t": "અનુવાદ સહાયક"
     }
   },
   {
@@ -766,6 +957,11 @@
       "t-proof-body": "ನೀವು ಓದುತ್ತಿರುವ ಪ್ರತಿ ಪದವೂ ಈ ಸಾಧನದಿಂದ ಸಂಸ್ಕರಿಸಲಾಗಿದೆ. ಭಾಷೆಗಳನ್ನು ಸರಿಸಲು ಸೊನ್ನ ಸಂಖ್ಯೆಯನ್ನು ಒತ್ತಿರಿ. ಜಪಾನಿ ಆವೃತ್ತಿ ಸ್ಥಳೀಯ ಭಾಷಣದ idioms ಬಳಸುತ್ತದೆ. ಅರೇಬಿಕ್ ಬಳಿ ಏರೋ ಬಟನ್ ಒತ್ತಿ ವಿನ್ಯಾಸ ಪ್ರತಿಬಿಂಬಿಸುವುದನ್ನು ನೋಡಿ. ಜರ್ಮನ್ ಆವೃತ್ತಿ ಹೆಚ್ಚುವರಿ ದೈರ್ಘ್ಯ ಹೊಂದಿದೆ ಏಕೆಂದರೆ ಜರ್ಮನ್ ಎಂದಿಗೂ ಹೀಗೆ. ಪ್ರತಿ ಆವೃತ್ತಿ ಅಷ್ಟೇನೂ ಅಲ್ಲ, ಒಂದು ನೈಜ ಸಂಸ್ಕೃತಿಯವರ ಹಸ್ತಚಾಪವಾಗಿದೆ.",
       "t-cta": "ಏಜೆನ್ಸಿ ಇಲ್ಲ. ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ ಇಲ್ಲ. ನೋಂದಣಿ ಇಲ್ಲ. ನಿಮ್ಮ ಕೀಗಳು, ನಿಮ್ಮ ನಿರ್ಮಾಣ, ನಿಮ್ಮ ಭಾಷೆಗಳು.",
       "t-foot": "MIT ಪರವಾನಗಿ. ನಿಮ್ಮ ಕೀಗಳು, ನಿಮ್ಮ ನಿರ್ಮಾಣ, ನಿಮ್ಮ ಭಾಷೆಗಳು."
+    },
+    "brand": "ಅನುವಾದ ಸಹಾಯಕ",
+    "wm": {
+      "k": "text",
+      "t": "ಅನುವಾದ ಸಹಾಯಕ"
     }
   },
   {
@@ -790,6 +986,11 @@
       "t-proof-body": "നിങ്ങൾ വായിക്കുന്ന ഓരോ വാക്കും ഇതുവരെ ഈ ഉപകരണം പ്രോസസ്സ് ചെയ്തതാണ്. space അമർത്തി ഭാഷകൾ മാറാം. ജാപ്പനീസ് പതിപ്പിൽ ബിസിനസ് മലയാളികൾ ഉപയോഗിക്കുന്ന ഇഡിയോമുകൾ ഉണ്ടാകും. അറബിക്ക് ആക്ടിവേറ്റുചെയ്ത് ലേayout ഡിബഗ് ചെയ്യാം. ജർമ്മൻ പതിപ്പ് കൂടുതൽ വാക്കുകൾ ഉള്ളതാണ് കാരണം ജർമ്മൻ എഴുതുമ്പോൾ എന്നും അന്തർവിരാമം കൂടുതൽ വേണം. ഓരോ പതിപ്പും ആ സംസ്കാരത്തിൽ നിന്നുള്ള എഴുത്തുകാരൻ പോലെ വായിക്കും.",
       "t-cta": "ഏജൻസി ഇല്ല. എക്കൽ പേപ്പറുകൾ ഇല്ല. സൈൻ അപ്പ് വേണ്ട. നിങ്ങളുടെ കീകൾ, നിങ്ങളുടെ ബിൽഡ്, നിങ്ങളുടെ ഭാഷകൾ.",
       "t-foot": "MIT ലൈസൻസ്. നിങ്ങളുടെ കീകൾ, നിങ്ങളുടെ ബിൽഡ്, നിങ്ങളുടെ ഭാഷകൾ."
+    },
+    "brand": "പരിഭാഷാ സഹായി",
+    "wm": {
+      "k": "text",
+      "t": "പരിഭാഷാ സഹായി"
     }
   },
   {
@@ -814,6 +1015,11 @@
       "t-proof-body": "ਤੁਸੀਂ ਜੋ ਵੀ ਸ਼ਬਦ ਪੜ੍ਹ ਰਹੇ ਹੋ, ਉਹ ਇਸ ਸਾਧਨ ਦੁਆਰਾ ਸੰਭਾਲੇ ਗਏ ਹਨ। ਖਾਲੀ ਥਾਂ ਦਬਾ ਕੇ ਭਾਸ਼ਾਵਾਂ ਬਦਲੋ। ਜਪਾਨੀ ਵਰਜਨ ਵਿੱਚ ਉਹ ਵਪਾਰਕ ਮੁਹਾਵਰੇ ਹਨ ਜੋ ਇੱਕ ਮੂਲ ਬੋਲਣ ਵਾਲਾ ਚੁਣਦਾ। ਅਰਬੀ 'ਤੇ ਆਰੋ ਕੇ ਦੇਖੋ, ਲੇਆਊਟ ਕਿਵੇਂ ਉਲਟ ਜਾਂਦਾ ਹੈ। ਜਰਮਨ ਵਰਜਨ ਲੰਮਾ ਹੈ ਕਿਉਂਕਿ ਜਰਮਨ ਹਮੇਸ਼ਾਂ ਲੰਮਾ ਹੁੰਦਾ ਹੈ। ਹਰ ਵਰਜਨ ਇੰਝ ਲਗਦਾ ਹੈ ਜਿਵੇਂ ਕਿਸੇ ਉਸ ਸੱਭਿਆਚਾਰ ਦੇ ਵਿਅਕਤੀ ਨੇ ਲਿਖਿਆ ਹੋਵੇ।",
       "t-cta": "ਕੋਈ ਏਜੰਸੀ ਨਹੀਂ। ਕੋਈ ਸਪ੍ਰੈੱਡਸ਼ੀਟ ਨਹੀਂ। ਕੋਈ ਸਾਈਨਅਪ ਨਹੀਂ। ਤੁਹਾਡੇ ਕੁੰਜੀਆਂ, ਤੁਹਾਡੇ ਬਿਲਡ, ਤੁਹਾਡੀਆਂ ਭਾਸ਼ਾਵਾਂ।",
       "t-foot": "MIT ਲਾਇਸੰਸਡ। ਤੁਹਾਡੇ ਕੁੰਜੀਆਂ, ਤੁਹਾਡੇ ਬਿਲਡ, ਤੁਹਾਡੀਆਂ ਭਾਸ਼ਾਵਾਂ।"
+    },
+    "brand": "ਅਨੁਵਾਦ ਸਹਾਇਕ",
+    "wm": {
+      "k": "text",
+      "t": "ਅਨੁਵਾਦ ਸਹਾਇਕ"
     }
   },
   {
@@ -838,6 +1044,11 @@
       "t-proof-body": "ہر لفظ جو آپ پڑھ رہے ہیں اسی ٹول کے ذریعے تیار کیا گیا ہے جسے یہ صفحہ بیان کرتا ہے۔ اسپیس کی کو دبائیں تاکہ زبانوں کے درمیان سوئچ ہو سکے۔ جاپانی ورژن میں وہ کاروباری محاورے استعمال ہوئے ہیں جو اصل بولنے والا منتخب کرے گا۔ عربی پر جائیں اور دیکھیں کہ لے آؤٹ آئینہ کی طرح بدل جاتا ہے۔ جرمن ورژن لمبا ہے جیسا کہ جرمن زبان عموماً ہوتی ہے۔ ہر ورژن یوں لگتا ہے جیسے اسے اس ثقافت کے کسی باشندے نے لکھا ہو۔",
       "t-cta": "کوئی ایجنسی نہیں۔ کوئی اسپریڈشیٹ نہیں۔ کوئی سائن اپ نہیں۔ آپ کی چابیاں، آپ کا بلڈ، آپ کی زبانیں۔",
       "t-foot": "MIT لائسنس یافتہ۔ آپ کی چابیاں، آپ کا بلڈ، آپ کی زبانیں۔"
+    },
+    "brand": "ترجمہ معاون",
+    "wm": {
+      "k": "text",
+      "t": "ترجمہ معاون"
     }
   },
   {
@@ -862,6 +1073,11 @@
       "t-proof-body": "هر کلمه‌ای که می‌خوانید توسط ابزاری که همین صفحه را ساخته پردازش شده است. برای مشاهده زبان‌ها کلید فاصله را فشار دهید. نسخه ژاپنی از اصطلاحات رسمی کسب‌وکار استفاده می‌کند که یک بومی‌زبان انتخاب می‌کند. به نسخه عربی بروید و آینه‌آی بودن چیدمان را ببینید. نسخه آلمانی طولانی‌تر است چون همیشه همین‌طور است. تمام نسخه‌ها طوری نوشته شده‌اند که انگار از فرهنگ همان زبان آمده‌اند.",
       "t-cta": "بدون آژانس. بدون صفحه‌های گسترده. بدون ثبت‌نام. کلیدهای شما، ساخت شما، زبان‌های شما.",
       "t-foot": "با مجوز MIT. کلیدهای شما، ساخت شما، زبان‌های شما."
+    },
+    "brand": "دستیار ترجمه",
+    "wm": {
+      "k": "text",
+      "t": "دستیار ترجمه"
     }
   },
   {
@@ -886,6 +1102,13 @@
       "t-proof-body": "כל מילה שאתה קורא עברה עיבוד דרך הכלי שהוא מתאר. לחץ על רווח כדי לעבור בין השפות. הגרסה היפנית משתמשת בביטויים עסקיים שבעל שפת אם יבחר. עבור לערבית וצפה כיצד העיצוב מתהפך. הגרסה הגרמנית ארוכה יותר כי גרמנית תמיד ארוכה יותר. כל גרסה נראית כאילו נכתבה על ידי מישהו מהתרבות המקומית.",
       "t-cta": "בלי סוכנות. בלי גיליונות אלקטרוניים. בלי הרשמה. המפתחות שלך, הבנייה שלך, השפות שלך.",
       "t-foot": "ברישיון MIT. המפתחות שלך, הבנייה שלך, השפות שלך."
+    },
+    "brand": "סוכן-תרגום",
+    "wm": {
+      "k": "dot",
+      "w": 404,
+      "h": 58,
+      "d": "M5 39h0m8-1h0m8 0h0m8 0h0m8 0h0m-32-7h0m32 0h0m-32-9h0m32 0h0m-32-7h0m32-1h0m-32-9h0m8 1h0m8 1h0m8-1h0m40 32h0m0-8h0m0-8h0m-1-8h0m-16-7h0m8-1h0m9 1h0m16 31h0m7 0h0m12 0h0m-3-8h0m0-8h0m-1-9h0m-7-7h0m8 1h0m43 31h0m0-8h0m0-8h0m0-7h0m-24-9h0m8 0h0m8 0h0m24 32h0m8 0h0m24 1h0m-24-9h0m24 0h0m-24-8h0m24 0h0m-24-8h0m24 0h0m-32-8h0m8 0h0m8 0h0m8 0h0m24 8h0m8 1h0m8-1h0m8 0h0m8 0h0m32 39h0m0-7h0m0-8h0m0-8h0m-1-8h0m1-8h0m-16-8h0m8 0h0m8 0h0m16 32h0m8 0h0m8-1h0m8 2h0m8-1h0m-1-8h0m0-8h0m0-8h0m-32-8h0m8 0h0m9 0h0m7 0h0m40 32h0m0-8h0m1-8h0m-1-8h0m-16-7h0m8-1h0m8 1h0m24 31h0m8 1h0m9-1h0m-25-8h0m32 0h0m-32-7h0m32-1h0m-28-7h0m28-1h0m-32-7h0m8-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -910,6 +1133,13 @@
       "t-proof-body": "Сіз оқып отырған барлық сөз осы құралмен өңделді. Тілдерді ауыстыру үшін бос орынды басыңыз. Жапон нұсқасы жергілікті тілші таңдаған іскерлік сөздерді пайдаланады. Араб тіліне ауысып, орналасымның қалай айнаға айналатынын көріңіз. Неміс нұсқасы әрқашан ұзақ болады. Әр нұсқа сол мәдениеттің кісісі жазғандай оқылады.",
       "t-cta": "Агенттік жоқ. Кестелер жоқ. Тіркелу керек емес. Сіздің кілттеріңіз, сіздің жинағыңыз, сіздің тілдеріңіз.",
       "t-foot": "MIT лицензиясы. Сіздің кілттеріңіз, сіздің жинағыңыз, сіздің тілдеріңіз."
+    },
+    "brand": "аудармашы",
+    "wm": {
+      "k": "dot",
+      "w": 424,
+      "h": 58,
+      "d": "M9 39h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8 1h0m8-2h0m8 1h0m0-7h0m-20-9h0m8-1h0m8 1h0m28 47h0m7-7h0m5-8h0m-4-8h0m7 0h0m-11-7h0m16-1h0m-20-8h0m24 1h0m-28-9h0m32 0h0m15 40h0m33 0h0m-32-8h0m8 0h0m7 0h0m8 0h0m8-1h0m-28-7h0m25-1h0m-20-7h0m19 0h0m-15-8h0m16 0h0m-17-8h0m8 0h0m9 0h0m23 33h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-23-8h0m7 1h0m8-2h0m8 1h0m0-7h0m-20-9h0m8-1h0m8 1h0m24 47h0m0-7h0m1-8h0m7 1h0m8-1h0m8 0h0m-24-8h0m28-1h0m-28-7h0m28 0h0m-28-8h0m28 1h0m-28-8h0m8 0h0m8 0h0m8-1h0m20 32h0m32 0h0m-32-8h0m16 0h0m16-1h0m-32-8h0m12 1h0m8-1h0m12 1h0m-32-8h0m8 0h0m16-1h0m8 2h0m-32-9h0m32 0h0m20 33h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8 1h0m8-2h0m7 1h0m0-7h0m-19-9h0m8-1h0m7 1h0m24 32h0m8 0h0m8 0h0m8 0h0m8 1h0m-31-8h0m16-2h0m15 1h0m-31-9h0m15 1h0m16 0h0m-32-7h0m16-1h0m16 1h0m-32-8h0m17-1h0m16 0h0m15 32h0m8 0h0m8 0h0m20-1h0m-36-7h0m24 0h0m12 1h0m-36-10h0m8 1h0m7 1h0m21-1h0m-35-7h0m35-1h0m-36-8h0m36 0h0"
     }
   },
   {
@@ -934,6 +1164,13 @@
       "t-proof-body": "Siz o‘qiyotgan har bir so‘z o‘zi haqida gapirayotgan vosita yordamida qayta ishlangan. Bo‘shliq tugmasini bosib tillar orasida almashing. Yaponcha versiya mahalliy ishbilarmon iboralar bilan yozilgan. O‘qni Arab tiliga bosing, sahifa tartibi teskari yo‘nalishda ekanini ko‘ring. Nemis versiyasi boshqa tillarga nisbatan uzoqroq, chunki nemis tili har doim shunday bo‘ladi. Har bir versiya shu madaniyatdagi kishi yozgandek o‘qiladi.",
       "t-cta": "Agentlik yo‘q. Jadval fayllari yo‘q. Ro‘yxatdan o‘tish shart emas. Sizning kalitlaringiz, sizning qurilmangiz, sizning tillaringiz.",
       "t-foot": "MIT litsenziyasida. Sizning kalitlaringiz, sizning qurilmangiz, sizning tillaringiz."
+    },
+    "brand": "tarjimon",
+    "wm": {
+      "k": "dot",
+      "w": 336,
+      "h": 67,
+      "d": "M18 54h0m7 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m25 31h0m0-8h0m-1-8h0m1-7h0m7-1h0m-7-7h0m11-1h0m9 0h0m8 0h0m35-15h0m-20 55h0m8 0h0m8 0h0m4-8h0m0-8h0m1-8h0m-1-8h0m-8-9h0m8 1h0m24-15h0m-8 47h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m-8-6h0m8-1h0m24 32h0m16 1h0m15-1h0m-31-7h0m16 0h0m16-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 33h0m8-1h0m7 1h0m9 0h0m-28-9h0m32 1h0m-33-9h0m33 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m20 31h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-27-8h0m8 0h0m7 0h0m9 0h0"
     }
   },
   {
@@ -958,6 +1195,13 @@
       "t-proof-body": "Cada palavra que você lê foi processada pela própria ferramenta que descreve. Pressione espaço para trocar os idiomas. A versão japonesa usa expressões de negócios naturais para quem fala nativamente. Vá para o árabe e veja a página espelhar. O alemão é sempre mais longo, como de costume. Cada versão parece escrita por alguém daquela cultura.",
       "t-cta": "Sem agência. Sem planilhas. Sem cadastro. Suas chaves, seu build, seus idiomas.",
       "t-foot": "Licença MIT. Suas chaves, seu build, seus idiomas."
+    },
+    "brand": "agente-tradutor",
+    "wm": {
+      "k": "dot",
+      "w": 679,
+      "h": 76,
+      "d": "M9 54h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 8h0m8 1h0m8-1h0m7 0h0m8 0h0m29 24h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m9 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m9 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m-1-9h0m0-7h0m20 48h0m9 1h0m8 0h0m11-2h0m-31-7h0m27 0h0m-28-8h0m29 1h0m-29-9h0m28 0h0m-27-8h0m28 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 50h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m8-2h0m8 1h0m8 1h0m20 31h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -982,6 +1226,13 @@
       "t-proof-body": "Cada paraula que llegeixes ha estat processada per l'eina que descriu. Prem espai perquè canviï d'idioma. La versió japonesa fa servir expressions de negoci pròpies d'un parlant nadiu. Canvia a l'àrab i veuràs com es reflecteix el disseny. La versió alemanya és més extensa, com sempre. Cada versió sembla escrita per algú de la cultura respectiva.",
       "t-cta": "Sense agències. Sense fulls de càlcul. Sense registre. Les teves claus, la teva compilació, els teus idiomes.",
       "t-foot": "Llicència MIT. Les teves claus, la teva compilació, els teus idiomes."
+    },
+    "brand": "agent-traductor",
+    "wm": {
+      "k": "dot",
+      "w": 675,
+      "h": 76,
+      "d": "M9 54h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m36 25h0m8 1h0m8-1h0m8 0h0m8 0h0m28 24h0m7 0h0m9 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-7-7h0m11-1h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m0-9h0m0-7h0m19 48h0m9 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m28 0h0m-28-8h0m28 0h0m24 32h0m7 0h0m8 0h0m9 0h0m-29-7h0m0-9h0m1-8h0m3-7h0m9-1h0m8 0h0m7 0h0m29 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 50h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m8-2h0m8 1h0m8 1h0m20 31h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -1006,6 +1257,13 @@
       "t-proof-body": "Cada palabra que lees foi procesada pola ferramenta que describe. Preme espazo para cambiar de idioma. A versión xaponesa usa expresións que un nativo elixiría no ámbito empresarial. Vai ao árabe e verás o deseño invertido. A versión alemá é máis longa, como adoita ser. Cada versión léese coma se fóraa escrita por alguén desa cultura.",
       "t-cta": "Sen axencias. Sen follas de cálculo. Sen rexistro. As túas chaves, o teu proxecto, os teus idiomas.",
       "t-foot": "Licenza MIT. As túas chaves, o teu proxecto, os teus idiomas."
+    },
+    "brand": "axente-tradutor",
+    "wm": {
+      "k": "dot",
+      "w": 675,
+      "h": 60,
+      "d": "M9 54h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m23 31h0m25 0h0m-20-8h0m16 0h0m-8-8h0m-8-7h0m16-1h0m-20-7h0m23-1h0m20 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 8h0m8 1h0m8-1h0m7 0h0m8 0h0m29 24h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m9 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m9 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m0-9h0m-1-7h0m20 48h0m9 1h0m8 0h0m11-2h0m-31-7h0m27 0h0m-28-8h0m29 1h0m-29-9h0m28 0h0m-27-8h0m28 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 50h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m8-2h0m8 1h0m8 1h0m20 31h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -1030,6 +1288,13 @@
       "t-proof-body": "Hvert ord du læser er behandlet af værktøjet, det beskriver. Tryk på mellemrum for at skifte sprog. Den japanske version bruger erhvervsudtryk, som en lokal ville vælge. Vælg arabisk og se layoutet spejlvendes. Den tyske version er længere, for det er tysk altid. Hver version føles som skrevet af nogen fra den kultur.",
       "t-cta": "Ingen bureauer. Ingen regneark. Ingen tilmelding. Dine nøgler, din build, dine sprog.",
       "t-foot": "MIT-licens. Dine nøgler, din build, dine sprog."
+    },
+    "brand": "oversætteragent",
+    "wm": {
+      "k": "dot",
+      "w": 683,
+      "h": 76,
+      "d": "M9 55h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m36 32h0m-4-8h0m8-1h0m-12-8h0m16 0h0m-20-9h0m23 1h0m-27-8h0m32 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m7 0h0m9 0h0m19 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m9 0h0m19 32h0m8 0h0m9 0h0m6-1h0m5-7h0m-28-8h0m8 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0m24 31h0m8 0h0m8 0h0m8 1h0m-28-8h0m16 0h0m-12-9h0m8 1h0m7-1h0m9 0h0m-12-9h0m16 1h0m-28-8h0m8 0h0m8 0h0m8-1h0m32 33h0m7 0h0m9 0h0m-21-7h0m1-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m49 49h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m9 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m20 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m33 47h0m8 0h0m7 1h0m5-9h0m-24-8h0m7 0h0m9 0h0m8 0h0m-29-8h0m28 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-24-8h0m8 0h0m8 0h0m9 0h0m19 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m0-8h0m9 0h0m8 1h0m7 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m28 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m32 32h0m8 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m7 0h0m9 1h0m-15-9h0m-1-9h0"
     }
   },
   {
@@ -1054,6 +1319,13 @@
       "t-proof-body": "Hvert ord du leser er behandlet av verktøyet det beskriver. Trykk mellomrom for å bla gjennom språk. Den japanske versjonen bruker forretningsuttrykk som en lokal ville valgt. Gå til arabisk og se hvordan layouten speiles. Den tyske versjonen er lengre — det er tysk alltid. Hver versjon føles som om noen fra kulturen har skrevet den.",
       "t-cta": "Ingen byråer. Ingen regneark. Ingen registrering. Dine nøkler, ditt bygg, dine språk.",
       "t-foot": "MIT-lisensiert. Dine nøkler, ditt bygg, dine språk."
+    },
+    "brand": "oversetteragent",
+    "wm": {
+      "k": "dot",
+      "w": 683,
+      "h": 76,
+      "d": "M9 55h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m36 32h0m-4-8h0m8-1h0m-12-8h0m16 0h0m-20-9h0m23 1h0m-27-8h0m32 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m7 0h0m9 0h0m19 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m9 0h0m19 32h0m8 0h0m9 0h0m6-1h0m5-7h0m-28-8h0m8 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0m24 31h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m1-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m49 49h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m9 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m20 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m33 47h0m8 0h0m7 1h0m5-9h0m-24-8h0m7 0h0m9 0h0m8 0h0m-29-8h0m28 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-24-8h0m8 0h0m8 0h0m9 0h0m19 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m0-8h0m9 0h0m8 1h0m7 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m28 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m32 32h0m8 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m7 0h0m9 1h0m-15-9h0m-1-9h0"
     }
   },
   {
@@ -1078,6 +1350,13 @@
       "t-proof-body": "Jokainen kohta, mitä luet, on käsitelty työkalulla, jota se kuvaa. Paina välilyöntiä vaihtaaksesi kieliä. Japanin versio käyttää bisneskielen idiomeja kuin natiivi. Siirry nuolella arabiaksi ja katso, miten sivun asettelu peilautuu. Saksan versio on pidempi, koska saksa on aina pidempi. Jokainen versio tuntuu kuin sitä olisi kirjoittanut paikallinen.",
       "t-cta": "Ei toimistoja. Ei taulukoita. Ei rekisteröitymistä. Sinun avaimet, sinun julkaisu, sinun kielet.",
       "t-foot": "MIT-lisensoitu. Sinun avaimet, sinun julkaisu, sinun kielet."
+    },
+    "brand": "käännösagentti",
+    "wm": {
+      "k": "dot",
+      "w": 615,
+      "h": 76,
+      "d": "M5 54h0m24 0h0m-24-7h0m16-1h0m-16-7h0m8-1h0m-8-8h0m16 0h0m-16-8h0m23 0h0m-23-7h0m0-8h0m48-1h0m16 0h0m-20 48h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m33-17h0m16 0h0m-20 48h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-23-8h0m7-1h0m8 1h0m9 0h0m-1-8h0m-20-8h0m8 0h0m8 1h0m25 31h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m20 32h0m28 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m28-16h0m16 0h0m-20 49h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m24 31h0m7 0h0m9 0h0m7-1h0m4-7h0m-27-8h0m8 0h0m7 1h0m9 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m7 1h0m25 31h0m7 0h0m8 0h0m12-1h0m-31-7h0m27 0h0m-24-8h0m8-1h0m8 1h0m9 0h0m-1-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-7h0m28 0h0m-28-9h0m28 0h0m-24-8h0m8 0h0m8 0h0m8 0h0m20 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-27-7h0m28-1h0m-28-8h0m27 0h0m-27-8h0m8 0h0m8 0h0m8 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m1-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m49 49h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m44 2h0m-8 47h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m-8-6h0m8-1h0"
     }
   },
   {
@@ -1102,6 +1381,13 @@
       "t-proof-body": "Hvert orð sem þú lest er afurð þeirrar tól sem þetta fjallar um. Ýttu á bilstaf til að fletta á milli tungumála. Japanska útgáfan notar viðskiptaforvandla mál sem innfæddur myndi velja. Farðu á arabísku og fylgstu með hvernig útlitið speglast. Þýska útgáfan er lengri því hún er alltaf það. Sérhver útgáfa les eins og einmitt einhver frá þeirri menningu hafi skrifað hana.",
       "t-cta": "Engin stofnun. Engar töflureiknir. Ekkert skráningarkerfi. Þín lyklar, þín bygging, þín tungumál.",
       "t-foot": "Með MIT leyfi. Þín lyklar, þín bygging, þín tungumál."
+    },
+    "brand": "þýðandi",
+    "wm": {
+      "k": "dot",
+      "w": 300,
+      "h": 81,
+      "d": "M5 76h0m0-8h0m0-9h0m8 2h0m8 0h0m8 0h0m-24-9h0m28 1h0m-28-9h0m28-1h0m-28-6h0m28 0h0m-28-8h0m8-1h0m8-1h0m8 1h0m-24-8h0m0-8h0m60 0h0m4-7h0m-12 71h0m4-7h0m4-8h0m-4-9h0m8 1h0m-12-10h0m16 2h0m-20-9h0m24 0h0m-28-8h0m31 0h0m20 31h0m8 1h0m8 0h0m9 0h0m-28-8h0m32 0h0m-32-8h0m31-1h0m-32-7h0m32 0h0m-28-8h0m9 0h0m7 1h0m9-1h0m-5-9h0m-16-7h0m8 0h0m17 0h0m19 48h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m24 31h0m28 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m24 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m0-9h0m-1-7h0m25 1h0m-8 47h0m7 0h0m8 0h0m-7-8h0m-1-8h0m1-9h0m-8-6h0m7-1h0"
     }
   },
   {
@@ -1126,6 +1412,13 @@
       "t-proof-body": "Každé slovo, ktoré čítaš, prešlo spracovaním nástrojom, o ktorom hovorí. Stlač medzerník a prepínaj jazyky. Japonská verzia používa obchodné frázy tak, ako by ich zvolil domáci. Prejdi na arabčinu a sleduj, ako sa stránka zrkadlovo otočí. Nemčina je dlhšia – ako vždy. Každá verzia pôsobí, akoby ju písal niekto priamo z danej kultúry.",
       "t-cta": "Žiadna agentúra. Žiadne tabuľky. Žiadna registrácia. Vaše kľúče, váš zostavený web, vaše jazyky.",
       "t-foot": "Licencované pod MIT. Vaše kľúče, váš zostavený web, vaše jazyky."
+    },
+    "brand": "prekladateľ",
+    "wm": {
+      "k": "dot",
+      "w": 472,
+      "h": 74,
+      "d": "M5 69h0m0-7h0m0-8h0m8 0h0m8 0h0m8 0h0m-24-8h0m28 0h0m-27-8h0m27 0h0m-28-8h0m28 0h0m-28-8h0m8 1h0m8 0h0m8-1h0m20 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m19 32h0m24 0h0m-24-7h0m16-1h0m-15-7h0m7-1h0m-7-8h0m15 0h0m-16-8h0m24 0h0m-23-7h0m-1-8h0m40 47h0m8 0h0m8 0h0m-8-8h0m0-8h0m0-9h0m0-7h0m0-8h0m-8-8h0m8-1h0m28 49h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m-1-9h0m0-7h0m21 48h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-24-8h0m8-1h0m8 1h0m9 0h0m-1-8h0m-20-8h0m8 0h0m8 1h0m37 31h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 31h0m8 1h0m8 1h0m-8-8h0m0-9h0m0-8h0m0-8h0m16 1h0m-17-9h0m17 0h0m-24-8h0m8 0h0m16 0h0"
     }
   },
   {
@@ -1150,6 +1443,13 @@
       "t-proof-body": "Minden szó, amit olvasol, ugyanazzal az eszközzel készült, amiről szól. Nyomd meg a space-et, hogy végigpörgesd a nyelveket. A japán verzió üzleti kifejezéseket használ, amilyeneket egy anyanyelvi választana. Nyomj jobbra az arabra, és figyeld, ahogy tükröződik a felület. A német hosszabb, mert a német mindig az. Minden verzió úgy olvasható, mint ha egy helyi írta volna.",
       "t-cta": "Nincs ügynökség. Nincsenek táblázatok. Nincs regisztráció. A kulcsaid, az építésed, a nyelveid.",
       "t-foot": "MIT licenc alatt. A kulcsaid, az építésed, a nyelveid."
+    },
+    "brand": "fordítóügynök",
+    "wm": {
+      "k": "dot",
+      "w": 563,
+      "h": 82,
+      "d": "M17 60h0m0-8h0m-1-8h0m-11-8h0m8 1h0m8-1h0m8 0h0m-12-8h0m0-8h0m4-8h0m7 1h0m21 48h0m8-1h0m7 1h0m9 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m20 31h0m0-8h0m-1-8h0m1-7h0m7-1h0m-7-7h0m11-1h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m0-9h0m0-7h0m24 0h0m4-7h0m-12 55h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m-8-6h0m8-1h0m37 32h0m7 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m52 1h0m4-7h0m-16 56h0m8-1h0m7 1h0m9 0h0m-28-9h0m32 1h0m-33-9h0m33 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m28-17h0m16 0h0m-21 48h0m9 1h0m8 0h0m11-2h0m-31-7h0m27 0h0m-28-8h0m29 1h0m-29-9h0m28 0h0m-27-8h0m28 0h0m27 48h0m9 0h0m7 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-7h0m28 0h0m-28-9h0m28 0h0m-24-8h0m8 0h0m8 0h0m8 0h0m24 48h0m4-7h0m4-8h0m-4-9h0m8 1h0m-12-10h0m16 2h0m-20-9h0m24 0h0m-28-8h0m32 0h0m16 32h0m28 0h0m-29-8h0m29 0h0m-28-7h0m28-1h0m-28-8h0m27 0h0m-27-8h0m8 0h0m8 0h0m8 0h0m28-16h0m16 0h0m-21 49h0m9-1h0m7 1h0m9 0h0m-28-9h0m32 1h0m-33-9h0m33 0h0m-32-8h0m31 0h0m-27-7h0m7-2h0m9 1h0m8 1h0m19 31h0m24 0h0m-24-7h0m16-1h0m-15-7h0m7-1h0m-7-8h0m15 0h0m-16-8h0m24 0h0m-23-7h0m0-8h0"
     }
   },
   {
@@ -1174,6 +1474,13 @@
       "t-proof-body": "Fiecare cuvânt pe care îl citești a fost procesat de unealta despre care vorbește. Apasă spațiu să schimbi limbile. Varianta japoneză folosește expresii de afaceri alese de un vorbitor nativ. Sari la araba și vezi cum se inversează aspectul paginii. Varianta germană e mai lungă, pentru că germana mereu necesită mai mult spațiu. Fiecare versiune sună ca și cum ar fi scris-o cineva din cultura respectivă.",
       "t-cta": "Fără agenții. Fără tabele Excel. Fără înregistrări. Cheile tale, build-ul tău, limbile tale.",
       "t-foot": "Licență MIT. Cheile tale, build-ul tău, limbile tale."
+    },
+    "brand": "agent-traducător",
+    "wm": {
+      "k": "dot",
+      "w": 723,
+      "h": 83,
+      "d": "M9 61h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m36 25h0m8 1h0m8-1h0m8 0h0m8 0h0m28 24h0m7 0h0m9 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-7-7h0m11-1h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m0-9h0m0-7h0m19 48h0m9 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m28 0h0m-28-8h0m28 0h0m24 32h0m7 0h0m8 0h0m9 0h0m-29-7h0m0-9h0m1-8h0m3-7h0m9-1h0m8 0h0m7 0h0m28-17h0m8 1h0m-16-7h0m24-1h0m-23 56h0m7 0h0m8 0h0m12-1h0m-31-7h0m27 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m37 31h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 50h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m20 31h0m0-8h0m-1-8h0m1-7h0m7-1h0m-7-7h0m12-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -1198,6 +1505,13 @@
       "t-proof-body": "Всяка дума, която четете, е обработена от инструмента, който описва. Натиснете интервал, за да прелиствате през езиците. Японската версия използва бизнес изрази, които един местен би избрал. Отидете на арабски и вижте как оформлението се оглежда. Немската версия е по-дълга — немският винаги е така. Всяка версия звучи като написана от човек от съответната култура.",
       "t-cta": "Без агенция. Без таблици. Без регистрация. Вашите ключове, вашият билд, вашите езици.",
       "t-foot": "Лиценз MIT. Вашите ключове, вашият билд, вашите езици."
+    },
+    "brand": "агент-преводач",
+    "wm": {
+      "k": "dot",
+      "w": 647,
+      "h": 58,
+      "d": "M9 39h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8 1h0m8-2h0m8 1h0m0-7h0m-20-9h0m8-1h0m8 1h0m24 32h0m0-8h0m0-8h0m0-8h0m0-8h0m8 0h0m8 0h0m8 0h0m19 32h0m9-1h0m8 0h0m8 2h0m-28-9h0m0-9h0m7 2h0m9-1h0m7 0h0m9 0h0m-32-8h0m31 0h0m-28-8h0m8 0h0m8 1h0m9-1h0m19 32h0m32 0h0m-32-9h0m32 1h0m-32-8h0m8 0h0m8 1h0m8-1h0m8 0h0m-32-8h0m32 0h0m-32-7h0m32 0h0m32 32h0m0-9h0m0-8h0m0-9h0m-16-7h0m8-1h0m8 2h0m8 0h0m8-1h0m16 8h0m8 1h0m8-1h0m8 0h0m8 0h0m16 24h0m31 0h0m-31-7h0m31-1h0m-31-8h0m31 0h0m-31-8h0m31 0h0m-31-8h0m8 0h0m7 1h0m9-1h0m7 0h0m16 47h0m0-7h0m1-8h0m8 1h0m8-1h0m7 0h0m-24-8h0m29-1h0m-28-7h0m27 0h0m-28-8h0m28 1h0m-27-8h0m8 0h0m7 0h0m8-1h0m24 32h0m8-1h0m8 0h0m8 2h0m-28-9h0m0-9h0m8 2h0m8-1h0m8 0h0m8 0h0m-32-8h0m32 0h0m-28-8h0m8 0h0m8 1h0m8-1h0m20 32h0m8 0h0m8 0h0m8 1h0m-20-8h0m28 0h0m-28-8h0m8-1h0m8 0h0m8 0h0m-24-8h0m28-1h0m-32-7h0m8 0h0m8 0h0m8 0h0m28 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m31 0h0m-31-8h0m31 1h0m-31-9h0m32 0h0m-28-8h0m8 1h0m8-1h0m8 0h0m20 40h0m32 0h0m-32-8h0m8 0h0m7 0h0m8 0h0m8-1h0m-28-7h0m25-1h0m-20-7h0m19 0h0m-15-8h0m16 0h0m-17-8h0m8 0h0m9 0h0m23 33h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-23-8h0m7 1h0m8-2h0m8 1h0m0-7h0m-20-9h0m8-1h0m8 1h0m52 32h0m0-8h0m-24-8h0m8 0h0m8 1h0m8-1h0m-28-9h0m28 0h0m-28-7h0m28 1h0"
     }
   },
   {
@@ -1222,6 +1536,13 @@
       "t-proof-body": "Svaka riječ koju sada čitate obrađena je alatima koje opisuje. Pritisnite razmaknicu za promjenu jezika. Japanska verzija koristi poslovne izraze koje bi tamošnji govornik izabrao. Pronađite arapski i gledajte kako se sadržaj zrcali. Njemačka verzija je duža jer njemački to mora biti. Svaka verzija zvuči kao da ju je napisao netko iz te kulture.",
       "t-cta": "Bez agencija. Bez tablica. Bez registracije. Vaši ključevi, vaš build, vaši jezici.",
       "t-foot": "MIT licenca. Vaši ključevi, vaš build, vaši jezici."
+    },
+    "brand": "prevoditelj",
+    "wm": {
+      "k": "dot",
+      "w": 460,
+      "h": 74,
+      "d": "M5 69h0m0-7h0m0-8h0m8 0h0m8 0h0m8 0h0m-24-8h0m28 0h0m-27-8h0m27 0h0m-28-8h0m28 0h0m-28-8h0m8 1h0m8 0h0m8-1h0m20 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m35 33h0m-4-8h0m9-1h0m-13-8h0m16 0h0m-20-9h0m24 1h0m-28-8h0m33 0h0m19 33h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m8-2h0m8 1h0m8 1h0m24 31h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-24-8h0m8 0h0m8-1h0m8 1h0m0-9h0m-1-7h0m25 1h0m-8 47h0m7 0h0m8 0h0m-7-8h0m-1-8h0m1-9h0m-8-6h0m7-1h0m37 32h0m7 0h0m9 0h0m-21-7h0m1-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m8 0h0m8 0h0m-28-8h0m0-8h0m9 0h0m7 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m0-7h0m0-8h0m-8-8h0m8-1h0m44 2h0m-20 55h0m8 0h0m8 0h0m3-8h0m0-8h0m1-8h0m0-8h0m-8-9h0m8 1h0"
     }
   },
   {
@@ -1246,6 +1567,13 @@
       "t-proof-body": "Sve reči koje čitate obrađene su pomoću ovog alata. Pritisnite razmak da promenite jezik. Japanska verzija koristi poslovne izraze koje bi izabrao izvorni govornik. Pređite na arapski i pratite kako se cela stranica zrcali. Nemačka verzija je duža jer nemački je uvek takav. Svaka verzija izgleda kao da ju je napisao neko iz te kulture.",
       "t-cta": "Bez agencija. Bez tabela. Bez prijave. Vaši ključevi, vaš sajt, vaši jezici.",
       "t-foot": "MIT licenca. Vaši ključevi, vaš sajt, vaši jezici."
+    },
+    "brand": "агент-преводилац",
+    "wm": {
+      "k": "dot",
+      "w": 747,
+      "h": 58,
+      "d": "M9 39h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8 1h0m8-2h0m8 1h0m0-7h0m-20-9h0m8-1h0m8 1h0m24 32h0m0-8h0m0-8h0m0-8h0m0-8h0m8 0h0m8 0h0m8 0h0m19 32h0m9-1h0m8 0h0m8 2h0m-28-9h0m0-9h0m7 2h0m9-1h0m7 0h0m9 0h0m-32-8h0m31 0h0m-28-8h0m8 0h0m8 1h0m9-1h0m19 32h0m32 0h0m-32-9h0m32 1h0m-32-8h0m8 0h0m8 1h0m8-1h0m8 0h0m-32-8h0m32 0h0m-32-7h0m32 0h0m32 32h0m0-9h0m0-8h0m0-9h0m-16-7h0m8-1h0m8 2h0m8 0h0m8-1h0m16 8h0m8 1h0m8-1h0m8 0h0m8 0h0m16 24h0m31 0h0m-31-7h0m31-1h0m-31-8h0m31 0h0m-31-8h0m31 0h0m-31-8h0m8 0h0m7 1h0m9-1h0m7 0h0m16 47h0m0-7h0m1-8h0m8 1h0m8-1h0m7 0h0m-24-8h0m29-1h0m-28-7h0m27 0h0m-28-8h0m28 1h0m-27-8h0m8 0h0m7 0h0m8-1h0m24 32h0m8-1h0m8 0h0m8 2h0m-28-9h0m0-9h0m8 2h0m8-1h0m8 0h0m8 0h0m-32-8h0m32 0h0m-28-8h0m8 0h0m8 1h0m8-1h0m20 32h0m8 0h0m8 0h0m8 1h0m-20-8h0m28 0h0m-28-8h0m8-1h0m8 0h0m8 0h0m-24-8h0m28-1h0m-32-7h0m8 0h0m8 0h0m8 0h0m28 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m31 0h0m-31-8h0m31 1h0m-31-9h0m32 0h0m-28-8h0m8 1h0m8-1h0m8 0h0m20 40h0m32 0h0m-32-8h0m8 0h0m7 0h0m8 0h0m8-1h0m-28-7h0m25-1h0m-20-7h0m19 0h0m-15-8h0m16 0h0m-17-8h0m8 0h0m9 0h0m19 32h0m32 1h0m-31-8h0m8-1h0m23 0h0m-32-9h0m16 1h0m16 0h0m-32-8h0m24 0h0m9 1h0m-33-8h0m32-1h0m16 32h0m32 0h0m-24-9h0m24 1h0m-24-8h0m24 1h0m-24-9h0m24 0h0m-24-8h0m8 0h0m8 0h0m8 0h0m20 33h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8 1h0m8-2h0m8 1h0m-1-7h0m-19-9h0m8-1h0m8 1h0m55 39h0m-31-7h0m8 0h0m7 0h0m9 0h0m8 0h0m-32-8h0m28 0h0m-28-7h0m28-2h0m-28-7h0m27 0h0m-28-8h0m28 0h0"
     }
   },
   {
@@ -1270,6 +1598,13 @@
       "t-proof-body": "Vsaka beseda, ki jo berete, je bila ustvarjena z orodjem, ki ga opisuje. Pritisnite presledek za preklapljanje med jeziki. Japonska različica uporablja poslovne izraze, ki jih izbere domačin. Pojdite na arabščino in opazujte zrcaljenje postavitve. Nemška različica je daljša, kot se za nemščino spodobi. Vsaka različica se bere, kot da jo je napisal nekdo iz te kulture.",
       "t-cta": "Brez agencije. Brez preglednic. Brez prijave. Vaši ključi, vaš izdelek, vaši jeziki.",
       "t-foot": "MIT licenca. Vaši ključi, vaš izdelek, vaši jeziki."
+    },
+    "brand": "prevajalec",
+    "wm": {
+      "k": "dot",
+      "w": 432,
+      "h": 74,
+      "d": "M5 69h0m0-7h0m0-8h0m8 0h0m8 0h0m8 0h0m-24-8h0m28 0h0m-27-8h0m27 0h0m-28-8h0m28 0h0m-28-8h0m8 1h0m8 0h0m8-1h0m20 32h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m19 32h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m8 0h0m8 0h0m35 33h0m-4-8h0m9-1h0m-13-8h0m16 0h0m-20-9h0m24 1h0m-28-8h0m33 0h0m19 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m44-16h0m-20 55h0m8 0h0m8 0h0m3-8h0m0-8h0m1-8h0m0-8h0m-8-9h0m8 1h0m20 32h0m8 0h0m8 0h0m11-1h0m-31-7h0m27 0h0m-23-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m24 31h0m8 0h0m8 0h0m-8-8h0m0-8h0m0-9h0m0-7h0m0-8h0m-8-8h0m8-1h0m28 49h0m8 0h0m8 0h0m8 0h0m-28-8h0m0-8h0m9 0h0m7 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 32h0m8 0h0m8 0h0m8 0h0m-28-7h0m0-9h0m0-8h0m4-7h0m8-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -1294,6 +1629,13 @@
       "t-proof-body": "Kiekvienas žodis čia perskaitytas yra apdorotas tas pačias galimybes turinčiu įrankiu. Paspauskite tarpą, kad perjungtumėte kalbas. Japonų versija naudoja verslo posakius, kaip kalbėtų gimtakalbiai. Pasirinkite arabų – pamatysite, kaip maketas atspindi tekstą. Vokiečių tekstas ilgesnis, nes taip būna visada. Kiekviena versija skamba tarsi ją parašęs tos kultūros žmogus.",
       "t-cta": "Be agentūrų. Be lentelių. Be registracijos. Jūsų raktažodžiai, jūsų projektas, jūsų kalbos.",
       "t-foot": "MIT licencija. Jūsų raktažodžiai, jūsų projektas, jūsų kalbos."
+    },
+    "brand": "vertimo agentas",
+    "wm": {
+      "k": "dot",
+      "w": 674,
+      "h": 76,
+      "d": "M21 55h0m-4-8h0m8-1h0m-12-8h0m16 0h0m-20-9h0m24 1h0m-28-8h0m32 0h0m20 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m-1-8h0m0-8h0m0-7h0m8-1h0m-7-7h0m11-1h0m9 0h0m8 0h0m28 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m44 2h0m-8 47h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m-8-6h0m8-1h0m24 32h0m16 1h0m15-1h0m-31-7h0m16 0h0m16-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 33h0m8-1h0m7 1h0m9 0h0m-28-9h0m32 1h0m-33-9h0m33 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m71 31h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-7h0m27 0h0m-27-9h0m28 0h0m-24-8h0m8 0h0m8 0h0m8 0h0m20 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m27 0h0m-28-8h0m28 0h0m-27-7h0m27-1h0m-28-8h0m28 0h0m-27-8h0m8 0h0m7 0h0m9 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m7-1h0m4-7h0m-27-8h0m8 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0"
     }
   },
   {
@@ -1318,6 +1660,13 @@
       "t-proof-body": "Katrs vārds, ko Jūs lasāt, ir apstrādāts ar pašu aprakstīto rīku. Nospiediet atstarpes taustiņu, lai pārietu cauri valodām. Japāņu versija izmanto biznesa izteicienus, ko izvēlētos vietējs runātājs. Dodieties uz arābu versiju un vērojiet, kā izkārtojums apgriežas. Vācu versija ir garāka, jo vācu valoda tāda arī ir. Katra versija lasās kā kāds no šīs kultūras to būtu uzrakstījis.",
       "t-cta": "Bez aģentūras. Bez izklājlapām. Bez reģistrācijas. Jūsu taustiņi, jūsu projekts, jūsu valodas.",
       "t-foot": "MIT licence. Jūsu taustiņi, jūsu projekts, jūsu valodas."
+    },
+    "brand": "tulkošanas aģents",
+    "wm": {
+      "k": "dot",
+      "w": 762,
+      "h": 84,
+      "d": "M18 62h0m7 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m39 49h0m9 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m27 0h0m-27-8h0m28 0h0m20 32h0m7 0h0m8 0h0m-8-8h0m1-8h0m0-9h0m-1-7h0m0-8h0m-8-8h0m9-1h0m23 49h0m24 0h0m-24-7h0m16-1h0m-15-7h0m7-1h0m-7-8h0m15 0h0m-16-8h0m24 0h0m-23-7h0m-1-8h0m44 48h0m8-1h0m8 1h0m8 0h0m-27-9h0m31 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m8-2h0m8 1h0m8 1h0m36-17h0m-8-9h0m16 1h0m-20 56h0m8 0h0m8 0h0m7-1h0m4-7h0m-27-8h0m8 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0m24 31h0m8 0h0m8 0h0m11-1h0m-31-7h0m27 0h0m-23-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m25 31h0m27 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-27-8h0m7 0h0m8 0h0m9 0h0m23 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m9 0h0m6-1h0m5-7h0m-28-8h0m8 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0m72 31h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-23-8h0m7-1h0m8 1h0m9 0h0m-1-8h0m-19-8h0m7 0h0m8 1h0m37-17h0m7 0h0m-8-7h0m-3 71h0m8 0h0m7 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m9 0h0m-29-8h0m28 0h0m-28-7h0m28 0h0m-28-9h0m28 0h0m-24-8h0m8 0h0m8 0h0m9 0h0m19 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m28 0h0m-29-8h0m29 0h0m-28-7h0m28-1h0m-28-8h0m27 0h0m-27-8h0m8 0h0m8 0h0m8 0h0m32 32h0m8 0h0m8 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m0-9h0m40 49h0m7 0h0m9 0h0m7-1h0m4-7h0m-27-8h0m8 0h0m7 1h0m9 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m7 1h0"
     }
   },
   {
@@ -1342,6 +1691,13 @@
       "t-proof-body": "Iga sõna, mida sa loed, on loodud selle tööriistaga, mida ta kirjeldab. Vajuta tühikut, et vahetada keelt. Jaapani versioon kasutab ärikeele väljendeid, mida kohalik rääkija kasutaks. Nool vasakule-arabia keel ja vaata, kuidas paigutus peegeldub. Saksa keeles on tekst pikem, sest saksa keel ongi ulatuslikum. Iga versioon kõlab nagu keele kodanik seda kirjutas.",
       "t-cta": "Ilma agentuurita. Ilma tabelarvutusteta. Ilma registreerimiseta. Sinu võtmed, sinu kompileerimine, sinu keeled.",
       "t-foot": "MIT litsentsiga. Sinu võtmed, sinu kompileerimine, sinu keeled."
+    },
+    "brand": "tõlkeagent",
+    "wm": {
+      "k": "dot",
+      "w": 433,
+      "h": 83,
+      "d": "M18 61h0m7 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 1h0m16 1h0m8-1h0m-21-8h0m8 0h0m16 0h0m-27 57h0m8-1h0m7 1h0m9 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m7-2h0m9 1h0m8 1h0m20 31h0m7 0h0m8 0h0m-8-8h0m1-8h0m0-9h0m-1-7h0m0-8h0m-8-8h0m9-1h0m23 49h0m24 0h0m-24-7h0m16-1h0m-15-7h0m7-1h0m-7-8h0m15 0h0m-16-8h0m24 0h0m-23-7h0m-1-8h0m44 47h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m8 0h0m8 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m27 0h0m-27-7h0m27 0h0m-27-9h0m27 0h0m-23-8h0m7 0h0m9 0h0m8 0h0m19 32h0m8 0h0m8 0h0m8 0h0m-28-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m32 1h0m-28-9h0m9 0h0m7 0h0m9 0h0m19 32h0m28 0h0m-28-8h0m28 0h0m-28-7h0m28-1h0m-28-8h0m28 0h0m-28-8h0m8 0h0m8 0h0m8 0h0m33 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0"
     }
   },
   {
@@ -1366,6 +1722,13 @@
       "t-proof-body": "Tá gach focal atá á léamh agat próiseáilte ag an uirlis a chuireann síos air. Brúigh spás chun na teangacha a athrú. Úsáideann an leagan Seapánach frásaí gnó a roghnódh cainteoir dúchais. Téigh go hAraibis agus féach ar an leagan atá socraithe go comhaimseartha. Tá an leagan Gearmánach níos faide mar is gnách i nGearmáin. Léitear gach leagan amhail is dá scríobhadh é ag duine ón gcultúr sin féin.",
       "t-cta": "Gan gníomhaireacht. Gan bileoga oibre. Gan síniú suas. Do chuid eochracha, do thógáil, do theangacha.",
       "t-foot": "Ceadaithe faoi MIT. Do chuid eochracha, do thógáil, do theangacha."
+    },
+    "brand": "aistritheoir",
+    "wm": {
+      "k": "dot",
+      "w": 500,
+      "h": 60,
+      "d": "M9 54h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m32-16h0m-8 47h0m7 0h0m9 0h0m-8-8h0m-1-8h0m1-9h0m-8-6h0m8-1h0m28 32h0m7 0h0m9 0h0m7-1h0m4-7h0m-27-8h0m8 0h0m7 1h0m9 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m7 1h0m33 31h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m36 49h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m24-15h0m-8 47h0m7 0h0m9 0h0m-8-8h0m-1-8h0m1-9h0m-8-6h0m8-1h0m36 32h0m8 0h0m8 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m0-9h0m36 49h0m28 0h0m-28-8h0m27 0h0m-27-8h0m28 0h0m-29-8h0m28 0h0m-27-8h0m7 0h0m9 0h0m7 0h0m-24-8h0m1-8h0m47 48h0m8 0h0m8 0h0m8 0h0m-28-8h0m0-8h0m9 0h0m8 1h0m7 0h0m9-1h0m-33-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 33h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m8-2h0m8 1h0m8 1h0m28-16h0m-8 47h0m7 0h0m9 0h0m-8-8h0m-1-8h0m1-9h0m-8-6h0m8-1h0m24 32h0m0-8h0m0-8h0m0-7h0m7-1h0m-7-7h0m12-1h0m8 0h0m8 0h0"
     }
   },
   {
@@ -1390,6 +1753,13 @@
       "t-proof-body": "Kila neno unalolisoma limepitishwa na zana inayozungumza. Bonyeza nafasi ili kubadilisha lugha. Toleo la Kijapani linatumia methali za kibiashara zinazochaguliwa na mzungumzaji wa asili. Elekeza mshale Kiarabu na uone mpangilio ukipinduka. Toleo la Kijerumani lina neno zaidi maana Kijerumani daima hutumia nafasi zaidi. Kila toleo linasomeka kama mtu kutoka tamaduni hiyo ndilo aliyeandika.",
       "t-cta": "Hakuna wakala. Hakuna majedwali. Hakuna usajili. Funguo zako, ujenzi wako, lugha zako.",
       "t-foot": "Leseni ya MIT. Funguo zako, ujenzi wako, lugha zako."
+    },
+    "brand": "mtafsiri",
+    "wm": {
+      "k": "dot",
+      "w": 328,
+      "h": 60,
+      "d": "M5 54h0m16 1h0m15-1h0m-31-7h0m16 0h0m16-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m32 32h0m8 0h0m8 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m0-9h0m40 49h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-24-8h0m8-1h0m8 1h0m9 0h0m-1-8h0m-20-8h0m8 0h0m8 1h0m36 31h0m0-8h0m0-8h0m-12-8h0m8 1h0m9-1h0m7 0h0m-11-8h0m-1-8h0m4-8h0m8 1h0m20 47h0m8 0h0m9 0h0m6-1h0m5-7h0m-27-8h0m7 0h0m8 1h0m8 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m8 1h0m28-16h0m-8 47h0m7 0h0m9 0h0m-8-8h0m-1-8h0m1-9h0m-8-6h0m8-1h0m24 32h0m0-8h0m0-8h0m0-7h0m7-1h0m-7-7h0m12-1h0m8 0h0m8 0h0m23-15h0m-8 47h0m8 0h0m8 0h0m-8-8h0m0-8h0m0-9h0m-7-6h0m7-1h0"
     }
   },
   {
@@ -1414,6 +1784,11 @@
       "t-proof-body": "እያንዳንዱ ቃል እየተነበበ ከሚናገረው መሣሪያ ተከታታይ ነው። በ space መለዋዋጭ ይቀይራሉ። የጃፓን እትም እንደ እጅ የሚሰጠውን የንግድ ሀረጎች ተጠቃሚ የሚሆን ነው። ወደ ዓረብ ቅርንጫፍ ሂደት ተመልከት ያቀናል። የጀርመን እትም ረጅም ነው ምክንያቱም ጀርመን ሁልጊዜ ረጅም ነው። እያንዳንዱ ትርጉም እንደ ከዚያ ባህል ሰው ተነገረ ይሰበስባል።",
       "t-cta": "ምንም ድርጅት፣ ምንም ሰንጠረዥ፣ ምንም ምዝገባ የለም። እርስዎ ቁልፎችዎን፣ ህንድያችሁን፣ ቋንቋዎችህን አጠቃቀም።",
       "t-foot": "MIT ፈቃድ ያለው። እርስዎ ቁልፎችዎን፣ ህንድያችሁን፣ ቋንቋዎችህን አጠቃቀም።"
+    },
+    "brand": "ተርጓሚ",
+    "wm": {
+      "k": "text",
+      "t": "ተርጓሚ"
     }
   },
   {
@@ -1438,6 +1813,13 @@
       "t-proof-body": "Kowane kalma da kake karantawa an sarrafa ta ne da wannan kayan aikin da yake bayyana. Danna sarari don juyawa cikin harsuna. Sigar Japan tana amfani da karin magana na kasuwanci wanda ɗan asalin yare zai zaba. Koma zuwa Larabci ka ga yadda tsarin yake jujjuya. Sigar Jamusanci ta fi tsawo saboda haka ake yi koyaushe. Kowacce sigar zata karanta kamar ƙwararren mai yare ne daga al'adar ta ya rubuta ta.",
       "t-cta": "Babu kamfani. Babu takardun bayanai. Babu rajista. Maballinka, ginin ka, harsunanka.",
       "t-foot": "An lasisi da MIT. Maballinka, ginin ka, harsunanka."
+    },
+    "brand": "mai fassara",
+    "wm": {
+      "k": "dot",
+      "w": 492,
+      "h": 59,
+      "d": "M5 53h0m16 1h0m15-1h0m-31-7h0m16 0h0m16-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m27 0h0m-23-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0m32-16h0m-8 47h0m8 0h0m8 0h0m-8-8h0m0-8h0m0-9h0m-7-6h0m7-1h0m84 32h0m0-8h0m0-8h0m-12-8h0m8 1h0m8-1h0m8 0h0m-12-8h0m0-8h0m4-8h0m8 1h0m20 47h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m7 0h0m9 0h0m7-1h0m4-7h0m-27-8h0m8 0h0m7 1h0m9 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m7 1h0m25 31h0m7 0h0m9 0h0m7-1h0m4-7h0m-27-8h0m8 0h0m7 1h0m9 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m7 1h0m24 31h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m24 31h0m0-8h0m0-8h0m0-7h0m8-1h0m-8-7h0m12-1h0m8 0h0m8 0h0m20 32h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m7 1h0m9 0h0m-1-8h0m-19-8h0m8 0h0m7 1h0"
     }
   },
   {
@@ -1462,6 +1844,13 @@
       "t-proof-body": "Gbogbo ọ̀rọ̀ tí o ń ka ni a ti ṣe pẹ̀lú ìmúlò irinṣẹ́ tó ṣàpèjúwe rẹ. Tẹ̀ ààyè káàkiri èdè. Àtẹ̀jáde Japanese ní ọ̀rọ̀ ilé-iṣẹ̀ tí olùbèrè yóò fẹ́. Tẹ̀ ọ̀fà sí àkọsílẹ̀ Arabic, tí yóò ṣe àpapọ̀ àtúnṣe ara ìtọsọna. Àtẹ̀jáde German jù bẹ́ẹ̀ lọ nítorí Gẹ̀ẹ́sì sábà máa fẹ́ bẹ́ẹ̀. Gbogbo àtẹ̀jáde ka bí ẹni pé olùkọ́ àṣà náà ló kọ ọ.",
       "t-cta": "Kò sí àgénísì. Kò sí àtòjọ ìṣe. Kò sí ìforúkọsílẹ̀. Kókó rẹ, ìkó rẹ, èdè rẹ.",
       "t-foot": "Ìlànà tọ́kàntọ́kàn MIT. Kókó rẹ, ìkó rẹ, èdè rẹ."
+    },
+    "brand": "atúmọ̀ èdè",
+    "wm": {
+      "k": "dot",
+      "w": 416,
+      "h": 82,
+      "d": "M9 61h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m36 31h0m8 0h0m8 0h0m-20-7h0m0-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m0-9h0m51 1h0m5-7h0m-17 55h0m9 1h0m8 0h0m11-2h0m-31-7h0m27 0h0m-28-8h0m29 1h0m-29-9h0m28 0h0m-27-8h0m28 0h0m20 32h0m15 1h0m15-1h0m-31-7h0m17 0h0m15-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m36 48h0m-12-15h0m8-1h0m8 1h0m8 0h0m-28-9h0m32 1h0m-32-9h0m32 0h0m-32-8h0m32 0h0m-28-7h0m8-2h0m8 1h0m8 1h0m4-17h0m-3-8h0m83 8h0m-4-8h0m-9 56h0m8 0h0m8 0h0m9 0h0m-29-8h0m1-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-33-8h0m33 1h0m-29-9h0m9 0h0m8 0h0m8 0h0m23 32h0m9 0h0m7 0h0m8 0h0m-27-8h0m27 0h0m-28-8h0m28 0h0m-28-8h0m28 0h0m-23-8h0m7 0h0m8-1h0m8 1h0m0-9h0m0-7h0m32 0h0m-3-8h0m-9 56h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0"
     }
   },
   {
@@ -1486,6 +1875,13 @@
       "t-proof-body": "Wonke amagama owafundayo aphathwe yithuluzi elikhuluma ngalo. Cindezela isikhala ukuze ushintshe izilimi. Ingxenye yesiJapane isebenzisa izaga zebhizinisi ezikhethiwe yizakhamuzi zakhona. Hambisa izinkinobho uye esi-Arabhu ubuke ukuthi umbukiso uphenduka kanjani. Ingxenye yesiJalimane yinde ngoba njalo isiJalimane siba yinde. Yonke inguqulo ifundeka sengathi ibhalwe umuntu wasendaweni leyo.",
       "t-cta": "Akudingi i-ejensi. Akudingeki ama-spreadsheet. Akudingi ukubhalisa. Okhiye bakho, ukudala kwakho, izilimi zakho.",
       "t-foot": "Ilayisensi ye-MIT. Okhiye bakho, ukudala kwakho, izilimi zakho."
+    },
+    "brand": "umhumushi",
+    "wm": {
+      "k": "dot",
+      "w": 400,
+      "h": 59,
+      "d": "M9 53h0m8 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m28 0h0m-28-8h0m28 0h0m20 32h0m16 1h0m15-1h0m-31-7h0m16 0h0m16-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m28 0h0m-28-8h0m27 0h0m-27-8h0m28 0h0m-29-8h0m28 0h0m-27-8h0m7 0h0m9 0h0m7 0h0m-24-8h0m1-8h0m47 48h0m8 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m28 0h0m-27-8h0m27 0h0m20 32h0m16 1h0m15-1h0m-31-7h0m16 0h0m16-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m23 32h0m9 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m28 0h0m-28-8h0m28 0h0m24 32h0m7 0h0m9 0h0m7-1h0m4-7h0m-27-8h0m8 0h0m7 1h0m9 0h0m-28-9h0m4-7h0m8-1h0m8 0h0m7 1h0m21 31h0m27 0h0m-27-8h0m27 0h0m-27-8h0m27 0h0m-28-8h0m28 0h0m-27-8h0m7 0h0m9 0h0m7 0h0m-24-8h0m1-8h0m51 1h0m-8 47h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m-8-6h0m8-1h0"
     }
   },
   {
@@ -1510,6 +1906,13 @@
       "t-proof-body": "Elke woord wat jy lees is verwerk deur die instrument wat dit beskryf. Druk spasie om deur tale te blaai. Die Japannese weergawe gebruik sakeidioome wat 'n moedertaalspreker sou kies. Stuur die pyl na Arabies en sien die uitleg spieël. Die Duitse weergawe is langer, want Duits is altyd so. Elke weergawe lees soos iemand uit daardie kultuur dit geskryf het.",
       "t-cta": "Geen agentskap. Geen sigblaaie. Geen registrasie. Jou sleutels, jou bou, jou tale.",
       "t-foot": "MIT Gelisensieer. Jou sleutels, jou bou, jou tale."
+    },
+    "brand": "vertaalagent",
+    "wm": {
+      "k": "dot",
+      "w": 532,
+      "h": 76,
+      "d": "M21 55h0m-4-8h0m8-1h0m-12-8h0m16 0h0m-20-9h0m24 1h0m-28-8h0m32 0h0m20 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m-1-8h0m0-8h0m0-7h0m8-1h0m-7-7h0m11-1h0m9 0h0m8 0h0m28 32h0m7 0h0m9 0h0m-21-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m0-8h0m-20-8h0m8 0h0m8 1h0m28 31h0m8 0h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8-1h0m8 1h0m8 0h0m-1-8h0m-19-8h0m8 0h0m8 1h0m24 31h0m7 0h0m9 0h0m-9-8h0m1-8h0m0-9h0m-1-7h0m0-8h0m-7-8h0m8-1h0m28 49h0m8 0h0m7 0h0m12-1h0m-31-7h0m27 0h0m-24-8h0m8-1h0m8 1h0m9 0h0m-1-8h0m-20-8h0m8 0h0m8 1h0m32 47h0m9 0h0m7 1h0m4-9h0m-24-8h0m8 0h0m8 0h0m8 0h0m-28-8h0m28 0h0m-28-7h0m28 0h0m-28-9h0m28 0h0m-24-8h0m8 0h0m8 0h0m8 0h0m20 32h0m8 0h0m7 0h0m9 0h0m-28-8h0m0-8h0m8 0h0m8 1h0m8 0h0m8-1h0m-32-8h0m32 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m20 32h0m28 0h0m-29-8h0m29 0h0m-28-7h0m28-1h0m-28-8h0m27 0h0m-27-8h0m8 0h0m8 0h0m8 0h0m32 32h0m7 0h0m9 0h0m-21-7h0m1-9h0m-1-8h0m-7-8h0m8 0h0m7 0h0m8 1h0m-15-9h0m-1-9h0"
     }
   },
   {
@@ -1534,6 +1937,11 @@
       "t-proof-body": "ពាក្យនីមួយៗដែលអ្នកកំពុងអាន ត្រូវបានដំណើរការដោយឧបករណ៍ដែលវាកំពុងពិពណ៌នា។ ចុច space ដើម្បីប្ដូរភាសាទៅមួួយម្ដង។ កំណែជប៉ុនប្រើប្រកបទំនាក់ទំនងក្នុងអាជីពដែលអ្នកនិយាយជាភាសាមាតុភូមិបញ្ចេញ។ រុញទៅភាសាអារ៉ាប់ ហើយមើលការត្រឡប់រចនាសម្ព័ន្ធ។ កំណែអាល្លឺម៉ង់វែងជាងសម្បូរបែបព្រោះភាសាអាល្លឺម៉ង់តែងតែវែង។ កំណែទាំងអស់ផងដែរ អានដូចជាមនុស្សម្នាក់ពីវប្បធម៌នោះសរសេរ។",
       "t-cta": "គ្មានភ្នាក់ងារ។ គ្មានស៊ុមសន្លឹក។ គ្មានចុះឈ្មោះ។ គន្លឹះរបស់អ្នក គម្រោងរបស់អ្នក ភាសារបស់អ្នក។",
       "t-foot": "អនុញ្ញាតដោយប័ណ្ណ MIT។ គន្លឹះរបស់អ្នក គម្រោងរបស់អ្នក ភាសារបស់អ្នក។"
+    },
+    "brand": "ជំនួយការបកប្រែ",
+    "wm": {
+      "k": "text",
+      "t": "ជំនួយការបកប្រែ"
     }
   },
   {
@@ -1558,6 +1966,11 @@
       "t-proof-body": "ທຸກຄໍາທີ່ທ່ານກຳລັງອ່ານນີ້ໄດ້ຖືກຜ່ານການດຳເນີນງານຂອງເຄື່ອງມືນີ້. ກົດ space ເພື່ອສະແດງພາສາຕ່າງໆ. ພາສາຍີ່ປຸ່ນໃຊ້ຄຳພາສາທຸລະກິດທີ່ເຈົ້າເຈົ້າທ້ອງຖຶດເລືອກ. ກົດ arrow ໄປພາສາອາຣັບແລະສະແດງໃຫ້ເຫັນ layout ກັບຄືນ. ພາສາເຢຍລະມັນຍາວກວ່າພາສາອື່ນເພາະມນູມັນແມ່ນແບບນັ້ນ. ທຸກຮູບແບບອ່ານເຫັນເຫັນຄືກັນກັບຄົນທ່ານອະໄວ່ດັ່ງຮູບແບບນັ້ນ.",
       "t-cta": "ບໍ່ມີສົມາຊິກ. ບໍ່ມີແຜນລາຍການ. ບໍ່ຕ້ອງລົງທະບຽນ. ກຸ່ມກະແຈຂອງທ່ານ, ການສ້າງຂອງທ່ານ, ພາສາຂອງທ່ານ.",
       "t-foot": "ໃບອະນຸຍາດ MIT. ກຸ່ມກະແຈຂອງທ່ານ, ການສ້າງຂອງທ່ານ, ພາສາຂອງທ່ານ."
+    },
+    "brand": "ຜູ້ຊ່ວຍແປພາສາ",
+    "wm": {
+      "k": "text",
+      "t": "ຜູ້ຊ່ວຍແປພາສາ"
     }
   },
   {
@@ -1582,6 +1995,11 @@
       "t-proof-body": "तपाईंले पढिरहेको हरेक शब्दले यो उपकरणले प्रशोधित गर्यो। स्पेस थिचेर भाषाहरू परिवर्तन गर्नुहोस्। जापानी संस्करणले व्यवसायिक मुहावराहरू प्रयोग गरेको छ जुन त्यस ठाउँका मान्छेहरू रोज्ने गर्छन्। अरबीमा जानुहोस् र लेआउट उल्टिँदो देख्नुहोस्। जर्मन संस्करण लामो छ किन भने जर्मन सँधै लामो हुन्छ। हरेक संस्करण त्यही संस्कृतिका मानिसहरूले लेखेझैं पढिन्छ।",
       "t-cta": "कुनै एजेंसी छैन। कुनै स्प्रेडशीट छैन। कुनै साइनअप छैन। तपाईंका कुञ्जीहरू, तपाईंको निर्माण, तपाईंका भाषाहरू।",
       "t-foot": "MIT लाइसेन्स अन्तर्गत। तपाईंका कुञ्जीहरू, तपाईंको निर्माण, तपाईंका भाषाहरू।"
+    },
+    "brand": "अनुवाद सहायक",
+    "wm": {
+      "k": "text",
+      "t": "अनुवाद सहायक"
     }
   },
   {
@@ -1606,6 +2024,11 @@
       "t-proof-body": "ඔබ කියවන සෑම වචනයක්ම මෙය විස්තර කරන මෙවලම මඟින් සැකසී ඇත. භාෂා අතර මාරු කිරීමට space කී පොත්ත ඔබන්න. ජපානු පිටුවට ස්වදේශිකයින් තෝරා ගත් වාණිජ පදවි පාවිච්චි වේ. අරාබි භාෂාව වෙත යන්නට arrow භාවිතා කර ලේඛන සැලැස්ම පෙරළීම දැකගන්න. ජර්මානු අනුවාදය දිගු වේ, ඒ මන්ද ජර්මානු බස ව 항상ම කෙටි නොවේ. සෑම අනුවාදයකම එම සංස්කෘතියක පුද්ගලයෙකු විසින් රචිත බවක් පෙනේ.",
       "t-cta": "මධ්‍යස්ථානයක් නොවේ. පැතිකඩ ප්‍රකාශ තැටියක් නොමැත. ලියාපදිංචියක් ඉල්ලීමක් නොමැත. ඔබගේ යතුරු, ඔබගේ ගොඩනැගිල්ල, ඔබගේ භාෂා.",
       "t-foot": "MIT බලපත්රය. ඔබගේ යතුරු, ඔබගේ ගොඩනැගිල්ල, ඔබගේ භාෂා."
+    },
+    "brand": "පරිවර්තන සහායක",
+    "wm": {
+      "k": "text",
+      "t": "පරිවර්තන සහායක"
     }
   },
   {
@@ -1630,6 +2053,11 @@
       "t-proof-body": "თითოეული სიტყვა, რაც ახლა კითხულობთ, ამ ინსტრუმენტის დახმარებითაა დამუშავებული. დააჭირეთ სპეისკლავენ - ენებს ცვლის. იაპონური ვერსია იყენებს ბიზნესის იდიომებს, როგორც ნამდვილ ადგილობრივად მოლაპარაკე გაურკვევდით. გადაირთვით არაბულზე და იხილეთ, როგორ იცვლის ლაიაუთი თავისი განლაგებას. გერმანული ვერსია ყოველთვის უფრო გრძელია. თითოეული ვერსია ისეა დაწერილი, თითქოს ადგილობრივი ავტორი იყოს.",
       "t-cta": "არანაირი სააგენტო. არა სარეზერვო ფაილები. არავითარი რეგისტრაცია. შენს გასაღებები, შენს ბილდი, შენს ენები.",
       "t-foot": "MIT ლიცენზირებული. შენს გასაღებები, შენს ბილდი, შენს ენები."
+    },
+    "brand": "მთარგმნელი",
+    "wm": {
+      "k": "text",
+      "t": "მთარგმნელი"
     }
   },
   {
@@ -1654,6 +2082,13 @@
       "t-proof-body": "Oxuduğunuz hər söz bu alət vasitəsilə işlənib. Dillər arasında keçmək üçün boşluq düyməsini basın. Yaponiya versiyasında yerli işgüzar ifadələrdən istifadə olunur. Ərəb dilinə keçib, dizaynın tərsinə çevrilməsini izləyin. Alman dili versiyası daha uzundur, çünki alman dili həmişə belədir. Hər versiya elə görünür ki, həmin mədəniyyətin bir nümayəndəsi yazıb.",
       "t-cta": "Heç bir agentlik. Heç bir cədvəl. Hər hansı qeydiyyat yoxdur. Açarlarınız, yaratdığınız versiya, seçdiyiniz dillər sizinlədir.",
       "t-foot": "MIT Lisenziyası. Açarlarınız, yaratdığınız versiya, seçdiyiniz dillər sizinlədir."
+    },
+    "brand": "tərcüməçi",
+    "wm": {
+      "k": "dot",
+      "w": 392,
+      "h": 74,
+      "d": "M18 54h0m7 0h0m8 0h0m-20-7h0m0-9h0m0-8h0m-8-8h0m8 0h0m8 0h0m8 1h0m-15-9h0m-1-9h0m40 49h0m7-1h0m9 1h0m7 0h0m-27-8h0m31 0h0m-31-8h0m8 0h0m8 0h0m8 0h0m7 0h0m1-8h0m-28-8h0m8-1h0m7 1h0m9 1h0m20 31h0m0-8h0m-1-8h0m1-7h0m7-1h0m-7-7h0m11-1h0m9 0h0m8 0h0m20 32h0m7 0h0m8 0h0m8 0h0m-28-7h0m0-9h0m0-8h0m4-7h0m8-1h0m9 0h0m7 0h0m24-16h0m16 0h0m-20 48h0m8 1h0m8 0h0m12-2h0m-32-7h0m28 0h0m-28-8h0m28 1h0m-28-9h0m28 0h0m-28-8h0m28 0h0m20 32h0m16 1h0m15-1h0m-31-7h0m16 0h0m16-1h0m-32-8h0m16 0h0m16-1h0m-32-7h0m16 0h0m16 1h0m-28-9h0m8 0h0m8 0h0m8 0h0m24 32h0m7-1h0m9 1h0m7 0h0m-27-8h0m31 0h0m-31-8h0m8 0h0m8 0h0m8 0h0m7 0h0m1-8h0m-28-8h0m8-1h0m7 1h0m9 1h0m31 46h0m5-7h0m-12-8h0m7 0h0m8 0h0m9 0h0m-29-7h0m0-9h0m0-8h0m4-7h0m9-1h0m8 0h0m7 0h0m24-15h0m-8 47h0m7 0h0m9 0h0m-8-8h0m0-8h0m0-9h0m-7-6h0m7-1h0"
     }
   },
   {
@@ -1678,6 +2113,13 @@
       "t-proof-body": "Та одоо уншиж байгаа үг бүр уг хэрэгслийг хэрэглэн шууд боловсруулсан. Дэлгэцийн зай (space) товчийг дарж хэлүүдийг солилцоорой. Япон хувилбар нь бизнесийн хэлц үг ашигласан бөгөөд нутгийн хүн бичсэн мэт. Хулганаа араб руу шилжүүлбэл хуудсыг бүрэн тусгаарлан эрхлэлтийг хараарай. Герман хувилбар илүү урт, учир нь Герман хэл үргэлж ингэдэг. Бүх хувилбар үг үсэг, аялгуугаар тухайн соёлыг тусган бичигдсэн.",
       "t-cta": "Ажлын агентлаг хэрэггүй. Тоон хүснэгт шаардлагагүй. Бүртгэл огт байхгүй. Таны түлхүүр, таны бүтээл, таны хэлүүд.",
       "t-foot": "MIT лицензтэй. Таны түлхүүр, таны бүтээл, таны хэлүүд."
+    },
+    "brand": "орчуулагч",
+    "wm": {
+      "k": "dot",
+      "w": 404,
+      "h": 58,
+      "d": "M9 38h0m8 0h0m8 0h0m8 0h0m-28-8h0m32 0h0m-32-8h0m32 1h0m-32-9h0m32 0h0m-28-8h0m8 1h0m8-1h0m8 0h0m20 47h0m-1-7h0m1-8h0m8 1h0m8-1h0m8 0h0m-25-8h0m29-1h0m-28-7h0m27 0h0m-28-8h0m29 1h0m-28-8h0m8 0h0m8 0h0m8-1h0m48 32h0m-1-8h0m-23-8h0m7 0h0m8 1h0m8-1h0m-28-9h0m28 0h0m-28-7h0m28 1h0m20 46h0m8-7h0m5-8h0m-5-8h0m8 0h0m-11-7h0m15-1h0m-20-8h0m24 1h0m-27-9h0m31 0h0m20 47h0m8-7h0m4-8h0m-4-8h0m8 0h0m-12-7h0m16-1h0m-20-8h0m24 1h0m-28-9h0m32 0h0m16 32h0m32 0h0m-24-9h0m24 1h0m-24-8h0m24 1h0m-25-9h0m24 0h0m-23-8h0m8 0h0m8 0h0m8 0h0m20 33h0m8-1h0m8 0h0m12-1h0m-32-7h0m28 0h0m-24-8h0m8 1h0m8-2h0m7 1h0m0-7h0m-19-9h0m8-1h0m7 1h0m24 32h0m1-8h0m0-8h0m0-8h0m0-8h0m8 0h0m7 0h0m8 0h0m44 32h0m0-8h0m-24-8h0m8 0h0m8 1h0m8-1h0m-28-9h0m28 0h0m-28-7h0m28 1h0"
     }
   }
 ]
