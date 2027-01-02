@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ReviewOutputSchema, transcreate, localeCraftRules } from "../api/lib/transcreate";
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import type { TranslationJobInput, runTranslationWorkflow } from "../api/workflows/translate-job";
 import { getArtifactStore, MemoryBlobStore, resetMemoryStore } from "../api/lib/storage";
@@ -9,7 +10,7 @@ import { POST as fund } from "../api/app/api/credits/fund/route";
 import { POST as webhook } from "../api/app/api/webhooks/[rail]/route";
 import { POST as jobs } from "../api/app/api/jobs/route";
 import { createHash } from "node:crypto";
-import { isTranslationProviderReady, validateSegment } from "../api/lib/batch-translate";
+import { BatchRequestSchema, JobRequestSchema, quoteSegments, translateSegmentBatch, isTranslationProviderReady, validateSegment } from "../api/lib/batch-translate";
 import { GET as getJob } from "../api/app/api/jobs/[id]/route";
 import { railNames, resetBillingState, signMockL402, signMockProviderWebhook, signMockX402 } from "../api/lib/rails";
 
@@ -315,7 +316,7 @@ test("hosted quotes apply a character floor and enforce request-wide limits", as
   expect(await (await quote(post({ locales: ["de", "en"], segments }))).json()).toMatchObject({ words: 1, billableWordLocales: 22, amountMicros: "2200" });
   for (const extra of [
     { segments: Array.from({ length: 11 }, (_, i) => ({ id: String(i), kind: "body", source: "x".repeat(5000) })) },
-    { voice: "x".repeat(501) }, { doNotTranslate: Array(51).fill("a") }, { doNotTranslate: ["x".repeat(101)] },
+    { voice: "x".repeat(4001) }, { doNotTranslate: Array(51).fill("a") }, { doNotTranslate: ["x".repeat(101)] },
     { glossary: Object.fromEntries(Array.from({ length: 101 }, (_, i) => [String(i), "term"])) },
   ]) expect((await quote(post({ ...batch, ...extra }))).status).toBe(400);
 });
@@ -353,4 +354,304 @@ test("manifest and locale catalog require owner or job token, never disclose cre
   expect((await download(bearer, "../fr")).status).toBe(404);
   await store.putJson(`jobs/${id}/de.json`, catalog);
   expect((await download(bearer, "de")).status).toBe(404);
+});
+
+test("hosted validation translates ICU branch copy but protects arguments, formats, markup and URLs", () => {
+  const source = "{n, plural, one {# name} other {# names}} %@ %lld https://x.test/%20a";
+  const item = { id: "a", kind: "body", source } satisfies Parameters<typeof validateSegment>[0];
+  const text = "{n, plural, one {# имя} other {# имён}} %2$lld %1$@ https://x.test/%20a";
+  expect(validateSegment(item, text)).toBe(true);
+  for (const invalid of [
+    text.replace("{n,", "{m,"),
+    text.replace("%2$lld", "%2$d"),
+    text + "<script>",
+    text + "{run()}",
+    text.replace("x.test", "y.test"),
+  ])
+    expect(validateSegment(item, invalid)).toBe(false);
+});
+
+test("hosted schemas keep native brief and retry context for batches and jobs", () => {
+  const payload = {
+    voice: "x".repeat(1200),
+    formality: "informal",
+    forbiddenPunctuation: [";"],
+    review: false,
+    localeProfile: { addressPolicy: "plural", examples: [{ source: "Save", translated: "שמרו" }] },
+    segments: [
+      {
+        id: "a",
+        kind: "label",
+        styleHint: "cta",
+        source: "Save",
+        context: "actions.save",
+        previous: "שמור",
+        errors: ["plural"],
+      },
+    ],
+  };
+  expect(BatchRequestSchema.parse({ ...payload, locale: "he" })).toMatchObject(payload);
+  expect(JobRequestSchema.parse({ ...payload, locales: ["he"] })).toMatchObject(payload);
+});
+
+test("native review accepts improvements but not broken placeholders or new style violations; ignores stray IDs", async () => {
+  const req = BatchRequestSchema.parse({
+    locale: "ru",
+    forbiddenPunctuation: [";"],
+    segments: ["a", "b", "c"].map((id) => ({ id, source: "Hello %@", kind: "label" })),
+  });
+  const drafts = async () => ({
+    results: ["a", "b", "c", "unexpected"].map((id) => ({ id, translated: "Привет %@" })),
+  });
+  const result = await translateSegmentBatch(req, {
+    draft: drafts,
+    review: async () => ({
+      reviews: [
+        { id: "a", verdict: "revise", issue: "tone", translated: "Здравствуйте, %@" },
+        { id: "b", verdict: "revise", issue: "tone", translated: "Привет" },
+        { id: "c", verdict: "revise", issue: "tone", translated: "Привет; %@" },
+      ],
+    }),
+  });
+  expect(result).toMatchObject({ reviewed: true, promptVersion: "2", qa: { passed: 3, needsReview: 0 } });
+  expect(result.results.map((row) => row.translated)).toEqual(["Здравствуйте, %@", "Привет %@", "Привет %@"]);
+  for (const review of [
+    async () => {
+      throw new Error("timeout");
+    },
+    async () => ({ reviews: [] }),
+  ]) {
+    const fallback = await translateSegmentBatch(req, { draft: drafts, review });
+    expect(fallback.reviewed).toBe(false);
+    expect(fallback.results.map((row) => row.translated)).toEqual(Array(3).fill("Привет %@"));
+  }
+});
+
+test("hosted chunks retry only flawed drafts once within the original charge", async () => {
+  const req = BatchRequestSchema.parse({
+    locale: "he",
+    review: false,
+    forbiddenPunctuation: [";"],
+    segments: Array.from({ length: 26 }, (_, i) => ({ id: String(i), kind: "label", source: "Save %@" })),
+  });
+  const batches: string[][] = [];
+  const result = await translateSegmentBatch(req, {
+    async draft({ prompt }) {
+      const { segments } = z
+        .object({
+          segments: z.array(
+            z.object({
+              id: z.string(),
+              previous: z.string().optional(),
+              errors: z.array(z.string()).optional(),
+            })
+          ),
+        })
+        .parse(JSON.parse(prompt));
+      batches.push(segments.map((item) => item.id));
+      if (segments.length === 2)
+        expect(segments).toMatchObject([
+          { id: "0", previous: "שמרו; %@", errors: [expect.stringContaining(";")] },
+          { id: "1", previous: "שמרו", errors: [expect.stringContaining("specifier")] },
+        ]);
+      return {
+        results: segments.map(({ id, previous }) => ({
+          id,
+          translated: id === "0" ? "שמרו; %@" : id === "1" && !previous ? "שמרו" : "שמרו %@",
+        })),
+      };
+    },
+    async review() {
+      throw new Error("review disabled");
+    },
+  });
+  expect(batches.map((batch) => batch.length)).toEqual([25, 1, 2]);
+  expect(result.results[0]).toMatchObject({
+    translated: "שמרו; %@",
+    status: "ok",
+    warnings: [expect.stringContaining(";")],
+    retried: true,
+  });
+  expect(result.qa).toEqual({ passed: 26, needsReview: 0 });
+  expect(result.amountMicros).toBe(quoteSegments(req.segments).amountMicros.toString());
+});
+
+test("strict editor output requires a nullable translation and never hides permanent failures", async () => {
+  const row = { id: "a", verdict: "ok", issue: "" };
+  expect(ReviewOutputSchema.safeParse({ reviews: [row] }).success).toBe(false);
+  expect(ReviewOutputSchema.safeParse({ reviews: [{ ...row, translated: null }] }).success).toBe(true);
+  expect(z.toJSONSchema(ReviewOutputSchema)).toMatchObject({
+    additionalProperties: false,
+    properties: {
+      reviews: {
+        items: {
+          additionalProperties: false,
+          required: ["id", "verdict", "issue", "translated"],
+        },
+      },
+    },
+  });
+  const req = BatchRequestSchema.parse(batch);
+  const draft = async () => ({ results: [{ id: "title", translated: "Bonjour" }] });
+  for (const error of [
+    Object.assign(new Error("unauthorized"), { statusCode: 401 }),
+    new Error("missing model"),
+    new Error("invalid schema"),
+  ]) {
+    await expect(
+      transcreate(
+        req,
+        {
+          draft,
+          review: async () => {
+            throw error;
+          },
+        },
+        true,
+        () => ({ ok: true, styleErrors: [] })
+      )
+    ).rejects.toThrow(error.message);
+  }
+  await expect(
+    translateSegmentBatch(req, { draft, review: async () => ({ reviews: [row] }) })
+  ).rejects.toThrow();
+  const fallback = await translateSegmentBatch(req, {
+    draft,
+    review: async () => {
+      throw Object.assign(new Error("slow down"), { status: 429 });
+    },
+  });
+  expect(fallback).toMatchObject({
+    reviewed: false,
+    reviewError: expect.stringContaining("slow down"),
+    results: [{ translated: "Bonjour", reviewed: false }],
+  });
+});
+
+test("partial drafts get independent editor verdicts; repaired missing rows stay unreviewed", async () => {
+  const req = BatchRequestSchema.parse({
+    ...batch,
+    segments: [...batch.segments, { id: "b", source: "Bye", kind: "label" }],
+  });
+  let calls = 0;
+  const result = await translateSegmentBatch(req, {
+    draft: async () => ({
+      results: [calls++ ? { id: "b", translated: "Salut" } : { id: "title", translated: "Bonjour" }],
+    }),
+    review: async ({ prompt }) => {
+      expect(JSON.parse(prompt).segments.map((item: { id: string }) => item.id)).toEqual(["title"]);
+      return { reviews: [{ id: "title", verdict: "ok", issue: "", translated: null }] };
+    },
+  });
+  expect(result.results).toMatchObject([
+    { reviewed: true, retried: false },
+    { reviewed: false, retried: true },
+  ]);
+  expect(result.reviewed).toBe(false);
+});
+
+test("locale craft preserves universal rules and project address precedence", () => {
+  for (const tag of ["he", "ru", "eu"]) {
+    expect(localeCraftRules(tag)).toContain("morphology");
+    expect(localeCraftRules(tag)).toContain("localeProfile.addressPolicy overrides");
+  }
+});
+
+test("strict hosted jobs and batches bound every prompt input", () => {
+  const long = "a".repeat(201);
+  const tooMany = Object.fromEntries(Array.from({ length: 101 }, (_, i) => [String(i), "x"]));
+  for (const extra of [
+    { typo: 1 },
+    { glossary: { [long]: "x" } },
+    { glossary: { x: long } },
+    { localeProfile: { glossary: tooMany } },
+    { localeProfile: { glossary: { x: long } } },
+    { errors: { a: Array(11).fill("bad") } },
+    { errors: { a: ["x".repeat(301)] } },
+    { errors: Object.fromEntries(Object.keys(tooMany).map((key) => [key, []])) },
+  ]) {
+    expect(BatchRequestSchema.safeParse({ ...batch, ...extra }).success).toBe(false);
+    expect(JobRequestSchema.safeParse({ locales: ["fr"], segments: batch.segments, ...extra }).success).toBe(
+      false
+    );
+  }
+  for (const extra of [
+    { context: "x".repeat(1001) },
+    { previous: "x".repeat(6001) },
+    { errors: Array(11).fill("bad") },
+    { errors: ["x".repeat(301)] },
+    { placeholders: Array(31).fill("x") },
+    { placeholders: ["x".repeat(101)] },
+  ])
+    expect(
+      BatchRequestSchema.safeParse({ ...batch, segments: [{ ...batch.segments[0], ...extra }] }).success
+    ).toBe(false);
+});
+
+test("hosted style retries retain a reviewed native draft on damage, timeout or additional warnings", async () => {
+  const req = BatchRequestSchema.parse({ ...batch, forbiddenPunctuation: [";", "—"] });
+  for (const retry of ["", "Pire; —", "Good day", null]) {
+    let first = true;
+    const result = await translateSegmentBatch(req, {
+      async draft() {
+        if (!first && retry === null) throw new Error("timeout");
+        const translated = first ? "Bonjour;" : retry;
+        first = false;
+        return { results: [{ id: "title", translated }] };
+      },
+      async review() {
+        return { reviews: [{ id: "title", verdict: "ok", issue: "", translated: null }] };
+      },
+    });
+    expect(result.results[0]).toMatchObject({
+      translated: "Bonjour;",
+      status: "ok",
+      reviewed: true,
+      retried: true,
+      warnings: [expect.stringContaining(";")],
+    });
+  }
+});
+
+test("hosted deadline bounds both passes, with two chunks in flight and late reviews skipped", async () => {
+  const req = BatchRequestSchema.parse({
+    ...batch,
+    segments: Array.from({ length: 76 }, (_, i) => ({ id: String(i), kind: "label", source: "Hi" })),
+  });
+  const start = Date.now();
+  const now = spyOn(Date, "now").mockReturnValue(start);
+  let active = 0,
+    peak = 0,
+    reviews = 0;
+  try {
+    const result = await translateSegmentBatch(req, {
+      async draft({ prompt, abortSignal }) {
+        expect(abortSignal).toBeInstanceOf(AbortSignal);
+        const { segments } = BatchRequestSchema.shape.segments
+          .transform((segments) => ({ segments }))
+          .parse(JSON.parse(prompt).segments);
+        peak = Math.max(peak, ++active);
+        await Bun.sleep(2);
+        active--;
+        if (Number(segments[0]?.id) >= 50) now.mockReturnValue(start + 126_000);
+        return { results: segments.map(({ id }) => ({ id, translated: "Salut" })) };
+      },
+      async review({ prompt, abortSignal }) {
+        expect(abortSignal).toBeInstanceOf(AbortSignal);
+        reviews++;
+        return {
+          reviews: BatchRequestSchema.shape.segments
+            .parse(JSON.parse(prompt).segments)
+            .map(({ id }) => ({ id, verdict: "ok", issue: "", translated: null })),
+        };
+      },
+    });
+    expect(peak).toBe(2);
+    expect(reviews).toBe(2);
+    expect(result.results.map((row) => row.id)).toEqual(req.segments.map((row) => row.id));
+    expect(result.results.filter((row) => row.reviewed)).toHaveLength(50);
+    expect(result.reviewError).toContain("deadline");
+  } finally {
+    now.mockRestore();
+  }
 });

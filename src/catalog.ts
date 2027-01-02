@@ -3,6 +3,8 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import {
+  computeRecipeHash,
+  localeProfileFor,
   computeSegmentKey,
   countWords,
   segmentKindSchema,
@@ -10,7 +12,10 @@ import {
   type ProjectConfig,
   type Segment,
 } from "./ir.ts";
+import { validateLocale } from "./locales.ts";
 import { verifySegmentTranslation } from "./verify.ts";
+export { validateLocale } from "./locales.ts";
+export { forbiddenPunctuationFor, computeRecipeHash } from "./ir.ts";
 
 const entrySchema = z
   .object({
@@ -23,16 +28,15 @@ const entrySchema = z
       .transform((origin) => (origin === "machine" ? "mock" : origin)),
     kind: segmentKindSchema.optional(),
     status: z.enum(["ok", "stale", "needs_review"]),
+    recipeHash: z.string().optional(),
+    model: z.string().optional(),
+    reviewed: z.boolean().optional(),
     warnings: z.array(z.string()).optional(),
   })
   .passthrough();
 export type CatalogEntry = z.infer<typeof entrySchema>;
 const catalogSchema = z.object({ locale: z.string(), entries: z.record(z.string(), entrySchema) });
 export type Catalog = z.infer<typeof catalogSchema>;
-export function validateLocale(locale: string) {
-  if (!/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(locale)) throw new Error(`Invalid locale: ${locale}`);
-  return locale;
-}
 export const catalogPath = (dir: string, locale: string) =>
   join(dir, "catalog", `${validateLocale(locale)}.json`);
 export async function loadCatalog(dir: string, locale: string): Promise<Catalog> {
@@ -57,13 +61,15 @@ export async function writeAtomic(path: string, data: unknown) {
 }
 export const saveCatalog = (dir: string, catalog: Catalog) =>
   writeAtomic(catalogPath(dir, catalog.locale), catalog);
-export function glossaryFor(config: ProjectConfig, locale: string) {
-  return Object.fromEntries(
-    Object.entries(config.glossary).flatMap(([term, values]) => {
-      const value = values[locale];
-      return value === undefined ? [] : [[term, value]];
-    })
-  );
+export function glossaryFor(config: ProjectConfig, locale: string): Record<string, string> {
+  const entries: [string, string][] = [];
+  for (const [term, values] of Object.entries(config.glossary)) {
+    const value =
+      values[locale] ??
+      Object.entries(values).find(([tag]) => tag.toLowerCase() === locale.toLowerCase())?.[1];
+    if (value !== undefined) entries.push([term, value]);
+  }
+  return { ...Object.fromEntries(entries), ...localeProfileFor(config, locale)?.glossary };
 }
 export type PlannedSegment = Segment & { key: string; words: number };
 export async function planTranslation(
@@ -82,6 +88,8 @@ export async function planTranslation(
       let totalWords = 0,
         missWords = 0;
       const items: PlannedSegment[] = [];
+      const matchingGlossary = glossaryFor(config, locale);
+      const recipeHash = computeRecipeHash(config, locale);
       for (const doc of docs)
         for (const segment of doc.segments) {
           const { kind, source } = segment;
@@ -90,7 +98,7 @@ export async function planTranslation(
             kind,
             sourceLocale: config.sourceLocale,
             targetLocale: locale,
-            matchingGlossary: config.glossary,
+            matchingGlossary,
             voiceVersion: config.voiceVersion,
           });
           const words = countWords(source);
@@ -114,6 +122,7 @@ export async function planTranslation(
           !opts.refresh &&
           entry?.key === item.key &&
           entry.status === "ok" &&
+          (entry.origin !== "ai" || entry.recipeHash === undefined || entry.recipeHash === recipeHash) &&
           (entry.origin !== "mock" || opts.mockLlm === true) &&
           verifySegmentTranslation(item, entry.translated, config).ok
         ) {

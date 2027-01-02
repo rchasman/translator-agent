@@ -16,3 +16,12 @@ export function resolveApiModel() {
       throw new Error("translation_provider_unconfigured");
   }
 }
+
+export function resolveApiReviewModel() {
+  const provider = configuredProvider();
+  const gatewayModel = process.env.AI_GATEWAY_REVIEW_MODEL?.trim();
+  const anthropicModel = process.env.ANTHROPIC_REVIEW_MODEL?.trim();
+  if (provider === "gateway" && gatewayModel) return gateway(gatewayModel);
+  if (provider === "anthropic" && anthropicModel) return anthropic(anthropicModel);
+  return resolveApiModel();
+}
