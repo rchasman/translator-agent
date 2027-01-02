@@ -6,9 +6,10 @@ import { getArtifactStore } from "../lib/storage";
 export type TranslationJobInput = JobRequest & { jobId: string; access: JobAccess; payment: Reservation };
 type Options = Omit<JobRequest, "locales" | "segments">;
 
-async function translateLocaleStep(jobId: string, locale: string, segments: JobRequest["segments"], options: Options) {
+async function translateLocaleStep(jobId: string, locale: string, segments: JobRequest["segments"], options: Options, comp: boolean) {
   "use step";
   const catalog = await translateSegmentBatch({ ...options, locale, segments });
+  if (comp) catalog.amountMicros = "0";
   const path = `jobs/${jobId}/${locale}.json`;
   await getArtifactStore().putJson(path, catalog);
   return { path, locale, qa: catalog.qa, amountMicros: catalog.amountMicros };
@@ -29,7 +30,7 @@ export async function runTranslationWorkflow(input: TranslationJobInput) {
   const { jobId, payment, access, locales, segments, ...options } = input;
   let catalogs: Summary["catalogs"];
   try {
-    catalogs = await Promise.all(locales.map(locale => translateLocaleStep(jobId, locale, segments, options)));
+    catalogs = await Promise.all(locales.map(locale => translateLocaleStep(jobId, locale, segments, options, payment.rail === "comp")));
   } catch (error) {
     await finalizeJobStep(jobId, { access, payment, catalogs: [], failed: true });
     throw error;

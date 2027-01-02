@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { afterEach, beforeEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import type { TranslationJobInput, runTranslationWorkflow } from "../api/workflows/translate-job";
 import { getArtifactStore, MemoryBlobStore, resetMemoryStore } from "../api/lib/storage";
 import { GET as discover } from "../api/app/api/discover/route";
 import { POST as quote } from "../api/app/api/quote/route";
@@ -8,7 +9,7 @@ import { POST as fund } from "../api/app/api/credits/fund/route";
 import { POST as webhook } from "../api/app/api/webhooks/[rail]/route";
 import { POST as jobs } from "../api/app/api/jobs/route";
 import { createHash } from "node:crypto";
-import { validateSegment } from "../api/lib/batch-translate";
+import { isTranslationProviderReady, validateSegment } from "../api/lib/batch-translate";
 import { GET as getJob } from "../api/app/api/jobs/[id]/route";
 import { railNames, resetBillingState, signMockL402, signMockProviderWebhook, signMockX402 } from "../api/lib/rails";
 
@@ -22,6 +23,8 @@ beforeEach(() => {
   delete process.env.BLOB_READ_WRITE_TOKEN;
   delete process.env.VERCEL_ENV;
   delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.AI_GATEWAY_API_KEY;
+  delete process.env.TRANSLATOR_FREE_API_KEYS;
   delete process.env.TRANSLATOR_API_KEYS;
   process.env.TRANSLATOR_ENABLE_MOCK_RAILS = "1";
   process.env.TRANSLATOR_MOCK_LLM = "1";
@@ -152,6 +155,90 @@ test("reversal is terminal, including after delayed settlement retries", async (
   expect((await translate(post(batch, bearer))).status).toBe(402);
 });
 
+const comp = { authorization: "Bearer owner-key", "Idempotency-Key": "owner-retry" };
+const freeBilling = { rail: "comp", amountMicros: "0", priceUsd: "0.000000" };
+function configureComp() {
+  delete process.env.TRANSLATOR_ENABLE_MOCK_RAILS;
+  process.env.TRANSLATOR_FREE_API_KEYS = "first-owner, , owner-key , ta_mock_customer";
+}
+
+test("comp batches capture zero without paid rails and replay only the same request", async () => {
+  configureComp();
+  const first = await translate(post(batch, comp));
+  expect(first.status).toBe(200);
+  const output = await first.json();
+  expect(output).toMatchObject({ billing: freeBilling, qa: { passed: 1 } });
+  expect(await (await translate(post(batch, comp))).json()).toEqual(output);
+  const conflict = await translate(post({ ...batch, locale: "de" }, comp));
+  expect(conflict.status).toBe(409);
+  expect(await conflict.json()).toEqual({ error: "idempotency_key_conflict" });
+  const store = getArtifactStore();
+  const receipts = await store.listPaths("receipts/comp/");
+  expect(receipts).toHaveLength(1);
+  expect(await store.getJson(receipts[0]!)).toMatchObject({ state: "captured", amountMicros: "0" });
+});
+
+test("comp access does not extend to anonymous, invalid, mock or unfunded paid callers", async () => {
+  configureComp();
+  const check = async (headers: Record<string, string>, status: number, error: string) => {
+    for (const response of [await translate(post(batch, headers)), await jobs(post({ locales: ["fr"], segments: batch.segments }, headers))]) {
+      expect(response.status).toBe(status);
+      expect(await response.json()).toMatchObject({ error });
+    }
+  };
+  await check({}, 402, "payment_required");
+  await check({ authorization: "Bearer owner-key-wrong" }, 401, "unauthorized");
+  await check(bearer, 401, "unauthorized");
+  process.env.TRANSLATOR_API_KEYS = "paid-key";
+  await check({ authorization: "Bearer paid-key" }, 402, "payment_required");
+  expect((await translate(post(batch, comp))).status).toBe(200);
+});
+
+test("comp jobs replay the queued job and finish with zero billing", async () => {
+  configureComp();
+  const workflow = await import(Bun.resolveSync("workflow/api", `${import.meta.dir}/../api`));
+  const queue: Array<() => ReturnType<typeof runTranslationWorkflow>> = [];
+  const body = { locales: ["fr", "de"], segments: batch.segments };
+  const submit = () => jobs(post(body, comp));
+  const start = spyOn(workflow, "start").mockImplementation(
+    async (run: typeof runTranslationWorkflow, [input]: [TranslationJobInput]) => {
+      queue.push(() => run(input));
+      if (queue.length === 1) {
+        const pending = await submit();
+        expect(pending.status).toBe(409);
+        expect(await pending.json()).toEqual({ error: "payment_in_progress" });
+      }
+      return { runId: "test-run" };
+    }
+  );
+  try {
+    const first = await submit();
+    expect(first.status).toBe(202);
+    const output = await first.json();
+    expect(output).toMatchObject({ billing: freeBilling, status: "queued" });
+    const replay = await submit();
+    expect(replay.status).toBe(202);
+    expect(await replay.json()).toEqual(output);
+    expect((await jobs(post({ ...body, locales: ["ja"] }, comp))).status).toBe(409);
+    expect(queue).toHaveLength(1);
+    const manifest = await queue[0]!();
+    expect(manifest).toMatchObject({ billing: freeBilling, status: "completed" });
+    expect(manifest.catalogs.map(item => item.amountMicros)).toEqual(["0", "0"]);
+    expect(await (await submit()).json()).toEqual(output);
+    const read = await getJob(post({}, comp), { params: Promise.resolve({ id: manifest.jobId }) });
+    expect(await read.json()).toMatchObject({ billing: freeBilling });
+  } finally {
+    start.mockRestore();
+  }
+});
+
+test("comp keys cannot fund a balance", async () => {
+  configureComp();
+  const response = await fund(post({ rail: "mock-provider", amountMicros: "100" }, comp));
+  expect(response.status).toBe(400);
+  expect(await response.json()).toEqual({ error: "comp_key_funding_not_needed" });
+});
+
 test("disabling mocks removes challenges and only accepts configured keys", async () => {
   delete process.env.TRANSLATOR_ENABLE_MOCK_RAILS;
   process.env.TRANSLATOR_API_KEYS = "first, second";
@@ -190,6 +277,15 @@ test("production refuses mock payments, translations and memory storage even wit
   expect((await translate(post(batch, bearer))).status).toBe(401);
   expect((await translate(post(batch))).status).toBe(503);
   expect(() => getArtifactStore()).toThrow("BLOB_READ_WRITE_TOKEN");
+});
+
+test("hosted gateway alone enables translation, but blank keys do not", () => {
+  delete process.env.TRANSLATOR_MOCK_LLM;
+  process.env.AI_GATEWAY_API_KEY = "gateway-test";
+  expect(isTranslationProviderReady()).toBe(true);
+  process.env.AI_GATEWAY_API_KEY = " ";
+  process.env.ANTHROPIC_API_KEY = " ";
+  expect(isTranslationProviderReady()).toBe(false);
 });
 
 test("missing translation provider fails before billing jobs or batches", async () => {
