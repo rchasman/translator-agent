@@ -205,6 +205,17 @@ test("MCP accepts gateway and checks its key before translation", () =>
     expect(result.error).toContain("AI_GATEWAY_API_KEY");
   }));
 
+test("MCP excludes the shared briefs tree and confines implicit brief reads", () =>
+  withMcp(async (_client, call, source) => {
+    await Bun.write(join(source, "translator.config.json"), JSON.stringify({ briefsDir: "shared" }));
+    await Bun.write(join(source, "shared/fr.json"), JSON.stringify({ private: "never scan" }));
+    expect(await call("extract_segments", { source })).toMatchObject({ fileCount: 1 });
+    await Bun.write(join(source, "translator.config.json"), JSON.stringify({ briefsDir: "../../outside" }));
+    expect((await call("quote_translation", { source, locales: "fr" }, true)).error).toContain(
+      "Path escapes allowed workspace root"
+    );
+  }));
+
 test("MCP rejects workspace escapes, symlinked catalogs and client-supplied API URLs", () =>
   withMcp(async (client, call, source) => {
     const project = { source, locales: "ar" };

@@ -1,6 +1,13 @@
+import { hygiene, type GateOptions } from "./gates.ts";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { argumentsIn, parseIcu, type IcuMessage } from "./adapters/json.ts";
-import { countWords, forbiddenPunctuationFor, type ProjectConfig, type Segment } from "./ir.ts";
+import {
+  countWords,
+  localeProfileFor,
+  forbiddenPunctuationFor,
+  type ProjectConfig,
+  type Segment,
+} from "./ir.ts";
 
 const tags = (text: string) => text.match(/<\/?\d+\/?>/g) ?? [];
 const urls = (text: string) =>
@@ -32,15 +39,6 @@ export function formatSpecifierSignature(text: string) {
     signature.push(`${position ?? next++}:${type}`);
   }
   return signature.sort();
-}
-function punctuationErrors(text: string, marks: string[]) {
-  return marks
-    .filter((mark) => {
-      if (mark === ";") return text.replace(/&(?:[a-z][a-z0-9]*|#\d+|#x[\da-f]+);/gi, "").includes(";");
-      if (mark === "—") return /—|\s–\s/u.test(text);
-      return text.includes(mark);
-    })
-    .map((mark) => `Forbidden punctuation: ${mark}`);
 }
 function plainErrors(source: string, translated: string, tokens: string[]) {
   const errors: string[] = [];
@@ -86,8 +84,7 @@ function messageChecks(
   source: string,
   translated: string,
   markdown: boolean,
-  terms: string[],
-  marks: string[],
+  options: GateOptions,
   tokens: string[] = []
 ) {
   const original = parseIcu(source),
@@ -96,8 +93,9 @@ function messageChecks(
     original && target ? compareMessages(original, target, tokens) : ["Malformed ICU expression"];
   if (markdown && !same(expressions(source), expressions(translated)))
     structural.push("Unexpected JSX expression");
-  const styleErrors = punctuationErrors(translated, marks);
-  for (const term of terms) {
+  const { errors, styleErrors } = hygiene(source, translated, options, original, target);
+  structural.push(...errors);
+  for (const term of options.doNotTranslate ?? []) {
     if (!source.includes(term)) continue;
     if (!translated.includes(term)) structural.push(`Missing protected term: ${term}`);
     else if (source.split(term).length !== translated.split(term).length)
@@ -117,13 +115,13 @@ export function verifySegmentTranslation(
   const marks = config.targetLocale
     ? forbiddenPunctuationFor(config, config.targetLocale)
     : (config.forbiddenPunctuation ?? []);
-  const { structural, styleErrors } = messageChecks(
-    source,
-    translated,
-    /\.mdx?$/i.test(segment.file),
-    config.doNotTranslate ?? [],
-    marks
-  );
+  const { structural, styleErrors } = messageChecks(source, translated, /\.mdx?$/i.test(segment.file), {
+    ...config,
+    forbiddenPunctuation: marks,
+    forbiddenPhrases: config.targetLocale
+      ? localeProfileFor(config, config.targetLocale)?.forbiddenPhrases
+      : undefined,
+  });
   errors.push(...structural);
   if (segment.maxChars && [...translated].length > segment.maxChars)
     styleErrors.push(`Exceeds maxChars (${segment.maxChars})`);

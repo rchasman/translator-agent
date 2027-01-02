@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { isKnownLocale, validateLocale } from "./locales.ts";
-import { LocaleProfileSchema, punctuationSchema, PROMPT_VERSION } from "./transcreate.ts";
+import { matchesTerm, LocaleProfileSchema, punctuationSchema, PROMPT_VERSION } from "./transcreate.ts";
 export { LocaleProfileSchema, LocaleExampleSchema, PROMPT_VERSION } from "./transcreate.ts";
 
 export const segmentKindSchema = z.enum(["heading", "body", "cta", "label", "meta", "attr"]);
@@ -72,6 +72,19 @@ export const ProjectConfigSchema = z
     glossary: z.record(z.string().min(1), z.record(z.string().min(1), z.string().min(1))).default({}),
     forbiddenPunctuation: punctuationSchema.default([]),
     locales: z.record(localeKey, LocaleProfileSchema).default({}),
+    forbiddenTerms: z.array(z.string().min(1).max(100)).max(50).default([]),
+    briefsDir: z.string().min(1).max(300).optional(),
+    modelRoutes: z
+      .record(
+        z.string().min(1),
+        z
+          .object({
+            model: z.string().min(1).max(120).optional(),
+            reviewModel: z.string().min(1).max(120).optional(),
+          })
+          .strict()
+      )
+      .default({}),
     review: z.boolean().default(true),
     reviewModel: z.string().min(1).max(120).optional(),
   })
@@ -104,6 +117,7 @@ export function computeRecipeHash(config: ProjectConfig, locale: string) {
     config.voice,
     config.formality,
     config.doNotTranslate,
+    config.forbiddenTerms,
     forbiddenPunctuationFor(config, locale),
     hasGuidance ? profile : null,
   ];
@@ -127,13 +141,12 @@ export function computeSegmentKey(input: {
   voiceVersion: string;
 }) {
   const { source, sourceLocale, targetLocale, kind, matchingGlossary, voiceVersion } = input;
-  const normalized = source.toLowerCase();
   const terms = Object.keys(matchingGlossary)
     .sort()
     .flatMap((term) => {
       const entry = matchingGlossary[term];
       const value = typeof entry === "string" ? entry : entry?.[targetLocale];
-      return value !== undefined && normalized.includes(term.toLowerCase()) ? [[term, value]] : [];
+      return value !== undefined && matchesTerm(source, term) ? [[term, value]] : [];
     });
   return createHash("sha256")
     .update(JSON.stringify([source, sourceLocale, targetLocale, kind, terms, voiceVersion]))

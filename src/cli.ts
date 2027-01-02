@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { Command, InvalidArgumentError } from "commander";
 import { resolve } from "node:path";
+import { generateBriefs } from "./briefs.ts";
 import { scan } from "./scanner.ts";
 import { translate } from "./translator.ts";
 import { translateRemote } from "./remote.ts";
@@ -214,6 +215,47 @@ function project(flags: ProjectFlags) {
   return projectOptions({ ...flags, catalogDir: flags.catalog });
 }
 
+projectCommand("brief", "Generate and independently audit locale briefs", true)
+  .option("--sample <path...>", "additional sample sources")
+  .option("--sample-source <path...>", "additional sample sources")
+  .option("-p, --provider <name>", providerSchema.options.join(" | "), parseProvider)
+  .option("-m, --model <id>", "draft model")
+  .option("--review-model <id>", "independent audit model")
+  .option("-c, --concurrency <n>", "parallel locale audits", parseConcurrency, 4)
+  .action(
+    async (
+      flags: ProjectFlags &
+        Partial<ProviderConfig> & {
+          reviewModel?: string;
+          concurrency: number;
+          sample?: string[];
+          sampleSource?: string[];
+        }
+    ) => {
+      const result = await generateBriefs({
+        ...project(flags),
+        provider: flags.provider,
+        model: flags.model,
+        reviewModel: flags.reviewModel,
+        concurrency: flags.concurrency,
+        sample: [...(flags.sample ?? []), ...(flags.sampleSource ?? [])],
+      });
+      const failures = Object.entries(result.failed);
+      if (failures.length) process.exitCode = 1;
+      console.log(
+        flags.json
+          ? jsonText(result)
+          : [
+              `${result.generated.length} generated, ${result.skipped.length} skipped in ${result.briefsDir}`,
+              ...(result.unaudited.length
+                ? [`Unresolved address policy: ${result.unaudited.join(", ")}`]
+                : []),
+              ...failures.map(([locale, message]) => `${locale}: ${message}`),
+            ].join("; ")
+      );
+    }
+  );
+
 projectCommand("quote", "Price uncached segments without translating", true).action(
   async (flags: ProjectFlags) => {
     const result = await quoteProject(project(flags));
@@ -267,13 +309,16 @@ projectCommand("translate", "Translate cache misses and save catalogs", true)
       review: flags.review === false ? false : undefined,
       reviewModel: flags.reviewModel,
     });
-    if (result.needsReview > 0 && !flags.allowReview) process.exitCode = 1;
+    if (Object.keys(result.localeErrors).length || (result.needsReview > 0 && !flags.allowReview))
+      process.exitCode = 1;
     console.log(
       flags.json
         ? jsonText(result)
         : [
             `${result.quote.hits} hits, ${result.quote.misses} misses, quote $${result.quote.costUsd}`,
             `${result.calls} calls, ${result.translated} translated, ${result.needsReview} need review`,
+            `${result.revised} revised, ${result.broken} broken, ${result.unresolved} unresolved, ${result.briefErrors} brief errors`,
+            ...Object.entries(result.localeErrors).map(([locale, message]) => `${locale}: ${message}`),
             `${result.unreviewed} unreviewed, spent $${result.spentUsd}`,
             ...(result.reviewError ? [`review error: ${result.reviewError}`] : []),
             ...result.warnings,

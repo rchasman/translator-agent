@@ -1,7 +1,10 @@
+import { hygiene, type GateOptions } from "./gates";
 import { configuredProvider, resolveApiModel, resolveApiReviewModel } from "./model";
 import {
   LocaleProfileSchema,
   isTransientError,
+  malformedOutput,
+  type ReviewedDraft,
   modelProvider,
   PROMPT_VERSION,
   punctuationSchema,
@@ -35,6 +38,7 @@ const segment = z.object({
 });
 const totalChars = (segments: { source: string }[]) =>
   segments.reduce((sum, item) => sum + item.source.length, 0);
+const profile = LocaleProfileSchema.extend({ glossary: glossary.default({}) });
 const common = z.object({
   sourceLocale: locale.default("en"),
   segments: z
@@ -46,7 +50,20 @@ const common = z.object({
   voice: z.string().max(4000).optional(),
   formality: z.string().max(500).optional(),
   forbiddenPunctuation: punctuationSchema.optional(),
-  localeProfile: LocaleProfileSchema.extend({ glossary: glossary.default({}) }).optional(),
+  localeProfile: profile.optional(),
+  forbiddenTerms: z.array(z.string().min(1).max(100)).max(50).optional(),
+  references: z
+    .array(
+      z
+        .object({
+          id: segment.shape.id,
+          source: segment.shape.source,
+          translated: z.string().min(1).max(6000),
+        })
+        .strict()
+    )
+    .max(12)
+    .optional(),
   review: z.boolean().default(true),
   errors: z
     .record(z.string().min(1).max(256), corrections)
@@ -58,6 +75,10 @@ const common = z.object({
 export const BatchRequestSchema = common.extend({ locale }).strict();
 export const JobRequestSchema = common
   .extend({
+    localeProfiles: z
+      .record(locale, profile)
+      .refine((entries) => Object.keys(entries).length <= 100)
+      .optional(),
     locales: z
       .array(locale)
       .min(1)
@@ -184,15 +205,6 @@ export function formatSpecifierSignature(text: string) {
   }
   return signature.sort();
 }
-function punctuationErrors(text: string, marks: string[]) {
-  return marks
-    .filter((mark) => {
-      if (mark === ";") return text.replace(/&(?:[a-z][a-z0-9]*|#\d+|#x[\da-f]+);/gi, "").includes(";");
-      if (mark === "—") return /—|\s–\s/u.test(text);
-      return text.includes(mark);
-    })
-    .map((mark) => `Forbidden punctuation: ${mark}`);
-}
 function plainErrors(source: string, translated: string, tokens: string[]) {
   const errors: string[] = [];
   if (!same(markup(source), markup(translated))) errors.push("Unexpected raw HTML or JSX tag");
@@ -237,8 +249,7 @@ function messageChecks(
   source: string,
   translated: string,
   markdown: boolean,
-  terms: string[],
-  marks: string[],
+  options: GateOptions,
   tokens: string[] = []
 ) {
   const original = parseIcu(source),
@@ -247,8 +258,9 @@ function messageChecks(
     original && target ? compareMessages(original, target, tokens) : ["Malformed ICU expression"];
   if (markdown && !same(expressions(source), expressions(translated)))
     structural.push("Unexpected JSX expression");
-  const styleErrors = punctuationErrors(translated, marks);
-  for (const term of terms) {
+  const { errors, styleErrors } = hygiene(source, translated, options, original, target);
+  structural.push(...errors);
+  for (const term of options.doNotTranslate ?? []) {
     if (!source.includes(term)) continue;
     if (!translated.includes(term)) structural.push(`Missing protected term: ${term}`);
     else if (source.split(term).length !== translated.split(term).length)
@@ -259,15 +271,14 @@ function messageChecks(
 export function verifySegmentTranslation(
   segment: BatchRequest["segments"][number],
   translated: string,
-  config: { doNotTranslate?: string[]; forbiddenPunctuation?: string[] }
+  config: GateOptions
 ) {
   const { source } = segment;
   const { structural: errors, styleErrors } = messageChecks(
     source,
     translated,
     /\.mdx?$/i.test(segment.id.split("#")[0] ?? ""),
-    config.doNotTranslate ?? [],
-    config.forbiddenPunctuation ?? [],
+    config,
     segment.placeholders
   );
   if (source.trim() && !translated.trim()) errors.push("Empty translation");
@@ -305,19 +316,28 @@ async function translateChunk(
   const { segments, doNotTranslate, localeProfile } = req;
   const forbiddenPunctuation = localeProfile?.forbiddenPunctuation ?? req.forbiddenPunctuation;
   const check = (item: BatchRequest["segments"][number], text: string) =>
-    verifySegmentTranslation(item, text, { doNotTranslate, forbiddenPunctuation });
+    verifySegmentTranslation(item, text, {
+      doNotTranslate,
+      forbiddenPunctuation,
+      targetLocale: req.locale,
+      forbiddenTerms: req.forbiddenTerms,
+      forbiddenPhrases: localeProfile?.forbiddenPhrases,
+    });
   const byId = new Map(segments.map((item) => [item.id, item]));
   async function attempt(items: typeof segments, review: boolean) {
     const batch = { ...req, segments: items };
     const { results: candidates, reviewError } = provider
       ? await transcreate(batch, provider, review, (id, text) => check(byId.get(id)!, text), deadline)
       : { results: mockTranslate(batch).map((row) => ({ ...row, reviewed: false })), reviewError: undefined };
+    const rows: ReviewedDraft[] = candidates;
     const drafts = items.map((item) => {
-      const matches = candidates.filter((row) => row.id === item.id);
+      const matches = rows.filter((row) => row.id === item.id);
       const text = matches[0]?.translated ?? "";
       const { errors, styleErrors } = check(item, text);
       if (matches.length !== 1) errors.push("Missing or duplicate translation");
-      return { item, text, errors, styleErrors, reviewed: matches[0]?.reviewed ?? false };
+      const row = matches[0];
+      if (row?.reviewIssue) styleErrors.push(row.reviewIssue);
+      return { item, text, errors, styleErrors, reviewed: row?.reviewed ?? false, row };
     });
     return { drafts, reviewError };
   }
@@ -331,11 +351,14 @@ async function translateChunk(
   // The reservation covers one retry. A failed correction must not erase valid native text.
   const retried = new Set(corrections.map((item) => item.id));
   let retries: typeof initial.drafts = [];
+  let retryError: string | undefined;
   if (corrections.length) {
     try {
-      retries = (await attempt(corrections, false)).drafts;
+      const retry = await attempt(corrections, req.review);
+      retries = retry.drafts;
+      retryError = retry.reviewError;
     } catch (error) {
-      if (!isTransientError(error)) throw error;
+      if (!isTransientError(error) && !malformedOutput(error)) throw error;
     }
   }
   const replacements = new Map(retries.map((row) => [row.item.id, row]));
@@ -347,7 +370,7 @@ async function translateChunk(
       !replacement.errors.length &&
       (draft.errors.length ||
         (replacement.text !== source && replacement.styleErrors.length < draft.styleErrors.length));
-    const { text, errors, styleErrors, reviewed } = better ? replacement : draft;
+    const { text, errors, styleErrors, reviewed, row } = better ? replacement : draft;
     return {
       id,
       translated: errors.length ? source : text,
@@ -355,9 +378,13 @@ async function translateChunk(
       warnings: errors.length ? errors : styleErrors,
       retried: retried.has(id),
       reviewed: !errors.length && reviewed,
+      reviewIssue: row?.reviewIssue,
+      revised: row?.revised,
+      broken: draft.row?.broken || replacement?.row?.broken,
+      briefError: draft.row?.briefError || replacement?.row?.briefError,
     };
   });
-  return { results, reviewError: initial.reviewError };
+  return { results, reviewError: [initial.reviewError, retryError].filter(Boolean).join("; ") || undefined };
 }
 
 export async function translateSegmentBatch(req: BatchRequest, provider?: TranscreationProvider) {
