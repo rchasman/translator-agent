@@ -263,6 +263,7 @@ test("API rejects invalid payment configuration and malformed JSON, then settles
       { totalTokens: 1000 }, { totalTokens: 1 }, { totalTokens: 50000 }];
     mock.module("@x402/next", () => ({ ...payments, withX402: handler => handler }));
     mock.module("ai", () => ({ ...ai, generateText: async (options) => {
+      if (options.model.provider !== "gateway" || options.model.modelId !== "openai/gpt-6.2-sol") throw new Error("Expected Gateway");
       if (options.maxOutputTokens !== 16384) throw new Error("Missing output bound");
       return { output: { translated: "Bonjour" }, usage: usages.shift() };
     }}));
@@ -280,7 +281,10 @@ test("API rejects invalid payment configuration and malformed JSON, then settles
   const request = (payTo: string) => {
     const result = Bun.spawnSync([process.execPath, "-e", script], {
       cwd: join(import.meta.dir, "../api"),
-      env: { ...process.env, X402_NETWORK: " ", X402_PAY_TO: payTo, X402_MAX_PRICE: " $0.02 " },
+      env: {
+        ...process.env, AI_GATEWAY_API_KEY: "test", AI_GATEWAY_MODEL: " ", ANTHROPIC_API_KEY: "other",
+        X402_NETWORK: " ", X402_PAY_TO: payTo, X402_MAX_PRICE: " $0.02 ",
+      },
     });
     expect(result.stderr.toString()).toBe("");
     expect(result.exitCode).toBe(0);
@@ -320,14 +324,16 @@ test("CLI rejects invalid options before scanning files or choosing a payment pa
 });
 
 const defaults: Record<ProviderConfig["provider"], string> = {
+  gateway: "openai/gpt-6.2-sol",
   anthropic: "claude-sonnet-5-6",
   openai: "gpt-6.2-sol",
   google: "gemini-helium",
 };
 
-for (const provider of ["anthropic", "openai", "google"] satisfies ProviderConfig["provider"][]) {
+for (const provider of ["gateway", "anthropic", "openai", "google"] satisfies ProviderConfig["provider"][]) {
   test(`${provider} uses the current model unless overridden`, () => {
-    for (const model of [undefined, "custom-model"]) {
+    const override = provider === "gateway" ? "google/gemini-4-neon-fast" : "custom-model";
+    for (const model of [undefined, override]) {
       const resolved = resolveModel({ provider, model });
       if (typeof resolved === "string") throw new Error("Expected a provider model");
       expect(resolved.modelId).toBe(model ?? defaults[provider]);
