@@ -1,5 +1,5 @@
 import { generateText, Output } from "ai";
-import { anthropic } from "@ai-sdk/anthropic";
+import { resolveApiModel } from "./model";
 import { z } from "zod";
 
 const SYSTEM_PROMPT = `You are a transcreation specialist. You don't translate — you recreate.
@@ -32,7 +32,7 @@ export const RequestSchema = z.object({
 });
 
 export const translateContent = async (content: string, locale: string, type: string, maxPrice: number) => {
-  const model = anthropic(process.env.ANTHROPIC_MODEL?.trim() || "claude-sonnet-5-6");
+  const model = resolveApiModel();
 
   const { output, usage } = await generateText({
     model,

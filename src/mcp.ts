@@ -16,15 +16,12 @@ import {
   type ProjectOptions,
   type TranslateProjectOptions,
 } from "./pipeline.ts";
+import { detectProvider, providerSchema } from "./provider.ts";
 import { scan } from "./scanner.ts";
 
 export const railSchema = z.enum(["byok", "mock-provider", "mock-x402", "mock-l402", "remote"]);
-export const providerKeys = {
-  anthropic: "ANTHROPIC_API_KEY",
-  openai: "OPENAI_API_KEY",
-  google: "GOOGLE_GENERATIVE_AI_API_KEY",
-};
-export const hasKeys = () => Object.values(providerKeys).some((key) => process.env[key]?.trim());
+export { providerKeys } from "./provider.ts";
+export const hasKeys = () => detectProvider() !== undefined;
 
 export function jsonText(data: unknown) {
   return JSON.stringify(data, (_, value) => (typeof value === "bigint" ? String(value) : value));
@@ -190,7 +187,7 @@ export function createTranslatorMcpServer() {
       inputSchema: z.strictObject({
         ...targets,
         rail: railSchema.optional(),
-        provider: z.enum(["anthropic", "openai", "google"]).optional(),
+        provider: providerSchema.optional(),
         model: z.string().min(1).optional(),
         dryRun: z.boolean().optional(),
         maxSpendUsd: z.number().nonnegative().optional(),

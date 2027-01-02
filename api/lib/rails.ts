@@ -8,18 +8,34 @@ export const usd = (amount: Micros) => `${amount / 1_000_000n}.${String(amount %
 export const hashRequest = (data: unknown) => createHash("sha256").update(JSON.stringify(data)).digest("hex");
 export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 export const isMockRailsEnabled = () => process.env.TRANSLATOR_ENABLE_MOCK_RAILS === "1" && process.env.VERCEL_ENV !== "production";
-const configuredKeys = () => (process.env.TRANSLATOR_API_KEYS ?? "").split(",").map(key => key.trim()).filter(key => key && !key.startsWith("ta_mock_"));
+const configuredKeys = (value: string | undefined) => (value ?? "").split(",")
+  .map(key => key.trim()).filter(key => key && !key.startsWith("ta_mock_"));
+const paidKeys = () => configuredKeys(process.env.TRANSLATOR_API_KEYS);
+const compKeys = () => configuredKeys(process.env.TRANSLATOR_FREE_API_KEYS);
+const digest = (key: string) => createHash("sha256").update(key).digest();
+function matchesKey(candidate: Buffer, keys: string[]) {
+  let matched = false;
+  // Always compare every entry, including entries after a match.
+  for (const key of keys) matched = timingSafeEqual(candidate, digest(key)) || matched;
+  return matched;
+}
 const error = (status: number, error: string) => Response.json({ error }, { status });
 
 export interface Authenticator {
-  authenticate(request: Request): string | null | Response;
+  authenticate(request: Request): { account: string; comp: boolean } | null | Response;
 }
 export const apiKeys: Authenticator = {
   authenticate(request) {
     const auth = request.headers.get("authorization");
     if (auth === null || /^L402\s/i.test(auth)) return null;
     const key = /^Bearer\s+(\S+)$/i.exec(auth)?.[1];
-    if (key && (configuredKeys().includes(key) || (isMockRailsEnabled() && /^ta_mock_.+/.test(key)))) return hashRequest(key);
+    if (!key) return error(401, "unauthorized");
+    const candidate = digest(key);
+    const comp = matchesKey(candidate, compKeys());
+    const paid = matchesKey(candidate, paidKeys());
+    if (comp || paid || (isMockRailsEnabled() && /^ta_mock_.+/.test(key))) {
+      return { account: hashRequest(key), comp };
+    }
     return error(401, "unauthorized");
   },
 };
@@ -104,7 +120,7 @@ const l402: ChallengeRail = {
 type Rail = FundingAdapter | ChallengeRail;
 const custom = new Map<string, Rail>();
 export function registerRail(rail: Rail) {
-  if (!/^[a-z][a-z0-9-]*$/.test(rail.name) || rail.name.startsWith("mock-")) throw new Error("Invalid rail name");
+  if (!/^[a-z][a-z0-9-]*$/.test(rail.name) || rail.name.startsWith("mock-") || rail.name === "comp") throw new Error("Invalid rail name");
   custom.set(rail.name, rail);
 }
 function rails(): Rail[] {
@@ -113,8 +129,8 @@ function rails(): Rail[] {
 export const railNames = () => rails().map(rail => rail.name);
 export const findRail = (name: string) => rails().find(rail => rail.name === name);
 
-export type Reservation = { id: string; account: string; rail: string; amountMicros: string };
-type Entry = Reservation & { requestHash?: string; operationId?: string; state: "reserved" | "captured" | "settled" | "reversed" | "released" };
+export type Reservation = { id: string; account: string; rail: string; amountMicros: string; operationId?: string };
+type Entry = Reservation & { requestHash?: string; state: "reserved" | "captured" | "settled" | "reversed" | "released" };
 type Ledger = { balance: string; entries: Record<string, Entry> };
 
 declare global {
@@ -175,7 +191,9 @@ export async function processWebhook(adapter: FundingAdapter, event: FundingEven
   return fundIntent(intent, adapter.name, event.type);
 }
 
-export function billingSummary({ id, rail, amountMicros }: Reservation) {
+export function billingSummary(payment: Reservation, actual = payment.amountMicros) {
+  const { id, rail } = payment;
+  const amountMicros = rail === "comp" ? "0" : actual;
   return { receiptId: id, rail, amountMicros, priceUsd: usd(BigInt(amountMicros)) };
 }
 
@@ -183,9 +201,9 @@ export async function finishPayment(payment: Reservation, actual: Micros | null)
   const { account, id, rail } = payment;
   const entry = await mutate(account, ledger => {
     const prior = ledger.entries[id];
-    if (!prior) throw new Error("Unknown reservation");
+    if (!prior || (payment.operationId && payment.operationId !== prior.operationId)) throw new Error("Unknown reservation");
     if (prior.state !== "reserved") return prior;
-    const amount = actual ?? 0n;
+    const amount = prior.rail === "comp" ? 0n : actual ?? 0n;
     if (amount < 0n || amount > BigInt(prior.amountMicros)) throw new Error("Invalid capture");
     if (rail === "credits") ledger.balance = String(BigInt(ledger.balance) + BigInt(prior.amountMicros) - amount);
     prior.state = actual === null ? "released" : "captured";
@@ -196,20 +214,23 @@ export async function finishPayment(payment: Reservation, actual: Micros | null)
   return billingSummary(entry);
 }
 
-type PaymentRequest = { requestHash: string; amountMicros: Micros; purpose: string; rail?: string };
+type PaymentRequest = { requestHash: string; amountMicros: Micros; purpose: "batch" | "job" | "fund"; rail?: string };
 export async function negotiatePayment(request: Request, options: PaymentRequest): Promise<Reservation | Response> {
-  const account = apiKeys.authenticate(request);
-  if (account instanceof Response) return account;
+  const auth = apiKeys.authenticate(request);
+  if (auth instanceof Response) return auth;
+  const account = auth?.account ?? null;
+  const comp = auth?.comp ?? false;
   const { requestHash, amountMicros, purpose, rail } = options;
+  if (comp && purpose === "fund") return error(400, "comp_key_funding_not_needed");
   if (rail && !findRail(rail)) return error(503, "payment_rail_unconfigured");
-  if (!rails().length && !configuredKeys().length) return error(503, "payments_unconfigured");
+  if (!rails().length && !paidKeys().length && !compKeys().length) return error(503, "payments_unconfigured");
   const store = getArtifactStore();
   const challenges = rails().filter(item => item.kind === "challenge");
   const credentials = challenges.flatMap(item => {
     const credential = item.extract(request.headers);
     return credential === null ? [] : [{ item, credential }];
   });
-  if (credentials.length > 1) return error(400, "multiple_credentials");
+  if (credentials.length > 1 || (comp && credentials.length)) return error(400, "multiple_credentials");
   const provided = credentials[0];
   if (provided) {
     const { item, credential } = provided;
@@ -240,29 +261,36 @@ export async function negotiatePayment(request: Request, options: PaymentRequest
   const intentId = randomUUID();
   if (purpose === "fund" && !account) return error(401, "unauthorized");
   if (purpose !== "fund" && account) {
-    const key = purpose === "batch" ? request.headers.get("Idempotency-Key") : null;
+    const key = request.headers.get("Idempotency-Key");
     if (key !== null && (!key.trim() || key.length > 256)) return error(400, "invalid_idempotency_key");
-    const id = key ? sha256(`${account}:${key}`) : intentId;
-    const payment = { id, account, rail: "credits", amountMicros: String(amountMicros) };
+    const scope = purpose === "job" ? `job:${account}` : account;
+    const id = key ? sha256(`${scope}:${key}`) : intentId;
     // The same CAS operation may be retried after an ambiguous write. Distinguish
     // that case from another HTTP request racing to use this idempotency key.
     const operationId = randomUUID();
+    const payment = { id, account, operationId, rail: comp ? "comp" : "credits", amountMicros: comp ? "0" : String(amountMicros) };
     const outcome = await mutate(account, ledger => {
       const prior = ledger.entries[id];
       if (prior && prior.requestHash !== requestHash) return "conflict";
-      if (prior?.state === "captured") return "replay";
-      if (prior?.state === "reserved") return prior.operationId === operationId ? "reserved" : "pending";
-      if (BigInt(ledger.balance) < amountMicros) return "insufficient";
-      ledger.balance = String(BigInt(ledger.balance) - amountMicros);
-      ledger.entries[id] = { ...payment, requestHash, operationId, state: "reserved" };
+      if (prior?.state === "captured") return prior;
+      if (prior?.state === "reserved") return prior.operationId === operationId ? "reserved" : prior;
+      if (!comp) {
+        if (BigInt(ledger.balance) < amountMicros) return "insufficient";
+        ledger.balance = String(BigInt(ledger.balance) - amountMicros);
+      }
+      ledger.entries[id] = { ...payment, requestHash, state: "reserved" };
       return "reserved";
     });
     if (outcome === "reserved") return payment;
     if (outcome === "conflict") return error(409, "idempotency_key_conflict");
-    if (outcome === "pending") return error(409, "payment_in_progress");
-    if (outcome === "replay") {
-      const output = await store.getJson(`outputs/${id}.json`);
-      return output ? Response.json(output) : error(503, "output_unavailable");
+    if (typeof outcome === "object") {
+      // A retry after release must not replay the previous job token while a new job starts.
+      const outputId = purpose === "job" ? outcome.operationId : id;
+      const output = (purpose === "job" || outcome.state === "captured") && await store.getJson(`outputs/${outputId}.json`);
+      if (output) return Response.json(output, {
+        status: purpose === "job" ? 202 : 200, headers: { "Cache-Control": "private, no-store" },
+      });
+      return outcome.state === "reserved" ? error(409, "payment_in_progress") : error(503, "output_unavailable");
     }
   }
   const intent = { intentId, account, requestHash, purpose, rail, amountMicros: String(amountMicros) };

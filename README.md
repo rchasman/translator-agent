@@ -164,12 +164,19 @@ Mock payments do not move real money. They do **not** disable configured model c
 
 Billing is protocol-agnostic. Implement `FundingAdapter` for checkout, signed webhook parsing and receipt lookup, or `ChallengeRail` to issue challenges and verify payment proofs. Wire the implementation into the selected rail rather than changing extraction or rendering. See [local contracts](src/billing/rails.ts), [mock implementations](src/billing/mock.ts) and the [hosted API adapters](api/lib/rails.ts). The hosted API uses **Vercel Workflows + Vercel Blob** for durable jobs (`/api/jobs` and `/api/jobs/:id/:locale`) and private artifacts without a database. Mock rails and mock model output are disabled by default (and refused when `VERCEL_ENV=production`); enable them locally with `TRANSLATOR_ENABLE_MOCK_RAILS=1` and `TRANSLATOR_MOCK_LLM=1`.
 
+### Hosted server configuration
+
+Set `AI_GATEWAY_API_KEY` on the server to use Vercel AI Gateway. `AI_GATEWAY_MODEL` defaults to `openai/gpt-6.2-sol`. Without a Gateway key, the server uses `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` (default `claude-sonnet-5-6`). See [api/.env.example](api/.env.example).
+
+For `/api/translate-batch` and `/api/jobs`, set `TRANSLATOR_API_KEYS` to a comma-separated list of prepaid keys. Put separate, private owner keys in `TRANSLATOR_FREE_API_KEYS` to skip funding and receive `comp` receipts for $0. The server owner still pays the model provider. Keep these keys secret and give each project only its own key as `TRANSLATOR_API_KEY`. Empty entries and `ta_mock_` keys are ignored. The legacy `/api/translate` endpoint still requires x402 payment.
+
 ### Model providers
 
-Use `-p` to select a provider, `-m` to override its model and `-c` to limit concurrent requests. Automatic selection prefers Anthropic, then OpenAI, then Google.
+Use `-p` to select a provider, `-m` to override its model and `-c` to limit concurrent requests. Automatic selection prefers Gateway, then Anthropic, OpenAI and Google.
 
 | Provider | API key | Default model |
 |---|---|---|
+| Vercel AI Gateway (`gateway`) | `AI_GATEWAY_API_KEY` | `openai/gpt-6.2-sol` |
 | Anthropic (`anthropic`) | `ANTHROPIC_API_KEY` | `claude-sonnet-5-6` |
 | OpenAI (`openai`) | `OPENAI_API_KEY` | `gpt-6.2-sol` |
 | Google Gemini (`google`) | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-helium` |

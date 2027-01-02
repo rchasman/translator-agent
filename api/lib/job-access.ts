@@ -16,10 +16,10 @@ export async function readJob(request: Request, id: string, locale?: string) {
   const validToken = token && /^[a-f0-9]{64}$/.test(accessTokenHash) &&
     timingSafeEqual(Buffer.from(sha256(token), "hex"), Buffer.from(accessTokenHash, "hex"));
   if (!validToken) {
-    const account = apiKeys.authenticate(request);
-    if (account instanceof Response) return account;
-    if (!account && !token) return Response.json({ error: "unauthorized" }, { status: 401 });
-    if (!account || account !== ownerAccountId) return Response.json({ error: "forbidden" }, { status: 403 });
+    const auth = apiKeys.authenticate(request);
+    if (auth instanceof Response) return auth;
+    if (!auth && !token) return Response.json({ error: "unauthorized" }, { status: 401 });
+    if (!auth || auth.account !== ownerAccountId) return Response.json({ error: "forbidden" }, { status: 403 });
   }
   const headers = { "Cache-Control": "private, no-store" };
   if (locale === undefined) return Response.json(publicManifest, { headers });

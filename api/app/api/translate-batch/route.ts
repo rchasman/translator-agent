@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   try {
     const { amountMicros, ...result } = await translateSegmentBatch(data);
     // Persist the result before capture so a paid replay always has an output.
-    const output = { ...result, billing: billingSummary({ ...payment, amountMicros }) };
+    const output = { ...result, billing: billingSummary(payment, amountMicros) };
     await getArtifactStore().putJson(`outputs/${payment.id}.json`, output);
     await finishPayment(payment, BigInt(amountMicros));
     return Response.json(output);

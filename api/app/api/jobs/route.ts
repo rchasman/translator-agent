@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { start } from "workflow/api";
 import { JobRequestSchema, isTranslationProviderReady, quoteSegments } from "../../../lib/batch-translate";
-import { apiKeys, finishPayment, hashRequest, negotiatePayment, sha256 } from "../../../lib/rails";
+import { apiKeys, billingSummary, finishPayment, hashRequest, negotiatePayment, sha256 } from "../../../lib/rails";
 import { getArtifactStore } from "../../../lib/storage";
 import { runTranslationWorkflow } from "../../../workflows/translate-job";
 
@@ -39,7 +39,10 @@ export async function POST(request: Request) {
     await store.putJson(manifest, { ...failure, ...access });
     return Response.json(failure, { status: 503 });
   }
-  const queued = { jobId, runId, jobToken, status: "queued" };
-  await store.putJson(`outputs/${payment.id}.json`, queued);
+  const queued = {
+    jobId, runId, jobToken, status: "queued",
+    ...(payment.rail === "comp" ? { billing: billingSummary(payment) } : {}),
+  };
+  await store.putJson(`outputs/${payment.operationId ?? payment.id}.json`, queued);
   return Response.json(queued, { status: 202, headers: { "Cache-Control": "private, no-store" } });
 }

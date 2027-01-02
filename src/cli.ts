@@ -5,7 +5,7 @@ import { scan } from "./scanner.ts";
 import { translate } from "./translator.ts";
 import { translateRemote } from "./remote.ts";
 import { writeResults } from "./writer.ts";
-import { resolveModel, type ProviderConfig } from "./provider.ts";
+import { detectProvider, providerSchema, resolveModel, type ProviderConfig } from "./provider.ts";
 import { resolveLocales, ALL_LOCALES } from "./locales.ts";
 
 import {
@@ -19,12 +19,6 @@ import {
 } from "./mcp.ts";
 import { buildProject, quoteProject, verifyProject, type TranslationMode } from "./pipeline.ts";
 
-const detectProvider = (): ProviderConfig["provider"] => {
-  if (process.env.ANTHROPIC_API_KEY?.trim()) return "anthropic";
-  if (process.env.OPENAI_API_KEY?.trim()) return "openai";
-  return "google";
-};
-
 type CliOptions = {
   source: string;
   output: string;
@@ -36,8 +30,9 @@ type CliOptions = {
 };
 
 const parseProvider = (value: string): ProviderConfig["provider"] => {
-  if (value === "anthropic" || value === "openai" || value === "google") return value;
-  throw new InvalidArgumentError("Expected anthropic, openai or google.");
+  const parsed = providerSchema.safeParse(value);
+  if (!parsed.success) throw new InvalidArgumentError(`Expected ${providerSchema.options.join(" | ")}.`);
+  return parsed.data;
 };
 
 const parseConcurrency = (value: string): number => {
@@ -68,7 +63,8 @@ Legacy one-step translation:
   $ translator-agent -s ./dist -l all
 
 Environment:
-  ANTHROPIC_API_KEY              Anthropic (default)
+  AI_GATEWAY_API_KEY             Vercel AI Gateway (checked first)
+  ANTHROPIC_API_KEY              Anthropic
   OPENAI_API_KEY                 OpenAI
   GOOGLE_GENERATIVE_AI_API_KEY   Google Gemini
 `;
@@ -88,8 +84,8 @@ const program = new Command()
     parseLocales
   )
   .option("-o, --output <path>", "output directory", "./translations")
-  .option("-p, --provider <name>", "anthropic | openai | google", parseProvider)
-  .option("-m, --model <id>", "model override (e.g. claude-sonnet-5-6, gpt-6.2-sol, gemini-helium)")
+  .option("-p, --provider <name>", providerSchema.options.join(" | "), parseProvider)
+  .option("-m, --model <id>", "model override (e.g. openai/gpt-6.2-sol for Gateway)")
   .option("-c, --concurrency <n>", "max parallel LLM calls", parseConcurrency, 10)
   .option("--api-url <url>", "force hosted translation at this URL")
   .action(async (opts: CliOptions) => {
@@ -99,7 +95,7 @@ const program = new Command()
     const outputDir = resolve(opts.output);
     const locales = resolveLocales(opts.locales);
     const useRemote = Boolean(opts.apiUrl) || (!opts.provider && !hasKeys());
-    const provider = opts.provider ?? detectProvider();
+    const provider = opts.provider ?? detectProvider() ?? "google";
     const key = providerKeys[provider];
     if (!useRemote && !process.env[key]?.trim()) {
       program.error(`Provider ${provider} requires ${key}.`);
@@ -245,7 +241,7 @@ projectCommand("translate", "Translate cache misses and save catalogs", true)
     return parsed.data;
   })
   .option("--api-url <url>", "send batches to this API")
-  .option("-p, --provider <name>", "anthropic | openai | google", parseProvider)
+  .option("-p, --provider <name>", providerSchema.options.join(" | "), parseProvider)
   .option("-m, --model <id>", "model override")
   .option("-c, --concurrency <n>", "max parallel LLM calls", parseConcurrency, 4)
   .option("--dry-run", "plan without writes, calls or spending")

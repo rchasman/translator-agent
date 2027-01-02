@@ -27,7 +27,7 @@ import {
 import { loadProjectConfig, token, type ExtractedDocument, type ProjectConfig } from "./ir.ts";
 import { generateLocaleCSS, generateLocaleStylesheet } from "./locale-styles.ts";
 import { generateMiddleware } from "./middleware-gen.ts";
-import { resolveModel, type ProviderConfig } from "./provider.ts";
+import { detectProvider, providerKeys, resolveModel, type ProviderConfig } from "./provider.ts";
 import { scan, type StaticFile } from "./scanner.ts";
 import { verifyHtmlStructure, verifySegmentTranslation } from "./verify.ts";
 
@@ -217,18 +217,8 @@ async function remoteBatch(opts: TranslateProjectOptions, body: string, budget: 
   };
 }
 function providerFor(opts: TranslateProjectOptions) {
-  const provider =
-    opts.provider ??
-    (process.env.ANTHROPIC_API_KEY?.trim()
-      ? "anthropic"
-      : process.env.OPENAI_API_KEY?.trim()
-        ? "openai"
-        : "google");
-  const key = {
-    anthropic: "ANTHROPIC_API_KEY",
-    openai: "OPENAI_API_KEY",
-    google: "GOOGLE_GENERATIVE_AI_API_KEY",
-  }[provider];
+  const provider = opts.provider ?? detectProvider() ?? "google";
+  const key = providerKeys[provider];
   if (!process.env[key]?.trim())
     throw new Error(
       `Missing provider API key (${key}). Set a key, specify an API URL, or explicitly enable --mock-llm.`

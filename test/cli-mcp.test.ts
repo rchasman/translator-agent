@@ -22,9 +22,23 @@ async function withSite(run: (source: string, output: string) => Promise<void>) 
   }
 }
 
+const noKeys = {
+  AI_GATEWAY_API_KEY: "",
+  ANTHROPIC_API_KEY: "",
+  OPENAI_API_KEY: "",
+  GOOGLE_GENERATIVE_AI_API_KEY: "",
+};
+
+test("hasKeys detects a gateway key without direct provider credentials", () => {
+  const result = Bun.spawnSync([process.execPath, "-e", 'import { hasKeys } from "./src/mcp.ts"; console.log(hasKeys())'], {
+    env: { ...process.env, ...noKeys, AI_GATEWAY_API_KEY: "test-key" },
+  });
+  expect(result.stdout.toString().trim()).toBe("true");
+});
+
 function cli(command: string, source: string, ...args: string[]) {
   return Bun.spawnSync([process.execPath, "run", "src/cli.ts", command, "-s", source, "--json", ...args], {
-    env: { ...process.env, ANTHROPIC_API_KEY: "", OPENAI_API_KEY: "", GOOGLE_GENERATIVE_AI_API_KEY: "" },
+    env: { ...process.env, ...noKeys },
   });
 }
 
@@ -53,6 +67,18 @@ test("quote prices uncached word-locales and dry runs and rejected budgets leave
     expect(rejected.exitCode).toBe(1);
     expect(rejected.stderr.toString()).toContain("exceeds --max-spend");
     expect(existsSync(join(source, ".translator"))).toBe(false);
+  }));
+
+test("translate accepts -p gateway, defaults to BYOK and rejects unknown providers", () =>
+  withSite(async (source) => {
+    const args = [process.execPath, "src/cli.ts", "translate", "-s", source, "-l", "fr", "--json"];
+    const env = { ...process.env, ...noKeys, AI_GATEWAY_API_KEY: "test-key" };
+    const result = Bun.spawnSync([...args, "-p", "gateway", "--dry-run"], { env });
+    expect(result.exitCode, result.stderr.toString()).toBe(0);
+    expect(JSON.parse(result.stdout.toString())).toMatchObject({ rail: "byok", calls: 0 });
+    const invalid = cli("translate", source, "-l", "fr", "-p", "unknown", "--dry-run");
+    expect(invalid.exitCode).toBe(1);
+    expect(invalid.stderr.toString()).toContain("gateway");
   }));
 
 test("translate requires explicit mock opt-in without provider credentials", () =>
@@ -151,9 +177,7 @@ function withMcp(run: (client: Client, call: CallTool, source: string, output: s
       args: ["run", "src/cli.ts", "mcp"],
       env: {
         TRANSLATOR_MCP_ROOT: dirname(source),
-        ANTHROPIC_API_KEY: "",
-        OPENAI_API_KEY: "",
-        GOOGLE_GENERATIVE_AI_API_KEY: "",
+        ...noKeys,
       },
     });
     const protocolErrors: Error[] = [];
@@ -174,6 +198,12 @@ function withMcp(run: (client: Client, call: CallTool, source: string, output: s
     }
   });
 }
+
+test("MCP accepts gateway and checks its key before translation", () =>
+  withMcp(async (_, call, source) => {
+    const result = await call("translate_project", { source, locales: "fr", provider: "gateway" }, true);
+    expect(result.error).toContain("AI_GATEWAY_API_KEY");
+  }));
 
 test("MCP rejects workspace escapes, symlinked catalogs and client-supplied API URLs", () =>
   withMcp(async (client, call, source) => {
