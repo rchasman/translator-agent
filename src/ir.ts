@@ -2,6 +2,9 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
+import { isKnownLocale, validateLocale } from "./locales.ts";
+import { LocaleProfileSchema, punctuationSchema, PROMPT_VERSION } from "./transcreate.ts";
+export { LocaleProfileSchema, LocaleExampleSchema, PROMPT_VERSION } from "./transcreate.ts";
 
 export const segmentKindSchema = z.enum(["heading", "body", "cta", "label", "meta", "attr"]);
 export type SegmentKind = z.infer<typeof segmentKindSchema>;
@@ -10,6 +13,7 @@ export type Segment = {
   id: string;
   file: string;
   kind: SegmentKind;
+  styleHint?: SegmentKind;
   source: string;
   placeholders: Placeholder[];
   maxChars?: number;
@@ -22,16 +26,89 @@ export type ExtractedDocument = {
   segments: Segment[];
   meta: unknown;
 };
-export const ProjectConfigSchema = z.object({
-  sourceLocale: z.string().default("en"),
-  defaultLocales: z.array(z.string()).default(["ja", "de", "fr", "es", "ar"]),
-  voice: z.string().default(""),
-  voiceVersion: z.string().default("1"),
-  formality: z.string().default(""),
-  doNotTranslate: z.array(z.string().min(1)).default([]),
-  glossary: z.record(z.string(), z.record(z.string(), z.string())).default({}),
-});
+type Glossary = Record<string, Record<string, string>>;
+export function normalizeGlossary(input: Glossary, ctx: z.RefinementCtx, configured: string[]) {
+  const custom = new Set(configured.map((tag) => tag.toLowerCase()));
+  const known = (tag: string) => custom.has(tag.toLowerCase()) || isKnownLocale(tag);
+  const entries = Object.entries(input);
+  if (entries.every(([, values]) => Object.keys(values).every(known))) return input;
+  if (!entries.every(([key]) => known(key))) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "Glossary must be either { term: { locale: translation } } or { locale: { term: translation } }",
+    });
+    return z.NEVER;
+  }
+  const terms = new Map<string, Record<string, string>>();
+  for (const [locale, values] of entries) {
+    for (const [term, translation] of Object.entries(values)) {
+      const translations = terms.get(term) ?? {};
+      translations[locale] = translation;
+      terms.set(term, translations);
+    }
+  }
+  return Object.fromEntries(terms);
+}
+const localeKey = z
+  .string()
+  .min(1)
+  .refine((key) => {
+    try {
+      return Boolean(validateLocale(key));
+    } catch {
+      return false;
+    }
+  }, "Invalid locale");
+export const ProjectConfigSchema = z
+  .object({
+    $schema: z.string().optional(),
+    sourceLocale: z.string().default("en"),
+    defaultLocales: z.array(z.string()).default(["ja", "de", "fr", "es", "ar"]),
+    voice: z.string().default(""),
+    voiceVersion: z.string().default("1"),
+    formality: z.string().default(""),
+    doNotTranslate: z.array(z.string().min(1)).default([]),
+    glossary: z.record(z.string().min(1), z.record(z.string().min(1), z.string().min(1))).default({}),
+    forbiddenPunctuation: punctuationSchema.default([]),
+    locales: z.record(localeKey, LocaleProfileSchema).default({}),
+    review: z.boolean().default(true),
+    reviewModel: z.string().min(1).max(120).optional(),
+  })
+  .strict()
+  .transform((config, ctx) => ({
+    ...config,
+    glossary: normalizeGlossary(config.glossary, ctx, [
+      ...config.defaultLocales,
+      ...Object.keys(config.locales),
+    ]),
+  }));
 export type ProjectConfig = z.infer<typeof ProjectConfigSchema>;
+export function localeProfileFor(config: Partial<ProjectConfig>, locale: string) {
+  const profiles = config.locales ?? {};
+  return (
+    profiles[locale] ??
+    Object.entries(profiles).find(([tag]) => tag.toLowerCase() === locale.toLowerCase())?.[1]
+  );
+}
+export function forbiddenPunctuationFor(config: Partial<ProjectConfig>, locale: string) {
+  return localeProfileFor(config, locale)?.forbiddenPunctuation ?? config.forbiddenPunctuation ?? [];
+}
+export function computeRecipeHash(config: ProjectConfig, locale: string) {
+  // Glossary terms affect only matching segment keys. A glossary-only profile
+  // has no additional editorial guidance, including its default empty arrays.
+  const { glossary: _glossary, ...profile } = localeProfileFor(config, locale) ?? {};
+  const hasGuidance = Object.values(profile).some((value) => (Array.isArray(value) ? value.length : value));
+  const recipe = [
+    PROMPT_VERSION,
+    config.voice,
+    config.formality,
+    config.doNotTranslate,
+    forbiddenPunctuationFor(config, locale),
+    hasGuidance ? profile : null,
+  ];
+  return createHash("sha256").update(JSON.stringify(recipe)).digest("hex");
+}
 export async function loadProjectConfig(dir: string) {
   try {
     return ProjectConfigSchema.parse(JSON.parse(await readFile(join(dir, "translator.config.json"), "utf8")));

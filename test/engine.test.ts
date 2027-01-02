@@ -1,8 +1,9 @@
 import { expect, test } from "bun:test";
+import { validateSegment, verifySegmentTranslation as hostedVerify } from "../api/lib/batch-translate";
 import { extractDocument, applyDocument } from "../src/adapters/index.ts";
 import { HydratedHtmlError } from "../src/adapters/html.ts";
 import { verifySegmentTranslation, verifyHtmlStructure } from "../src/verify.ts";
-import { ProjectConfigSchema, computeSegmentKey, countWords } from "../src/ir.ts";
+import { ProjectConfigSchema, computeRecipeHash, computeSegmentKey, countWords } from "../src/ir.ts";
 import {
   createMockProviderRail,
   createMockX402Rail,
@@ -16,7 +17,7 @@ import { mkdtemp, rm, writeFile, readFile, access } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { translateProject, buildProject, verifyProject, quoteProject } from "../src/pipeline.ts";
-import { loadCatalog, saveCatalog } from "../src/catalog.ts";
+import { glossaryFor, loadCatalog, saveCatalog } from "../src/catalog.ts";
 
 const html = `<!DOCTYPE html><html lang='en'><head><title>Tea</title><meta name="description" content='Good &amp; hot'></head>
 <body><h1>Tea &amp; cakes</h1><p>See <a href="/buy" title='Go'><strong>our tea</strong></a><br> <code>x &lt; y</code>.</p>
@@ -360,9 +361,9 @@ test("a late 429 checkpoints the paid batch, skips queued work and resumes from 
       } satisfies Parameters<typeof translateProject>[0];
       await expect(translateProject(opts)).rejects.toThrow(/429/);
       expect(requests).toBe(2);
-      expect(await quoteProject(opts)).toMatchObject({ hits: 50, misses: 51 });
+      expect(await quoteProject(opts)).toMatchObject({ hits: 25, misses: 76 });
       const result = await translateProject(opts);
-      expect(result.spentMicros).toBe(24n);
+      expect(result.spentMicros).toBe(48n);
       expect((await quoteProject(opts)).misses).toBe(0);
     } finally {
       server.stop(true);
@@ -477,6 +478,504 @@ test("concurrent L402 proofs reserve once and a paid in-flight response survives
       await expect(translateProject(opts)).rejects.toThrow(/max-spend/);
       expect(signed).toBe(1);
       expect((await quoteProject(opts)).hits).toBe(1);
+    } finally {
+      server.stop(true);
+    }
+  }));
+
+test("glossary orientation is global, term-first wins ties and profile terms override", () => {
+  const config = ProjectConfigSchema.parse({
+    glossary: { he: { app: "יישום", boy: "ילד", SSA: "SSA", it: "זה" }, ru: { app: "приложение" } },
+    locales: { he: { glossary: { app: "אפליקציה" } } },
+  });
+  expect(config.glossary.app).toEqual({ he: "יישום", ru: "приложение" });
+  expect(glossaryFor(config, "he")).toEqual({ app: "אפליקציה", boy: "ילד", SSA: "SSA", it: "זה" });
+  expect(ProjectConfigSchema.parse({ glossary: { he: { it: "lui" } } }).glossary).toEqual({
+    he: { it: "lui" },
+  });
+  for (const locale of ["pt-PT", "es-419", "sr-Latn", "zh-Hans", "zh-Hant", "nb", "tl", "iw", "in", "HE"]) {
+    expect(ProjectConfigSchema.parse({ glossary: { word: { [locale]: "x" } } }).glossary.word).toEqual({
+      [locale]: "x",
+    });
+  }
+  for (const input of [
+    { glossary: { word: { he: "a" }, ru: { boy: "b" } } },
+    { glossary: { word: { app: "x" } } },
+    { voic: "x" },
+    { locales: { "bad/locale": {} } },
+    { locales: { he: { adress: "x" } } },
+    { locales: { ru: { examples: [{ source: "a", translated: "b", typo: true }] } } },
+  ])
+    expect(ProjectConfigSchema.safeParse(input).success).toBe(false);
+});
+
+test("printf position, Unicode length and editorial punctuation have distinct gates", () => {
+  const item = {
+    id: "id",
+    file: "a.json",
+    kind: "label",
+    placeholders: [],
+    source: "%@ %lld",
+  } satisfies import("../src/ir.ts").Segment;
+  const verify = (text: string) => verifySegmentTranslation(item, text, {});
+  expect(verify("%2$lld для %1$@").ok).toBe(true);
+  for (const text of ["%lld %@", "%@", "%@ %lld %s"]) expect(verify(text).ok).toBe(false);
+  const sale = { ...item, source: "20% off https://a.test/x%20a %%d" };
+  expect(verifySegmentTranslation(sale, "Скидка 20% https://a.test/x%20a", {}).ok).toBe(true);
+  expect(verifySegmentTranslation({ ...item, source: "x", maxChars: 1 }, "😀😀", {}).styleErrors).toContain(
+    "Exceeds maxChars (1)"
+  );
+  const config = ProjectConfigSchema.parse({
+    forbiddenPunctuation: ["—", ";"],
+    locales: { he: { forbiddenPunctuation: ["!"] } },
+  });
+  const check = (text: string, targetLocale?: string) =>
+    verifySegmentTranslation({ ...item, source: "x" }, text, { ...config, targetLocale });
+  expect(check("а — б;")).toMatchObject({
+    ok: true,
+    errors: [],
+    styleErrors: [expect.any(String), expect.any(String)],
+  });
+  expect(check("а – б").styleErrors).toHaveLength(1);
+  expect(check("א־ב 1–5 &nbsp; &amp; &#123; &#x1F;").styleErrors).toEqual([]);
+  expect(check("א — ב;", "he").styleErrors).toEqual([]);
+  expect(check("הי!", "he").styleErrors).toHaveLength(1);
+});
+
+test("JSON style hints keep human and legacy AI label keys; recipe changes invalidate only versioned AI", () =>
+  project(async (sourceDir) => {
+    const content = JSON.stringify({
+      title: "Name",
+      closeLabel: "Close",
+      meta: "Meta",
+      saveButton: "Save",
+      story: "Story",
+      x: "Plain",
+    });
+    const doc = extractDocument({ type: "json", relativePath: "a.json", content });
+    expect(doc.segments.map((item) => item.styleHint)).toEqual([
+      "heading",
+      "attr",
+      "meta",
+      "cta",
+      "body",
+      "label",
+    ]);
+    expect(doc.segments.every((item) => item.kind === "label")).toBe(true);
+    await writeFile(join(sourceDir, "a.json"), content);
+    const entries = Object.fromEntries(
+      doc.segments.map(({ id, source }, i) => [
+        id,
+        {
+          source,
+          translated: "текст",
+          origin: i === 1 ? "human" : "ai",
+          kind: "label",
+          status: "ok",
+          recipeHash: i === 0 || i === 1 ? "old" : undefined,
+          key: computeSegmentKey({
+            source,
+            sourceLocale: "en",
+            targetLocale: "ru",
+            kind: "label",
+            voiceVersion: "1",
+            matchingGlossary: {},
+          }),
+        } satisfies import("../src/catalog.ts").CatalogEntry,
+      ])
+    );
+    await saveCatalog(join(sourceDir, ".translator"), { locale: "ru", entries });
+    expect(await quoteProject({ sourceDir, locales: ["ru"] })).toMatchObject({ hits: 5, misses: 1 });
+  }));
+
+test("remote retries include the failed native draft and keep final style warnings without English fallback", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ saveButton: "Save" }));
+    await writeFile(
+      join(sourceDir, "translator.config.json"),
+      JSON.stringify({
+        formality: "plain",
+        locales: { he: { register: "casual", forbiddenPunctuation: ["—"] } },
+      })
+    );
+    const requests: unknown[] = [];
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(req) {
+        requests.push(await req.json());
+        return Response.json({
+          reviewed: false,
+          promptVersion: "2",
+          results: [{ id: "a.json#saveButton", translated: "שמרו — עכשיו" }],
+        });
+      },
+    });
+    try {
+      const result = await translateProject({
+        sourceDir,
+        locales: ["he"],
+        mode: "remote",
+        apiUrl: server.url.href,
+      });
+      expect(result).toMatchObject({ needsReview: 0, calls: 2 });
+      expect(requests[0]).toMatchObject({
+        review: true,
+        formality: "plain",
+        forbiddenPunctuation: ["—"],
+        localeProfile: { register: "casual" },
+      });
+      expect(requests[1]).toMatchObject({
+        review: false,
+        segments: [
+          {
+            context: "saveButton",
+            styleHint: "cta",
+            previous: "שמרו — עכשיו",
+            errors: [expect.stringContaining("—")],
+          },
+        ],
+      });
+      const entry = (await loadCatalog(join(sourceDir, ".translator"), "he")).entries["a.json#saveButton"];
+      expect(entry).toMatchObject({
+        translated: "שמרו — עכשיו",
+        status: "ok",
+        warnings: expect.arrayContaining([expect.stringContaining("—")]),
+        reviewed: false,
+        recipeHash: expect.any(String),
+        model: expect.any(String),
+      });
+    } finally {
+      server.stop(true);
+    }
+  }));
+
+test("already retried hosted style warnings do not cause another paid request", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ title: "Names" }));
+    await writeFile(
+      join(sourceDir, "translator.config.json"),
+      JSON.stringify({ forbiddenPunctuation: [";"] })
+    );
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      fetch() {
+        return Response.json({
+          results: [{ id: "a.json#title", translated: "Имена;", retried: true }],
+          billing: { amountMicros: "100" },
+        });
+      },
+    });
+    try {
+      const result = await translateProject({
+        sourceDir,
+        locales: ["ru"],
+        mode: "remote",
+        apiUrl: server.url.href,
+      });
+      expect(result.calls).toBe(1);
+      expect(result.spentMicros).toBe(100n);
+      expect((await loadCatalog(join(sourceDir, ".translator"), "ru")).entries["a.json#title"]).toMatchObject(
+        {
+          translated: "Имена;",
+          status: "ok",
+          warnings: [expect.stringContaining(";")],
+        }
+      );
+    } finally {
+      server.stop(true);
+    }
+  }));
+
+test("BYOK gateway uses the configured editor, filters the brief, and stores the reviewed native revision", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ saveButton: "Save name" }));
+    await writeFile(
+      join(sourceDir, "translator.config.json"),
+      JSON.stringify({
+        reviewModel: "editor/test",
+        glossary: { name: { he: "שם" }, unused: { he: "מיותר" } },
+        locales: { he: { addressPolicy: "plural", glossary: { extra: "נוסף" } } },
+      })
+    );
+    const script = `
+      import { mock } from "bun:test";
+      import * as ai from "ai";
+      const calls = [];
+      mock.module("ai", () => ({ ...ai, generateText: async ({ model, prompt }) => {
+        const payload = JSON.parse(prompt);
+        calls.push({ model: model.modelId, ...payload });
+        const { id, draft } = payload.segments[0];
+        return { output: draft ? { reviews: [{ id, verdict: "revise", issue: "address", translated: "שמרו את השם" }] }
+          : { results: [{ id, translated: "שמור את השם" }] } };
+      }}));
+      const { translateProject } = await import("./src/pipeline.ts");
+      await translateProject({ sourceDir: process.env.TEST_DIR, mode: "byok", provider: "gateway", model: "draft/test", locales: ["he"] });
+      console.log(JSON.stringify(calls));
+    `;
+    const result = Bun.spawnSync([process.execPath, "-e", script], {
+      cwd: join(import.meta.dir, ".."),
+      env: { ...process.env, TEST_DIR: sourceDir, AI_GATEWAY_API_KEY: "test" },
+    });
+    expect(result.exitCode).toBe(0);
+    const calls = JSON.parse(result.stdout.toString());
+    expect(calls).toMatchObject([
+      {
+        model: "draft/test",
+        brief: { targetLocale: "he", localeProfile: { addressPolicy: "plural" } },
+        segments: [{ styleHint: "cta", context: "saveButton" }],
+      },
+      { model: "editor/test", segments: [{ draft: "שמור את השם" }] },
+    ]);
+    expect(calls[0].brief.glossary).toEqual({ name: "שם" });
+    expect(calls[0].brief.localeProfile.glossary).toEqual({});
+    expect(
+      (await loadCatalog(join(sourceDir, ".translator"), "he")).entries["a.json#saveButton"]
+    ).toMatchObject({
+      translated: "שמרו את השם",
+      model: "draft/test",
+      reviewed: true,
+      status: "ok",
+    });
+  }));
+
+test("ISO and project-specific glossary codes, schema hints, case-insensitive profiles and selective recipe caching", () => {
+  const config = ProjectConfigSchema.parse({
+    $schema: "config.json",
+    defaultLocales: ["xyz"],
+    locales: { abc: {}, "PT-br": { register: "warm", glossary: { tea: "chá" } } },
+    glossary: { hi: { eu: "kaixo", cy: "helo", xyz: "x", abc: "a" } },
+  });
+  expect(config.glossary.hi?.eu).toBe("kaixo");
+  expect(glossaryFor(config, "pt-BR")).toEqual({ tea: "chá" });
+  const hash = computeRecipeHash(config, "pt-BR");
+  const glossaryOnly = ProjectConfigSchema.parse({ locales: { he: { glossary: { app: "יישום" } } } });
+  expect(computeRecipeHash(glossaryOnly, "he")).toBe(computeRecipeHash(ProjectConfigSchema.parse({}), "he"));
+  config.locales["PT-br"]!.glossary.tea = "different";
+  expect(computeRecipeHash(config, "PT-br")).toBe(hash);
+  config.locales["PT-br"]!.register = "formal";
+  expect(computeRecipeHash(config, "pt-BR")).not.toBe(hash);
+});
+
+test("JSON hints use complete key tokens, not health or variant substrings", () => {
+  const doc = extractDocument({
+    type: "json",
+    relativePath: "a.json",
+    content: JSON.stringify({
+      health: "OK",
+      variant: "B",
+      closeLabel: "Close",
+      "hero/aria-label": "Hi",
+      saveCTA: "Save",
+    }),
+  });
+  expect(doc.segments.map((s) => s.styleHint)).toEqual(["label", "label", "attr", "attr", "cta"]);
+});
+
+test("ICU branches compare placeholders per alternative, require balanced other and preserve select keys", () => {
+  const check = (source: string, text: string, ok: boolean) => {
+    const item = {
+      id: "a",
+      file: "a.json",
+      kind: "label",
+      placeholders: [],
+      source,
+    } satisfies import("../src/ir.ts").Segment;
+    expect(verifySegmentTranslation(item, text, {}).ok).toBe(ok);
+    expect(
+      validateSegment({ ...item, placeholders: ["<1>", "</1>"].filter((tag) => source.includes(tag)) }, text)
+    ).toBe(ok);
+  };
+  const source = "{n, plural, one {<1>{name}</1> %@ name} other {<1>{name}</1> %@ names}}";
+  const ru =
+    "{n, plural, one {<1>{name}</1> %@ имя} few {<1>{name}</1> %@ имени} many {<1>{name}</1> %@ имён} other {<1>{name}</1> %@ имени}}";
+  check(source, ru, true);
+  for (const broken of [
+    ru.slice(0, -1),
+    ru + "}",
+    ru.replace("other", "zero"),
+    ru.replace("{name}", "{foo}"),
+    ru.replace("%@", "%s"),
+    ru.replace("<1>", "<2>"),
+  ])
+    check(source, broken, false);
+  const nested = "{g, select, male {" + source + "} female {She} other {They}}";
+  check(nested, nested.replace(source, ru), true);
+  check(nested, nested.replace("female", "x"), false);
+});
+
+test("printf width, precision and dynamic widths preserve argument order without Hungarian or percentage false positives", () => {
+  for (const [source, text, ok] of [
+    ["%.1f %@", "%@ %.1f", false],
+    ["%.1f %@", "%2$@ %1$.2f", true],
+    ["%02d", "", false],
+    ["50% off", "50%-a", true],
+    ["20% off", "20%", true],
+    ["%*d", "%d", false],
+    ["%.*f", "%f", false],
+    ["%.*f", "%*f", false],
+  ] satisfies [string, string, boolean][]) {
+    const item = {
+      id: "a",
+      file: "a.json",
+      source,
+      kind: "body",
+      placeholders: [],
+    } satisfies import("../src/ir.ts").Segment;
+    expect(verifySegmentTranslation(item, text || "x", {}).ok).toBe(ok);
+    expect(validateSegment(item, text || "x")).toBe(ok);
+  }
+});
+
+test("counts and local character budgets warn without rejecting human copy; omitted protected terms still fail", () => {
+  const item = {
+    id: "a",
+    file: "a.json",
+    source: "Acme Acme",
+    kind: "label",
+    placeholders: [],
+  } satisfies import("../src/ir.ts").Segment;
+  const config = { doNotTranslate: ["Acme"] };
+  expect(verifySegmentTranslation({ ...item, maxChars: 2 }, "Acme", config)).toMatchObject({
+    ok: true,
+    styleErrors: [expect.any(String), expect.any(String)],
+  });
+  expect(hostedVerify(item, "Acme", config)).toMatchObject({ ok: true, styleErrors: [expect.any(String)] });
+  expect(verifySegmentTranslation(item, "א", config).ok).toBe(false);
+  expect(validateSegment(item, "א", config.doNotTranslate)).toBe(false);
+});
+
+test("local orchestration keeps reviewed style-only drafts after a broken or transient retry", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ title: "Save %@" }));
+    await writeFile(
+      join(sourceDir, "translator.config.json"),
+      JSON.stringify({ forbiddenPunctuation: [";", "—"] })
+    );
+    let retry: string | undefined;
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(req) {
+        const initial = JSON.parse(await req.text()).review;
+        if (!initial && retry === undefined) return new Response("busy", { status: 503 });
+        return Response.json({
+          promptVersion: "2",
+          results: [{ id: "a.json#title", reviewed: initial, translated: initial ? "שמרו; %@" : retry }],
+        });
+      },
+    });
+    try {
+      for (retry of ["שמרו", "חדש; — %@", "Save %@", undefined]) {
+        const result = await translateProject({
+          sourceDir,
+          locales: ["he"],
+          mode: "remote",
+          apiUrl: server.url.href,
+          refresh: true,
+        });
+        expect(result.calls).toBe(2);
+        expect(result.unreviewed).toBe(0);
+        expect(
+          (await loadCatalog(join(sourceDir, ".translator"), "he")).entries["a.json#title"]
+        ).toMatchObject({
+          translated: "שמרו; %@",
+          reviewed: true,
+          status: "ok",
+          warnings: [expect.stringContaining(";")],
+        });
+      }
+    } finally {
+      server.stop(true);
+    }
+  }));
+
+test("versioned refresh failures preserve prior AI text, its recipe and stale verification", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ title: "Save" }));
+    let translated = "Сохранить";
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      fetch() {
+        return Response.json({ promptVersion: "2", results: [{ id: "a.json#title", translated }] });
+      },
+    });
+    const opts = { sourceDir, locales: ["ru"], mode: "remote", apiUrl: server.url.href } satisfies Parameters<
+      typeof translateProject
+    >[0];
+    try {
+      await translateProject(opts);
+      const before = await loadCatalog(join(sourceDir, ".translator"), "ru");
+      await writeFile(join(sourceDir, "translator.config.json"), JSON.stringify({ voice: "warm" }));
+      expect((await verifyProject(opts)).stale).toBe(1);
+      translated = "";
+      expect((await translateProject(opts)).calls).toBe(2);
+      expect(await loadCatalog(join(sourceDir, ".translator"), "ru")).toEqual(before);
+      expect((await quoteProject(opts)).misses).toBe(1);
+    } finally {
+      server.stop(true);
+    }
+  }));
+
+test("hosted version and review diagnostics reach summary; legacy responses do not claim a current recipe", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify(["Hi", "Bye"]));
+    let promptVersion: string | undefined = "1";
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      fetch() {
+        return Response.json({
+          promptVersion,
+          reviewError: "timeout",
+          reviewed: false,
+          results: [
+            { id: "a.json#0", translated: "Salut", reviewed: true },
+            { id: "a.json#1", translated: "Adieu", reviewed: false },
+          ],
+        });
+      },
+    });
+    const opts = { sourceDir, locales: ["fr"], mode: "remote", apiUrl: server.url.href } satisfies Parameters<
+      typeof translateProject
+    >[0];
+    try {
+      await expect(translateProject(opts)).rejects.toThrow(/promptVersion/);
+      promptVersion = undefined;
+      const report = await translateProject(opts);
+      expect(report).toMatchObject({ unreviewed: 1, reviewError: "timeout" });
+      expect(report.warnings.join(" ")).toContain("promptVersion");
+      const entries = (await loadCatalog(join(sourceDir, ".translator"), "fr")).entries;
+      expect(entries["a.json#0"]?.recipeHash).toBeUndefined();
+      expect(entries["a.json#0"]?.reviewed).toBe(true);
+      expect(entries["a.json#1"]?.reviewed).toBe(false);
+    } finally {
+      server.stop(true);
+    }
+  }));
+
+test("remote reservations enforce character floors and voice bounds before network access", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify(["x".repeat(51)]));
+    let sent = 0;
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      fetch() {
+        sent++;
+        return new Response(null, { status: 400 });
+      },
+    });
+    const opts = { sourceDir, locales: ["fr"], mode: "remote", apiUrl: server.url.href } satisfies Parameters<
+      typeof translateProject
+    >[0];
+    try {
+      await expect(translateProject({ ...opts, maxSpendUsd: "0.001" })).rejects.toThrow(/max-spend/);
+      await writeFile(join(sourceDir, "translator.config.json"), JSON.stringify({ voice: "x".repeat(4001) }));
+      await expect(translateProject(opts)).rejects.toThrow(/voice/);
+      expect(sent).toBe(0);
     } finally {
       server.stop(true);
     }

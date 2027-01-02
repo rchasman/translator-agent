@@ -2,6 +2,8 @@ import { BatchRequestSchema, isTranslationProviderReady, quoteSegments, translat
 import { apiKeys, billingSummary, finishPayment, hashRequest, negotiatePayment } from "../../../lib/rails";
 import { getArtifactStore } from "../../../lib/storage";
 
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   const parsed = BatchRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid_request" }, { status: 400 });

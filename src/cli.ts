@@ -232,6 +232,8 @@ type TranslateFlags = ProjectFlags &
     maxSpend?: string;
     mockLlm?: boolean;
     allowReview?: boolean;
+    review?: boolean;
+    reviewModel?: string;
   };
 
 projectCommand("translate", "Translate cache misses and save catalogs", true)
@@ -247,6 +249,8 @@ projectCommand("translate", "Translate cache misses and save catalogs", true)
   .option("--dry-run", "plan without writes, calls or spending")
   .option("--max-spend <usd>", "reject quotes above this USD amount")
   .option("--mock-llm", "use the local mock model")
+  .option("--no-review", "skip native copy-editor review")
+  .option("--review-model <id>", "BYOK native copy-editor model")
   .option("--allow-review", "exit successfully even when translations need review")
   .action(async (flags: TranslateFlags) => {
     const { rail, provider, model, concurrency, apiUrl, dryRun, mockLlm, maxSpend } = flags;
@@ -260,12 +264,20 @@ projectCommand("translate", "Translate cache misses and save catalogs", true)
       dryRun,
       mockLlm: Boolean(mockLlm),
       maxSpendUsd: maxSpend,
+      review: flags.review === false ? false : undefined,
+      reviewModel: flags.reviewModel,
     });
     if (result.needsReview > 0 && !flags.allowReview) process.exitCode = 1;
     console.log(
       flags.json
         ? jsonText(result)
-        : `${result.quote.hits} hits, ${result.quote.misses} misses, quote $${result.quote.costUsd}, ${result.calls} calls, ${result.translated} translated, ${result.needsReview} need review, spent $${result.spentUsd}`
+        : [
+            `${result.quote.hits} hits, ${result.quote.misses} misses, quote $${result.quote.costUsd}`,
+            `${result.calls} calls, ${result.translated} translated, ${result.needsReview} need review`,
+            `${result.unreviewed} unreviewed, spent $${result.spentUsd}`,
+            ...(result.reviewError ? [`review error: ${result.reviewError}`] : []),
+            ...result.warnings,
+          ].join("; ")
     );
   });
 
