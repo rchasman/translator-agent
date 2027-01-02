@@ -92,7 +92,8 @@
         <pre translate="no"><code><span class="ps"></span>gh secret set TRANSLATOR_API_KEY</code></pre>
         <button data-copy data-ui="copy">{{ui_copy}}</button>
       </div>
-      <p>Paste your hosted key at the prompt. Allow Actions to create pull requests in repository settings. Save this workflow for <code>./content</code> and run it on <code>main</code> to start. The example rejects quotes over $5.</p>
+      <p>Paste your hosted key at the prompt. Save this workflow for <code>./content</code> and run it on <code>main</code> to start. The example rejects quotes over $5.</p>
+      <p>For zero-click sync, enable <strong>Allow GitHub Actions to create and approve pull requests</strong> and <strong>Allow auto-merge</strong> in repository settings. GitHub merges each translation PR after required checks pass, or immediately if none are required. You keep a reviewable PR history. For manual review, remove the <code>Auto-merge translation PR</code> step.</p>
       <h3><code>.github/workflows/i18n.yml</code></h3>
       <div class="terminal">
         <pre translate="no" tabindex="0"><code>{{ciWorkflow}}</code></pre>

@@ -70,6 +70,77 @@ Use Bun. Substitute the real source and target locales throughout. Keep catalogs
    bunx translator-agent build -s ./dist -o ./out
    ```
 
+## Hosted CI & GitHub Actions
+
+Set the hosted key with `gh secret set TRANSLATOR_API_KEY`. Save this workflow as `.github/workflows/i18n.yml`. Adjust `./content` and `content/.translator/` together. Confirm the $5 spending cap before running on `main`. Leave the PR drift check optional if you sync after merge.
+
+For zero-click translation sync, enable **Allow GitHub Actions to create and approve pull requests** under **Settings → Actions → General → Workflow permissions** and **Allow auto-merge** under **Settings → General → Pull Requests**. GitHub merges each translation PR after required checks pass, or immediately if none are required. The PR history stays reviewable. For manual review, remove the `Auto-merge translation PR` step.
+
+```yaml
+name: i18n
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+env:
+  CLI: github:rchasman/translator-agent#70787f939477630229e60889d1f909af967bfd3a
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Show translation drift and catalog quote
+        shell: bash
+        run: |
+          bunx --package "$CLI" translator-agent quote -s ./content -l all --json |
+            jq -r '"### Translation delta\n\(.misses) missing segments across locales · \(.missWords) word-locales · $\(.costUsd) quoted"' >> "$GITHUB_STEP_SUMMARY"
+      - name: Check for missing, stale or invalid translations
+        run: bunx --package "$CLI" translator-agent verify -s ./content -l all
+
+  sync:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: i18n-sync
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: oven-sh/setup-bun@v2
+      - name: Translate only uncached segments
+        env:
+          TRANSLATOR_API_KEY: ${{ secrets.TRANSLATOR_API_KEY }}
+        run: bunx --package "$CLI" translator-agent translate -s ./content -l all --rail remote --max-spend 5
+      - run: bunx --package "$CLI" translator-agent verify -s ./content -l all
+      - uses: peter-evans/create-pull-request@v7
+        id: cpr
+        with:
+          branch: i18n/sync
+          base: main
+          add-paths: content/.translator/
+          title: Sync translation catalogs
+          commit-message: Sync translation catalogs
+      - name: Auto-merge translation PR
+        if: steps.cpr.outputs.pull-request-url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+        run: |
+          gh pr merge "$PR_URL" --auto --merge --delete-branch \
+            || gh pr merge "$PR_URL" --merge --delete-branch
+```
+
 ## MCP over stdio
 
 In Claude Code, Codex, Cursor or fx, set `TRANSLATOR_MCP_ROOT` to the allowed workspace (default: server working directory) and launch `bunx translator-agent mcp`. Keep all paths inside that root.

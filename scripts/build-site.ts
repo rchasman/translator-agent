@@ -24,6 +24,10 @@ const template = await Bun.file("www/index.html").text();
 const readme = await Bun.file("README.md").text();
 const ciWorkflow = readme.match(/```yaml\n(name: i18n\n[\s\S]*?)\n```/)?.[1];
 if (!ciWorkflow) throw new Error("Missing i18n workflow in README.md");
+const skill = await Bun.file("skills/translator-agent/SKILL.md").text();
+if (!skill.includes("```yaml\n" + ciWorkflow + "\n```")) {
+  throw new Error("Sync the i18n workflow in SKILL.md with README.md");
+}
 const json = JSON.stringify(locales);
 const hash = new Bun.CryptoHasher("sha256").update(json).digest("hex").slice(0, 16);
 const data = `/data/locales-${hash}.json`;
@@ -257,7 +261,7 @@ ${locales.map(({ code, name, script, dir }) => `- [${name} (${code})](${urlFor(c
 
 await Promise.all([
   Bun.write(out + data, json),
-  Bun.write(`${out}/skill.md`, Bun.file("skills/translator-agent/SKILL.md")),
+  Bun.write(`${out}/skill.md`, skill),
   Bun.write(`${out}/llms.txt`, brief),
   Bun.write(`${out}/llms-full.txt`, full),
   Bun.write(`${out}/.well-known/mcp.json`, JSON.stringify(mcp, null, 2)),

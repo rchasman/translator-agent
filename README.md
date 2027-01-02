@@ -21,7 +21,7 @@ Both paths write reviewable catalogs to Git. Merge them once and `build` renders
    gh secret set TRANSLATOR_API_KEY
    ```
 
-2. In **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**. The workflow uses GitHub's built-in token to open PRs, not to approve them.
+2. For zero-click translation sync, enable **Allow GitHub Actions to create and approve pull requests** under **Settings → Actions → General → Workflow permissions** and **Allow auto-merge** under **Settings → General → Pull Requests**. GitHub merges each translation PR after required checks pass, or immediately if none are required. The PR history stays reviewable. For manual review, remove the `Auto-merge translation PR` step.
 3. Save this as **`.github/workflows/i18n.yml`**. It uses a pinned CLI from GitHub. Replace `./content` and `content/.translator/` together if your source lives elsewhere. Change `all` in every command to a list like `fr,ja` to start small.
 
 ```yaml
@@ -35,7 +35,7 @@ on:
 permissions:
   contents: read
 env:
-  CLI: github:rchasman/translator-agent#4c03fe655a2e4181f953a5d9858abb3165b019a2
+  CLI: github:rchasman/translator-agent#70787f939477630229e60889d1f909af967bfd3a
 
 jobs:
   check:
@@ -72,17 +72,26 @@ jobs:
         run: bunx --package "$CLI" translator-agent translate -s ./content -l all --rail remote --max-spend 5
       - run: bunx --package "$CLI" translator-agent verify -s ./content -l all
       - uses: peter-evans/create-pull-request@v7
+        id: cpr
         with:
           branch: i18n/sync
           base: main
           add-paths: content/.translator/
           title: Sync translation catalogs
           commit-message: Sync translation catalogs
+      - name: Auto-merge translation PR
+        if: steps.cpr.outputs.pull-request-url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+        run: |
+          gh pr merge "$PR_URL" --auto --merge --delete-branch \
+            || gh pr merge "$PR_URL" --merge --delete-branch
 ```
 
 **On a PR**, open the Actions run summary from the PR's Checks tab for the quote. `verify` fails on drift, including missing first-run catalogs. Leave this check optional if you sync after merge. To enforce it before merge, translate and commit the catalogs on the source branch instead.
 
-**On a push to `main` or a manual run on `main`**, the hosted job rejects quotes over $5 before translating. Adjust `--max-spend` for your first sync. If verification passes and catalogs changed, the job opens or updates one `i18n/sync` PR. Review and merge it promptly: until those catalogs land on `main`, another run can charge for the same misses.
+**On a push to `main` or a manual run on `main`**, the hosted job rejects quotes over $5 before translating. Adjust `--max-spend` for your first sync. If verification passes and catalogs changed, the job opens or updates one `i18n/sync` PR. If the PR is waiting for checks or review, avoid rerunning sync until it merges. Another run can charge for the same misses.
 
 ## Nuance in production
 
