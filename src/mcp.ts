@@ -1,11 +1,11 @@
 import { lstatSync, readdirSync, realpathSync, statSync } from "node:fs";
-import { readdir, stat } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { extractDocument } from "./adapters/index.ts";
+import { loadSources } from "./briefs.ts";
 import { countWords, type Segment } from "./ir.ts";
 import { resolveLocales } from "./locales.ts";
 import {
@@ -17,7 +17,6 @@ import {
   type TranslateProjectOptions,
 } from "./pipeline.ts";
 import { detectProvider, providerSchema } from "./provider.ts";
-import { scan } from "./scanner.ts";
 
 export const railSchema = z.enum(["byok", "mock-provider", "mock-x402", "mock-l402", "remote"]);
 export { providerKeys } from "./provider.ts";
@@ -52,42 +51,18 @@ export async function translateSummary({
   return { rail: mode, ...summary };
 }
 
-async function extractSegments(source: string, allowHydrated?: boolean) {
+async function extractSegments(options: ProjectOptions) {
+  const { docs } = await loadSources(options);
   const preview: Pick<Segment, "id" | "file" | "kind" | "source">[] = [];
-  let fileCount = 0,
-    segmentCount = 0,
+  let segmentCount = 0,
     wordCount = 0;
-  async function collect(path: string) {
-    const file = (await scan(path)).translatable[0];
-    if (!file) return;
-    fileCount++;
-    const relativePath = relative(source, path) || file.relativePath;
-    const doc = extractDocument({ ...file, relativePath }, { allowHydrated });
-    for (const segment of doc.segments) {
+  for (const doc of docs)
+    for (const { id, file, kind, source } of doc.segments) {
       segmentCount++;
-      wordCount += countWords(segment.source);
-      if (preview.length < 10) {
-        const { id, file, kind, source } = segment;
-        preview.push({ id, file, kind, source });
-      }
+      wordCount += countWords(source);
+      if (preview.length < 10) preview.push({ id, file, kind, source });
     }
-  }
-  // Skip generated and hidden trees before reading their contents, like the catalog pipeline.
-  async function walk(dir: string) {
-    const entries = await readdir(dir, { withFileTypes: true });
-    if (dir !== source && entries.some((entry) => entry.name === ".translator-build" && entry.isFile()))
-      return;
-    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-      if (entry.name.startsWith(".") || ["node_modules", "translator.config.json"].includes(entry.name))
-        continue;
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) await walk(path);
-      else if (entry.isFile() && /\.(?:mdx?|html?|json)$/.test(entry.name)) await collect(path);
-    }
-  }
-  if ((await stat(source)).isFile()) await collect(source);
-  else await walk(source);
-  return { fileCount, segmentCount, wordCount, preview };
+  return { fileCount: docs.length, segmentCount, wordCount, preview };
 }
 
 async function verifyCatalog(options: ProjectOptions & { catalogDir: string }) {
@@ -153,7 +128,7 @@ export function createTranslatorMcpServer() {
           resolveConfinedPath(join(catalogs, file.name));
       }
     }
-    return { ...projectOptions(input), sourceDir: source, catalogDir };
+    return { ...projectOptions(input), sourceDir: source, catalogDir, checkBriefPath: resolveConfinedPath };
   }
   const server = new McpServer({ name: "translator-agent", version: "0.1.0" });
   const path = z.string().min(1);
@@ -167,7 +142,8 @@ export function createTranslatorMcpServer() {
       description: "Count source files, segments and words and preview the first ten segments.",
       inputSchema: { source: path, allowHydrated: z.boolean().optional() },
     },
-    ({ source, allowHydrated }) => respond(() => extractSegments(resolveConfinedPath(source), allowHydrated))
+    ({ source, allowHydrated }) =>
+      respond(() => extractSegments({ ...confinedProject({ source }), allowHydrated }))
   );
 
   server.registerTool(

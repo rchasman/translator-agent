@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { copyFile, mkdir, mkdtemp, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
-import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import { copyFile, mkdir, mkdtemp, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import {
   isTransientError,
+  malformedOutput,
+  type TranscreationRequest,
   modelProvider,
   PROMPT_VERSION,
   relevantGlossary,
@@ -10,7 +12,7 @@ import {
 } from "./transcreate.ts";
 import pLimit from "p-limit";
 import { z } from "zod";
-import { applyDocument, extractDocument } from "./adapters/index.ts";
+import { applyDocument } from "./adapters/index.ts";
 import {
   createMockL402Rail,
   createMockProviderRail,
@@ -32,17 +34,19 @@ import {
   saveCatalog,
   type PlannedSegment,
 } from "./catalog.ts";
-import {
-  loadProjectConfig,
-  localeProfileFor,
-  token,
-  type ExtractedDocument,
-  type ProjectConfig,
-} from "./ir.ts";
+import { localeProfileFor, token, type ExtractedDocument, type ProjectConfig } from "./ir.ts";
 import { generateLocaleCSS, generateLocaleStylesheet } from "./locale-styles.ts";
 import { generateMiddleware } from "./middleware-gen.ts";
 import { detectProvider, providerKeys, resolveModel, type ProviderConfig } from "./provider.ts";
-import { scan, type StaticFile } from "./scanner.ts";
+import {
+  briefPath,
+  loadBrief,
+  loadSources,
+  resolveLocaleModels,
+  resolveReviewModel,
+  withBrief,
+} from "./briefs.ts";
+export { resolveLocaleModels } from "./briefs.ts";
 import { verifyHtmlStructure, verifySegmentTranslation } from "./verify.ts";
 
 export type TranslationMode = "byok" | "mock-provider" | "mock-x402" | "mock-l402" | "remote";
@@ -50,6 +54,7 @@ export type ProjectOptions = {
   sourceDir: string;
   locales?: string[];
   catalogDir?: string;
+  checkBriefPath?: (path: string) => void;
   refresh?: boolean;
   allowHydrated?: boolean;
   mockLlm?: boolean;
@@ -70,11 +75,8 @@ const missing = (error: unknown) => error instanceof Error && "code" in error &&
 const contains = (parent: string, child: string) =>
   child === parent || child.startsWith(parent.endsWith(sep) ? parent : parent + sep);
 async function prepare(opts: ProjectOptions, outputDir?: string, discoverLocales = false) {
-  const path = resolve(opts.sourceDir);
-  const single = (await stat(path)).isFile();
-  const root = single ? dirname(path) : path;
-  const catalogDir = resolve(opts.catalogDir ?? join(root, ".translator"));
-  const config = await loadProjectConfig(root);
+  const { docs, assets, catalogDir, config: base, briefsDir } = await loadSources(opts, outputDir);
+  let config = base;
   let requested = opts.locales;
   if (!requested && discoverLocales) {
     try {
@@ -89,34 +91,11 @@ async function prepare(opts: ProjectOptions, outputDir?: string, discoverLocales
   if (!opts.locales && !requested?.length) requested = config.defaultLocales;
   const locales = Array.from(new Set((requested ?? []).map(validateLocale)));
   if (!locales.length) throw new Error("Specify at least one locale");
-  const docs: ExtractedDocument[] = [],
-    assets: StaticFile[] = [];
-  async function collect(absolutePath: string) {
-    const relativePath = relative(root, absolutePath);
-    if (/^\.(?:mdx?|html?|json)$/.test(extname(absolutePath))) {
-      const file = (await scan(absolutePath)).translatable[0]!;
-      docs.push(extractDocument({ ...file, relativePath }, opts));
-    } else assets.push({ relativePath, absolutePath });
+  for (const locale of locales) {
+    opts.checkBriefPath?.(briefPath(briefsDir, locale));
+    const brief = await loadBrief(briefsDir, locale);
+    if (brief) config = withBrief(config, locale, brief.profile, brief.origin);
   }
-  async function walk(dir: string) {
-    const entries = await readdir(dir, { withFileTypes: true });
-    // A build below the source root must never become input to the next run.
-    if (dir !== root && entries.some((entry) => entry.name === ".translator-build" && entry.isFile())) return;
-    for (const item of entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
-      const full = join(dir, item.name);
-      if (
-        full === catalogDir ||
-        full === outputDir ||
-        item.name.startsWith(".") ||
-        ["translator.config.json", "node_modules"].includes(item.name)
-      )
-        continue;
-      if (item.isDirectory()) await walk(full);
-      else if (item.isFile()) await collect(full);
-    }
-  }
-  if (single) await collect(path);
-  else await walk(root);
   const plan = await planTranslation(docs, locales, catalogDir, config, opts);
   const perLocale = plan.map((item) => ({
     locale: item.locale,
@@ -139,7 +118,7 @@ async function prepare(opts: ProjectOptions, outputDir?: string, discoverLocales
     hits: perLocale.reduce((n, item) => n + item.hits, 0),
     misses: perLocale.reduce((n, item) => n + item.misses, 0),
   };
-  return { config, catalogDir, locales, docs, assets, plan, quote };
+  return { config, catalogDir, briefsDir, locales, docs, assets, plan, quote };
 }
 export async function quoteProject(opts: ProjectOptions) {
   return (await prepare(opts)).quote;
@@ -156,6 +135,10 @@ const remoteSchema = z.object({
       status: z.string().optional(),
       retried: z.boolean().optional(),
       reviewed: z.boolean().optional(),
+      revised: z.boolean().optional(),
+      broken: z.boolean().optional(),
+      briefError: z.boolean().optional(),
+      reviewIssue: z.string().optional(),
       warnings: z.array(z.string()).optional(),
     })
   ),
@@ -271,10 +254,11 @@ async function batch(
   locale: string,
   items: PlannedSegment[],
   corrections: Map<string, Correction>,
-  budget: Budget
+  budget: Budget,
+  references: TranscreationRequest["references"]
 ): Promise<z.infer<typeof remoteSchema> & { settle?: (accepted: bigint) => void }> {
   const { sourceLocale, voice, formality, doNotTranslate } = config;
-  const review = !corrections.size && (opts.review ?? config.review);
+  const review = opts.review ?? config.review;
   const segments = items.map(({ id, source, kind, styleHint, placeholders, maxChars, context }) => ({
     id,
     source,
@@ -293,6 +277,8 @@ async function batch(
     doNotTranslate,
     review,
     segments,
+    references,
+    forbiddenTerms: config.forbiddenTerms,
     glossary: relevantGlossary(glossaryFor(config, locale), segments),
     localeProfile: localeProfileFor(config, locale),
     forbiddenPunctuation: forbiddenPunctuationFor(config, locale),
@@ -310,16 +296,16 @@ async function batch(
       reviewed: false,
     };
   const provider = providerFor(opts);
-  const model = resolveModel({ provider, model: opts.model });
-  const reviewModel = opts.reviewModel ?? config.reviewModel;
-  const engine = modelProvider(model, () =>
-    reviewModel ? resolveModel({ provider, model: reviewModel }) : model
-  );
+  const { model: modelId, reviewModel } = resolveLocaleModels(config, opts, locale);
+  const model = resolveModel({ provider, model: modelId });
+  const draftModelId = typeof model === "string" ? model : model.modelId;
+  const reviewer = review && reviewModel ? resolveReviewModel(provider, draftModelId, reviewModel) : model;
+  const engine = modelProvider(model, () => reviewer);
   const byId = new Map(items.map((item) => [item.id, item]));
   const result = await transcreate(request, engine, review, (id, text) =>
     verifySegmentTranslation(byId.get(id)!, text, { ...config, targetLocale: locale })
   );
-  return { ...result, model: typeof model === "string" ? model : model.modelId };
+  return { ...result, model: draftModelId };
 }
 function reserve(mode: TranslationMode, amountMicros: bigint) {
   const ledger = new InMemoryLedger();
@@ -346,12 +332,53 @@ function reserve(mode: TranslationMode, amountMicros: bigint) {
   };
 }
 
+function namespace({ file, id }: PlannedSegment) {
+  if (!file.endsWith(".json")) return file;
+  const key = id.slice(file.length + 1).split(/\.|~1/, 1)[0];
+  return JSON.stringify([file, key]);
+}
+function packBatches(misses: PlannedSegment[]) {
+  const groups = new Map<string, PlannedSegment[]>();
+  for (const item of misses) {
+    const key = namespace(item);
+    const group = groups.get(key) ?? [];
+    group.push(item);
+    groups.set(key, group);
+  }
+  const batches: PlannedSegment[][] = [];
+  for (const group of groups.values()) {
+    const last = batches.at(-1);
+    if (last && last.length + group.length <= 25) last.push(...group);
+    else for (let i = 0; i < group.length; i += 25) batches.push(group.slice(i, i + 25));
+  }
+  return batches;
+}
+function globalFailure(error: unknown, hosted: boolean): boolean {
+  if (error && typeof error === "object") {
+    if ("lastError" in error && error.lastError !== error && globalFailure(error.lastError, hosted))
+      return true;
+    const status = "statusCode" in error ? error.statusCode : "status" in error ? error.status : undefined;
+    if (typeof status === "number") return [401, 402, 403].includes(status) || (hosted && status === 429);
+  }
+  return (
+    error instanceof Error &&
+    ((hosted && /\b429\b/.test(error.message)) ||
+      /\b(?:401|402|403)\b|unauthorized|forbidden|api key|billing|budget|payment|max-spend|[xl]402|promptVersion|Hosted voice/i.test(
+        error.message
+      ))
+  );
+}
 export async function translateProject(opts: TranslateProjectOptions) {
   const { config, plan, quote, catalogDir, docs } = await prepare(opts);
   const budget = hostedBudget(opts.maxSpendUsd, quote.costMicros);
   const reviewErrors = new Set<string>();
   const warnings = new Set<string>();
-  let unreviewed = 0;
+  const localeErrors = new Map<string, string>();
+  let unreviewed = 0,
+    revised = 0,
+    broken = 0,
+    unresolved = 0,
+    briefErrors = 0;
   let calls = 0,
     completed = 0,
     acceptedWords = 0,
@@ -365,6 +392,11 @@ export async function translateProject(opts: TranslateProjectOptions) {
     needsReview,
     translated: completed - needsReview,
     unreviewed,
+    revised,
+    broken,
+    unresolved,
+    briefErrors,
+    localeErrors: Object.fromEntries(localeErrors),
     reviewError: [...reviewErrors].join("; ") || undefined,
     warnings: [...warnings],
   });
@@ -383,7 +415,7 @@ export async function translateProject(opts: TranslateProjectOptions) {
   try {
     const work: Promise<void>[] = [];
     let abortError: Error | undefined;
-    for (const { locale, catalog, misses } of plan) {
+    for (const { locale, catalog, misses, hits } of plan) {
       const recipeHash = computeRecipeHash(config, locale);
       const serialize = pLimit(1);
       const checkpoint = () =>
@@ -394,13 +426,39 @@ export async function translateProject(opts: TranslateProjectOptions) {
           await saveCatalog(catalogDir, { locale, entries });
         });
       if (!misses.length) work.push(checkpoint());
-      for (let start = 0; start < misses.length; start += 25) {
-        const group = misses.slice(start, start + 25);
+      const siblings = new Map<string, PlannedSegment[]>();
+      for (const hit of hits) {
+        const entry = catalog.entries[hit.id];
+        if (
+          entry?.status !== "ok" ||
+          !hit.source.trim() ||
+          hit.source.length > 5000 ||
+          entry.translated.length > 6000 ||
+          hit.id.length > 256
+        )
+          continue;
+        if (
+          entry.origin === "human" &&
+          !verifySegmentTranslation(hit, entry.translated, { ...config, targetLocale: locale }).ok
+        )
+          continue;
+        const key = namespace(hit);
+        const list = siblings.get(key) ?? [];
+        if (list.length < 8) list.push(hit);
+        siblings.set(key, list);
+      }
+      for (const group of packBatches(misses)) {
+        const references = [...new Set(group.map(namespace))]
+          .flatMap((key) => siblings.get(key) ?? [])
+          .slice(0, 8)
+          .map(({ id, source }) => ({ id, source, translated: catalog.entries[id]!.translated }));
         work.push(
           limit(async () => {
             if (abortError) return;
             try {
               let pending = group;
+              const seenBroken = new Set<string>(),
+                seenBriefErrors = new Set<string>();
               const corrections = new Map<string, Correction>();
               const bestDrafts = new Map<
                 string,
@@ -408,6 +466,8 @@ export async function translateProject(opts: TranslateProjectOptions) {
                   translated: string;
                   check: ReturnType<typeof verifySegmentTranslation>;
                   reviewed: boolean;
+                  reviewIssue?: string;
+                  revised?: boolean;
                   model: string;
                   recipeHash?: string;
                 }
@@ -418,9 +478,12 @@ export async function translateProject(opts: TranslateProjectOptions) {
                 let response: Awaited<ReturnType<typeof batch>> | undefined;
                 try {
                   if (requested.length)
-                    response = await batch(opts, config, locale, requested, corrections, budget);
+                    response = await batch(opts, config, locale, requested, corrections, budget, references);
                 } catch (error) {
-                  if (!attempt || !bestDrafts.size || !isTransientError(error)) throw error;
+                  if (globalFailure(error, Boolean(opts.apiUrl) || opts.mode === "remote")) throw error;
+                  localeErrors.set(locale, error instanceof Error ? error.message : String(error));
+                  if (!attempt || !bestDrafts.size || !(isTransientError(error) || malformedOutput(error)))
+                    return;
                   warnings.add("Transient retry failure; retained structurally valid drafts");
                 }
                 if (response?.reviewError) reviewErrors.add(response.reviewError);
@@ -444,10 +507,21 @@ export async function translateProject(opts: TranslateProjectOptions) {
                       ...(result?.warnings ?? [])
                     );
                   }
+                  if (result?.reviewIssue) check.styleErrors.push(result.reviewIssue);
+                  if (result?.broken && !seenBroken.has(id)) {
+                    seenBroken.add(id);
+                    broken++;
+                  }
+                  if (result?.briefError && !seenBriefErrors.has(id)) {
+                    seenBriefErrors.add(id);
+                    briefErrors++;
+                  }
                   const draft = {
+                    reviewIssue: result?.reviewIssue,
+                    revised: result?.revised,
                     translated,
                     check,
-                    reviewed: result?.reviewed ?? response?.reviewed ?? false,
+                    reviewed: result?.reviewIssue ? false : (result?.reviewed ?? response?.reviewed ?? false),
                     model: response?.model ?? "identity",
                     recipeHash: legacy ? undefined : recipeHash,
                   };
@@ -477,6 +551,8 @@ export async function translateProject(opts: TranslateProjectOptions) {
                   if (failed) needsReview++;
                   else {
                     accepted += item.words;
+                    if (selected.reviewIssue) unresolved++;
+                    if (selected.revised) revised++;
                     if (source.trim() && !selected.reviewed) unreviewed++;
                   }
                   const previous = catalog.entries[id];
@@ -485,7 +561,8 @@ export async function translateProject(opts: TranslateProjectOptions) {
                     previous?.status === "ok" &&
                     previous.origin !== "mock" &&
                     previous.source === source &&
-                    verifySegmentTranslation(item, previous.translated, config).ok;
+                    verifySegmentTranslation(item, previous.translated, { ...config, targetLocale: locale })
+                      .ok;
                   if (!keep)
                     catalog.entries[id] = {
                       key,
@@ -548,7 +625,7 @@ function render(project: Prepared, item: Prepared["plan"][number], doc: Extracte
     if (
       entry?.status === "ok" &&
       entry.source === segment.source &&
-      verifySegmentTranslation(segment, entry.translated, project.config).ok
+      verifySegmentTranslation(segment, entry.translated, { ...project.config, targetLocale: item.locale }).ok
     )
       translations[segment.id] = entry.translated;
   }
@@ -576,6 +653,8 @@ export async function buildProject(
   if (
     contains(output, resolve(opts.sourceDir)) ||
     contains(output, catalogDir) ||
+    contains(output, project.briefsDir) ||
+    contains(project.briefsDir, output) ||
     contains(catalogDir, output)
   )
     throw new Error("Output conflicts with source or catalogs");

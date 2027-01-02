@@ -77,8 +77,9 @@ export async function planTranslation(
   locales: string[],
   catalogDir: string,
   config: ProjectConfig,
-  opts: { refresh?: boolean; mockLlm?: boolean } = {}
+  opts: { refresh?: boolean; mockLlm?: boolean; review?: boolean } = {}
 ) {
+  const requireReview = opts.review !== false && config.review;
   return Promise.all(
     locales.map(async (locale) => {
       const catalog = await loadCatalog(catalogDir, locale);
@@ -122,9 +123,11 @@ export async function planTranslation(
           !opts.refresh &&
           entry?.key === item.key &&
           entry.status === "ok" &&
-          (entry.origin !== "ai" || entry.recipeHash === undefined || entry.recipeHash === recipeHash) &&
+          (entry.origin !== "ai" ||
+            entry.recipeHash === undefined ||
+            (entry.recipeHash === recipeHash && (!requireReview || entry.reviewed !== false))) &&
           (entry.origin !== "mock" || opts.mockLlm === true) &&
-          verifySegmentTranslation(item, entry.translated, config).ok
+          verifySegmentTranslation(item, entry.translated, { ...config, targetLocale: locale }).ok
         ) {
           hits.push(item);
         } else {

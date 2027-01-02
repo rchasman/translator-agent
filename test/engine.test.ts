@@ -606,7 +606,7 @@ test("remote retries include the failed native draft and keep final style warnin
         requests.push(await req.json());
         return Response.json({
           reviewed: false,
-          promptVersion: "2",
+          promptVersion: "3",
           results: [{ id: "a.json#saveButton", translated: "שמרו — עכשיו" }],
         });
       },
@@ -626,7 +626,7 @@ test("remote retries include the failed native draft and keep final style warnin
         localeProfile: { register: "casual" },
       });
       expect(requests[1]).toMatchObject({
-        review: false,
+        review: true,
         segments: [
           {
             context: "saveButton",
@@ -707,7 +707,7 @@ test("BYOK gateway uses the configured editor, filters the brief, and stores the
         const payload = JSON.parse(prompt);
         calls.push({ model: model.modelId, ...payload });
         const { id, draft } = payload.segments[0];
-        return { output: draft ? { reviews: [{ id, verdict: "revise", issue: "address", translated: "שמרו את השם" }] }
+        return { output: draft ? { reviews: [{ id, category: "register", rating:"stiff", issue: "address", translated: "שמרו את השם" }] }
           : { results: [{ id, translated: "שמור את השם" }] } };
       }}));
       const { translateProject } = await import("./src/pipeline.ts");
@@ -858,10 +858,10 @@ test("local orchestration keeps reviewed style-only drafts after a broken or tra
       hostname: "127.0.0.1",
       port: 0,
       async fetch(req) {
-        const initial = JSON.parse(await req.text()).review;
+        const initial = JSON.parse(await req.text()).segments[0].previous === undefined;
         if (!initial && retry === undefined) return new Response("busy", { status: 503 });
         return Response.json({
-          promptVersion: "2",
+          promptVersion: "3",
           results: [{ id: "a.json#title", reviewed: initial, translated: initial ? "שמרו; %@" : retry }],
         });
       },
@@ -899,7 +899,7 @@ test("versioned refresh failures preserve prior AI text, its recipe and stale ve
       hostname: "127.0.0.1",
       port: 0,
       fetch() {
-        return Response.json({ promptVersion: "2", results: [{ id: "a.json#title", translated }] });
+        return Response.json({ promptVersion: "3", results: [{ id: "a.json#title", translated }] });
       },
     });
     const opts = { sourceDir, locales: ["ru"], mode: "remote", apiUrl: server.url.href } satisfies Parameters<
@@ -980,3 +980,572 @@ test("remote reservations enforce character floors and voice bounds before netwo
       server.stop(true);
     }
   }));
+
+test("shared gates and prompts are byte-identical in the standalone API", async () => {
+  for (const file of ["gates.ts", "transcreate.ts"]) {
+    const bytes = (dir: string) => readFile(join(import.meta.dir, "..", dir, file));
+    expect((await bytes("src")).equals(await bytes("api/lib"))).toBe(true);
+  }
+});
+
+const sampleSegment = (source: string) =>
+  ({
+    file: "a.json",
+    id: "a",
+    source,
+    kind: "label",
+    placeholders: [],
+  }) satisfies import("../src/ir.ts").Segment;
+test("both verifiers reject corruption and mixed scripts, preserving shaping marks, brand names and source scripts", () => {
+  for (const check of [verifySegmentTranslation, hostedVerify]) {
+    const run = (targetLocale: string, text: string, source = "Save now") =>
+      check(sampleSegment(source), text, { targetLocale });
+    for (const bad of ["\u001c", "\r\x7f", "\r", "\uFFFD", "\ud800", "\udc00"])
+      expect(run("fr", `Salut${bad}`).ok).toBe(false);
+    expect(run("fr", "Salut\r\n\t👩‍💻\u200c\u200b\u200e\u200f\u2066\u2067\u2068\u2069").ok).toBe(true);
+    for (const locale of ["km", "ta", "te", "gu", "kn", "ml"])
+      expect(run(locale, "iOS 漢").errors).toContain("Foreign script character detected (Han)");
+    for (const locale of ["ka", "ml"])
+      expect(run(locale, "א").errors).toContain("Foreign script character detected (Hebrew)");
+    expect(run("te", "ক").errors).toContain("Foreign script character detected (Bengali)");
+    for (const [locale, text] of Object.entries({
+      sr: "Здраво iOS SSA",
+      ja: "設定をリセット",
+      ko: "韓國 한국",
+      "zh-TW": "中文",
+      km: "ខ្មែរ SSA",
+    }))
+      expect(run(locale, text)).toMatchObject({ ok: true, styleErrors: [] });
+    expect(run("fr", "Salut 漢", "Hello 漢").ok).toBe(true);
+  }
+});
+
+test("hygiene separates forbidden terms from retryable language, phrase and plural diagnostics", () => {
+  const config = ProjectConfigSchema.parse({
+    forbiddenTerms: ["namebloom"],
+    locales: { uk: { forbiddenPhrases: ["bad copy"], avoid: ["ordinary"] } },
+  });
+  const run = (targetLocale: string, text: string, source = "Hello world") =>
+    verifySegmentTranslation(sampleSegment(source), text, { ...config, targetLocale });
+  expect(run("fr", "NameBloom").errors).toContain("Forbidden term: namebloom");
+  expect(run("fr", "NameBloom", "namebloom").ok).toBe(true);
+  expect(run("uk", "BAD COPY ы")).toMatchObject({
+    ok: true,
+    styleErrors: expect.arrayContaining(["Forbidden phrase: bad copy", expect.stringContaining("ы")]),
+  });
+  expect(run("uk", "ordinary ы", "ы").styleErrors).toEqual([]);
+  for (const letter of ["ي", "ك"]) expect(run("fa", letter).styleErrors.join()).toContain(letter);
+  expect(run("hi", "Hello world").styleErrors).toContain("Missing native script for hi");
+  for (const text of ["%@ · %@", "%lld/%lld", "iOS", "{longArgument}", "https://example.com/abc"])
+    expect(run("hi", text, text).styleErrors).toEqual([]);
+  const plural = "{n, plural, one {# file} other {# files}}";
+  expect(run("ru", plural.replaceAll("file", "файл"), plural).styleErrors.join()).toMatch(
+    /Missing plural categories: .*few.*many/
+  );
+  for (const tag of ["fr", "pt-BR", "it", "es"]) expect(run(tag, plural, plural).styleErrors).toEqual([]);
+});
+
+test("glossary hashes and prompts agree on Unicode boundaries and unspaced scripts", async () => {
+  const { relevantGlossary } = await import("../src/transcreate.ts");
+  const terms = { card: "x", pet: "x", дом: "x", בית: "x", 猫: "x", ไทย: "x", "a+b": "x" };
+  const source = "Discard petal дома הבית 小猫咪 ภาษาไทยดี A+B";
+  expect(relevantGlossary(terms, [{ id: "x", source, kind: "body" }])).toEqual({
+    猫: "x",
+    ไทย: "x",
+    "a+b": "x",
+  });
+  const key = (matchingGlossary: Record<string, string>) =>
+    computeSegmentKey({
+      source,
+      sourceLocale: "en",
+      targetLocale: "fr",
+      kind: "label",
+      matchingGlossary,
+      voiceVersion: "1",
+    });
+  expect(key({ card: "carte" })).toBe(key({}));
+  expect(key({ 猫: "chat" })).not.toBe(key({}));
+});
+
+test("locale failures do not strand other locales; telemetry counts rejected drafts and their corrections", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ title: "Hello" }));
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(req) {
+        const {
+          locale,
+          segments: [{ id, previous, errors }],
+          review,
+        } = JSON.parse(await req.text());
+        if (locale === "de") return new Response("bad locale", { status: 500 });
+        if (previous)
+          expect({ previous, errors, review }).toEqual({
+            previous: "Bonjour",
+            errors: ["sense"],
+            review: true,
+          });
+        return Response.json({
+          promptVersion: "3",
+          results: [
+            previous
+              ? { id, translated: "Salut", reviewed: true, revised: true }
+              : {
+                  id,
+                  translated: "Bonjour",
+                  reviewed: false,
+                  reviewIssue: "sense",
+                  broken: true,
+                  briefError: true,
+                },
+          ],
+        });
+      },
+    });
+    try {
+      const result = await translateProject({
+        sourceDir,
+        mode: "remote",
+        locales: ["de", "fr"],
+        concurrency: 1,
+        apiUrl: server.url.href,
+      });
+      expect(result).toMatchObject({
+        translated: 1,
+        localeErrors: { de: expect.stringContaining("500") },
+        revised: 1,
+        broken: 1,
+        briefErrors: 1,
+        unresolved: 0,
+        unreviewed: 0,
+      });
+      expect(
+        (await loadCatalog(join(sourceDir, ".translator"), "fr")).entries["a.json#title"]?.translated
+      ).toBe("Salut");
+    } finally {
+      server.stop(true);
+    }
+  }));
+
+test("semantic batches keep dotted siblings together and reuse only matching cache hits", () =>
+  project(async (sourceDir) => {
+    const data = {
+      "keepsakes.title": "Title",
+      ...Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`about.${i}`, `About ${i}`])),
+      "keepsakes.body": "Body",
+    };
+    const file = join(sourceDir, "a.json");
+    await writeFile(file, JSON.stringify(data));
+    const calls: { segments: { id: string }[]; references: unknown[] }[] = [];
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(req) {
+        const body = JSON.parse(await req.text());
+        calls.push(body);
+        return Response.json({
+          promptVersion: "3",
+          results: body.segments.map(({ id }: { id: string }) => ({
+            id,
+            translated: "Traduit",
+            reviewed: true,
+          })),
+        });
+      },
+    });
+    const opts = {
+      sourceDir,
+      mode: "remote",
+      locales: ["fr"],
+      concurrency: 1,
+      apiUrl: server.url.href,
+    } satisfies Parameters<typeof translateProject>[0];
+    try {
+      await translateProject(opts);
+      expect(calls.map((call) => call.segments.length)).toEqual([2, 25]);
+      await writeFile(file, JSON.stringify({ ...data, "keepsakes.title": "Changed" }));
+      await translateProject(opts);
+      expect(calls[2]?.references).toEqual([
+        { id: "a.json#keepsakes~1body", source: "Body", translated: "Traduit" },
+      ]);
+    } finally {
+      server.stop(true);
+    }
+  }));
+
+test("routes resolve per field without changing recipes; explicit glossary and policy override auto briefs", async () => {
+  const { withBrief } = await import("../src/briefs.ts");
+  const { resolveLocaleModels } = await import("../src/pipeline.ts");
+  const config = ProjectConfigSchema.parse({
+    glossary: { Card: { hi: "explicit" } },
+    locales: { hi: { register: "formal", glossary: { Tea: "human" }, forbiddenPhrases: ["no"] } },
+    modelRoutes: {
+      "*": { model: "base", reviewModel: "critic" },
+      "script:Deva": { model: "script" },
+      hi: { reviewModel: "exact" },
+    },
+  });
+  const hash = computeRecipeHash(config, "hi");
+  expect(resolveLocaleModels(config, {}, "hi")).toEqual({ model: "script", reviewModel: "exact" });
+  expect(resolveLocaleModels(config, {}, "ne")).toEqual({ model: "script", reviewModel: "critic" });
+  expect(resolveLocaleModels(config, {}, "fr")).toEqual({ model: "base", reviewModel: "critic" });
+  expect(resolveLocaleModels(config, { model: "cli", reviewModel: "editor" }, "hi")).toEqual({
+    model: "cli",
+    reviewModel: "editor",
+  });
+  config.modelRoutes = {};
+  expect(computeRecipeHash(config, "hi")).toBe(hash);
+  const merged = withBrief(config, "hi", {
+    glossary: { card: "auto", TEA: "auto", coffee: "auto" },
+    register: "casual",
+    addressPolicy: "respectful",
+    forbiddenPhrases: ["auto"],
+    forbiddenPunctuation: ["!"],
+  });
+  expect(glossaryFor(merged, "hi")).toEqual({ Card: "explicit", Tea: "human", coffee: "auto" });
+  expect(merged.locales.hi).toMatchObject({
+    register: "formal",
+    addressPolicy: "respectful",
+    forbiddenPhrases: ["no"],
+  });
+  expect(merged.locales.hi?.forbiddenPunctuation).toBeUndefined();
+  expect(computeRecipeHash(merged, "hi")).not.toBe(hash);
+});
+
+test("brief CLI samples both sources, audits blind across vendors, drops disagreements, loads shared files and preserves humans", () =>
+  project(async (sourceDir) => {
+    const sample = join(sourceDir, ".extra");
+    await Bun.write(join(sample, "more.json"), JSON.stringify({ title: "Second source" }));
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ body: "Tea and coffee" }));
+    await writeFile(
+      join(sourceDir, "translator.config.json"),
+      JSON.stringify({
+        briefsDir: "shared",
+        forbiddenTerms: ["Leak"],
+        modelRoutes: { "*": { model: "openai/draft", reviewModel: "anthropic/audit" } },
+      })
+    );
+    const script = `
+    import {mock} from "bun:test";
+    import * as ai from "ai";
+    const calls=[];
+    mock.module("ai",()=>({...ai, generateText:async({model,prompt})=>{
+      const body=JSON.parse(prompt);calls.push({model:model.modelId,body});
+      return {output: calls.length===1 ? {addressPolicy:"vous",register:"polite",notes:["a","b","c","d"],avoid:["a","b","c","d","e"],glossary:[{term:"Tea",translated:" Thé "},{term:"Coffee",translated:"wrong"},{term:"Save",translated:"verb"}],examples:[{source:"A",translated:"LEAK"},{source:"B",translated:"Bien"}]} : calls.length===2 ? {addressPolicy:"vous",termCandidates:[{term:"Tea",acceptable:["thé"]},{term:"Coffee",acceptable:["café"]}]} : {addressPolicy:"vous",resolved:true,terms:[]}};
+    }}));
+    process.execArgv=[];
+    process.argv=["bun","translator-agent","brief","-s",process.env.TEST_DIR,"-l",process.env.TEST_LOCALE,"-p","gateway","--sample",process.env.EXTRA,"--json",...process.env.REFRESH?["--refresh"]:[]];
+    await import("./src/cli.ts");
+    console.log(JSON.stringify(calls));`;
+    function run(refresh = false, locale = "fr") {
+      const child = Bun.spawnSync([process.execPath, "-e", script], {
+        cwd: join(import.meta.dir, ".."),
+        env: {
+          ...process.env,
+          TEST_DIR: sourceDir,
+          EXTRA: sample,
+          TEST_LOCALE: locale,
+          AI_GATEWAY_API_KEY: "test",
+          REFRESH: refresh ? "1" : "",
+        },
+      });
+      expect(child.stderr.toString()).toBe("");
+      expect(child.exitCode).toBe(0);
+      return JSON.parse(child.stdout.toString().trim().split("\n").at(-1)!);
+    }
+    const calls = run();
+    expect(calls).toHaveLength(3);
+    expect(calls[0].model).toBe("openai/draft");
+    expect(calls[1]).toEqual({
+      model: "anthropic/audit",
+      body: {
+        sourceLocale: "en",
+        targetLocale: "fr",
+        voice: "",
+        formality: "",
+        coreTerms: ["Tea", "Coffee"],
+        sampleSources: expect.arrayContaining(["Second source", "Tea and coffee"]),
+      },
+    });
+    const file = join(sourceDir, "shared/fr.json");
+    const brief = JSON.parse(await readFile(file, "utf8"));
+    expect(brief.profile.glossary).toEqual({ Tea: "Thé" });
+    expect(brief.profile.examples).toEqual([{ source: "B", translated: "Bien" }]);
+    expect(brief.droppedTerms).toContain("Coffee");
+    expect(brief.audited).toBe(true);
+    expect(run()).toEqual([]);
+    expect(run(true)).toHaveLength(3);
+    expect(run(false, "km")).toHaveLength(3);
+    expect(JSON.parse(await readFile(join(sourceDir, "shared/km.json"), "utf8")).profile.examples).toEqual(
+      []
+    );
+    const opts = { sourceDir, locales: ["fr"], mode: "byok", mockLlm: true } satisfies Parameters<
+      typeof translateProject
+    >[0];
+    expect((await translateProject(opts)).quote.misses).toBe(1);
+    const catalogDir = join(sourceDir, ".translator");
+    const catalog = await loadCatalog(catalogDir, "fr");
+    catalog.entries["a.json#body"]!.origin = "ai";
+    catalog.entries["a.json#body"]!.reviewed = true;
+    await saveCatalog(catalogDir, catalog);
+    expect((await quoteProject(opts)).hits).toBe(1);
+    brief.origin = "human";
+    brief.profile.register = "personal";
+    await writeFile(file, JSON.stringify(brief));
+    expect(run(true)).toEqual([]);
+    expect(JSON.parse(await readFile(file, "utf8"))).toEqual(brief);
+    expect((await quoteProject(opts)).misses).toBe(1);
+  }));
+
+test("cache planning, refresh fallback, verification and rendering reject foreign scripts for the target locale", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ title: "Choose" }));
+    const opts = { sourceDir, mode: "byok", locales: ["fr"], mockLlm: true } satisfies Parameters<
+      typeof translateProject
+    >[0];
+    await translateProject(opts);
+    const dir = join(sourceDir, ".translator");
+    const catalog = await loadCatalog(dir, "fr");
+    const entry = catalog.entries["a.json#title"]!;
+    entry.translated = "錯";
+    entry.origin = "ai";
+    await saveCatalog(dir, catalog);
+    expect((await quoteProject(opts)).misses).toBe(1);
+    expect((await verifyProject(opts)).failed).toBe(1);
+    expect((await buildProject({ ...opts, outputDir: join(sourceDir, ".out") })).fallbackSegments).toBe(1);
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      fetch() {
+        return Response.json({ promptVersion: "3", results: [] });
+      },
+    });
+    try {
+      await translateProject({
+        ...opts,
+        mode: "remote",
+        mockLlm: false,
+        apiUrl: server.url.href,
+        refresh: true,
+      });
+      expect((await loadCatalog(dir, "fr")).entries["a.json#title"]?.status).toBe("needs_review");
+    } finally {
+      server.stop(true);
+    }
+  }));
+
+test("BYOK keeps a rejected native draft on broken retry and isolates malformed editor output", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ title: "Hello %@" }));
+    await writeFile(
+      join(sourceDir, "translator.config.json"),
+      JSON.stringify({
+        modelRoutes: { "script:Latn": { model: "vendor/writer" }, "*": { reviewModel: "other/editor" } },
+      })
+    );
+    const script = `
+    import {mock} from "bun:test";
+    import * as ai from "ai";
+    const calls=[];
+    mock.module("ai",()=>({...ai,generateText:async({model,prompt})=>{
+      const {brief,segments:[{id,previous,draft,errors}]}=JSON.parse(prompt);
+      const locale=brief.targetLocale;
+      calls.push({model:model.modelId,locale,previous,errors});
+      if(!draft)return {output:{results:[{id,translated:previous?"Salut":locale==="fr"?"Bonjour %@":"Hallo %@"}]}};
+      if(locale==="de")return {output:{reviews:[{}]}};
+      return {output:{reviews:[{id,issue:"wrong greeting",category:"brief_error",rating:"broken",translated:null}]}};
+    }}));
+    const {translateProject}=await import("./src/pipeline.ts");
+    const {unreviewed,unresolved,briefErrors,broken,reviewError}=await translateProject({mode:"byok",provider:"gateway",locales:["de","fr"],sourceDir:process.env.TEST_DIR,concurrency:1});
+    console.log(JSON.stringify({unreviewed,unresolved,briefErrors,broken,reviewError,calls}));`;
+    const result = Bun.spawnSync([process.execPath, "-e", script], {
+      cwd: join(import.meta.dir, ".."),
+      env: { ...process.env, TEST_DIR: sourceDir, AI_GATEWAY_API_KEY: "test" },
+    });
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout.toString())).toMatchObject({
+      unreviewed: 2,
+      unresolved: 1,
+      briefErrors: 1,
+      broken: 1,
+      reviewError: expect.stringContaining("Malformed"),
+      calls: [
+        { model: "vendor/writer", locale: "de" },
+        { model: "other/editor" },
+        { model: "other/editor" },
+        { model: "vendor/writer", locale: "fr" },
+        { model: "other/editor" },
+        { previous: "Bonjour %@", errors: ["wrong greeting"] },
+        { model: "other/editor" },
+      ],
+    });
+    expect((await loadCatalog(join(sourceDir, ".translator"), "fr")).entries["a.json#title"]).toMatchObject({
+      translated: "Bonjour %@",
+      reviewed: false,
+      status: "ok",
+      warnings: ["wrong greeting"],
+    });
+  }));
+
+test("English glossary plurals affect prompts and keys without substring collisions", async () => {
+  const { matchesTerm } = await import("../src/transcreate.ts");
+  for (const [term, text] of Object.entries({
+    family: "families",
+    keepsake: "KEEPSAKES",
+    box: "boxes",
+    toy: "toys",
+  }))
+    expect(matchesTerm(text, term)).toBe(true);
+  expect(matchesTerm("discard", "card")).toBe(false);
+  expect(matchesTerm("petal", "pet")).toBe(false);
+  const key = (matchingGlossary: Record<string, string>) =>
+    computeSegmentKey({
+      source: "Families",
+      sourceLocale: "en",
+      targetLocale: "es",
+      kind: "label",
+      matchingGlossary,
+      voiceVersion: "1",
+    });
+  expect(key({ family: "familia" })).not.toBe(key({}));
+});
+
+test("BYOK rate limits leave later batches and locales running and translate CLI reports failure", () =>
+  project(async (sourceDir) => {
+    await writeFile(
+      join(sourceDir, "a.json"),
+      JSON.stringify(Array.from({ length: 26 }, (_, i) => `row ${i}`))
+    );
+    const script = `
+    import {mock} from "bun:test";
+    import * as ai from "ai";
+    const schedule=globalThis.setTimeout;
+    let sleeps=0;
+    globalThis.setTimeout=(fn,ms,...args)=>{
+      if(ms!==500)return schedule(fn,ms,...args);
+      sleeps++;
+      return schedule(fn,0,...args);
+    };
+    mock.module("ai",()=>({...ai,generateText:async({prompt})=>{
+      const {brief,segments}=JSON.parse(prompt);
+      if(brief.targetLocale==="fr"&&segments.length===25)throw Object.assign(new Error("rate limited"),{statusCode:429});
+      return {output:{results:segments.map(({id})=>({id,translated:"OK"}))}};
+    }}));
+    process.execArgv=[];process.argv=["bun","agent","translate","-s",process.env.TEST_DIR,"-l","fr,de","-p","gateway","--no-review","-c","1","--json"];
+    await import("./src/cli.ts");
+    if(sleeps!==1)process.exitCode=2;`;
+    const child = Bun.spawnSync([process.execPath, "-e", script], {
+      cwd: join(import.meta.dir, ".."),
+      env: { ...process.env, TEST_DIR: sourceDir, AI_GATEWAY_API_KEY: "test" },
+    });
+    expect(child.exitCode).toBe(1);
+    expect(JSON.parse(child.stdout.toString())).toMatchObject({
+      translated: 27,
+      localeErrors: { fr: "rate limited" },
+    });
+  }));
+
+test("only versioned unreviewed AI entries are replanned when review is enabled", () =>
+  project(async (sourceDir) => {
+    const opts = { sourceDir, locales: ["fr"] };
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify(["One", "Two", "Three", "Four"]));
+    await translateProject({ ...opts, mode: "byok", mockLlm: true });
+    const dir = join(sourceDir, ".translator");
+    const catalog = await loadCatalog(dir, "fr");
+    for (const entry of Object.values(catalog.entries)) entry.origin = "ai";
+    delete catalog.entries["a.json#1"]!.reviewed;
+    delete catalog.entries["a.json#2"]!.recipeHash;
+    catalog.entries["a.json#3"]!.reviewed = true;
+    await saveCatalog(dir, catalog);
+    expect(await quoteProject(opts)).toMatchObject({ misses: 1, hits: 3 });
+    expect((await translateProject({ ...opts, mode: "byok", review: false, dryRun: true })).quote.hits).toBe(
+      4
+    );
+    await writeFile(join(sourceDir, "translator.config.json"), JSON.stringify({ review: false }));
+    expect((await quoteProject(opts)).hits).toBe(4);
+  }));
+
+test("human brief phrase bans survive empty config defaults but AI bans never apply", async () => {
+  const { withBrief } = await import("../src/briefs.ts");
+  const config = ProjectConfigSchema.parse({ locales: { fr: { register: "warm" } } });
+  const profile = { forbiddenPhrases: ["à éviter"] };
+  expect(withBrief(config, "fr", profile, "human").locales.fr?.forbiddenPhrases).toEqual(["à éviter"]);
+  expect(withBrief(config, "fr", profile, "ai").locales.fr?.forbiddenPhrases).toEqual([]);
+});
+
+test("brief command repairs once, clamps locally, adjudicates policy and reports only failed locales", () =>
+  project(async (sourceDir) => {
+    await writeFile(join(sourceDir, "a.json"), JSON.stringify({ title: "Tea" }));
+    const script = `
+    import {mock} from "bun:test";
+    import * as ai from "ai";
+    import {z} from "zod";
+    const counts={};const models=[];const adjudicated=[];
+    mock.module("ai",()=>({...ai,Output:{...ai.Output,object:({schema})=>{
+      if(/minItems|maxItems|minLength|maxLength/.test(JSON.stringify(z.toJSONSchema(schema))))throw new Error("unsupported schema constraints");
+      return {schema};
+    }},generateText:async({model,prompt})=>{
+      const {targetLocale:locale,coreTerms,mismatches,draftPolicy,auditPolicy}=JSON.parse(prompt);
+      models.push(model.modelId);
+      if(mismatches){adjudicated.push([locale,draftPolicy,auditPolicy]);return {output:{addressPolicy:"Collective",resolved:locale==="es",terms:[]}};}
+      if(coreTerms)return {output:{addressPolicy:"Formal",termCandidates:[]}};
+      counts[locale]=(counts[locale]??0)+1;
+      return {output:{addressPolicy:locale==="de"||counts[locale]===1?"  ":" Informal ",register:" Warm ",notes:[" one "],avoid:["x".repeat(400)],glossary:[],examples:[]}};
+    }}));
+    process.execArgv=[];process.argv=["bun","agent","brief","-s",process.env.TEST_DIR,"-l","de,fr,es","-p","gateway","--json","-c","1"];
+    await import("./src/cli.ts");
+    console.log(JSON.stringify({counts,models,adjudicated}));`;
+    const child = Bun.spawnSync([process.execPath, "-e", script], {
+      cwd: join(import.meta.dir, ".."),
+      env: { ...process.env, TEST_DIR: sourceDir, AI_GATEWAY_API_KEY: "test" },
+    });
+    expect(child.exitCode).toBe(1);
+    const lines = child.stdout.toString().trim().split("\n");
+    expect(JSON.parse(lines[0]!)).toMatchObject({
+      generated: ["fr", "es"],
+      skipped: [],
+      failed: { de: expect.any(String) },
+    });
+    const calls = JSON.parse(lines[1]!);
+    expect(calls.counts).toEqual({ de: 2, fr: 2, es: 2 });
+    expect(calls.models).toContain("anthropic/claude-sonnet-5.6");
+    expect(calls.adjudicated).toEqual([
+      ["fr", "Informal", "Formal"],
+      ["es", "Informal", "Formal"],
+    ]);
+    const brief = async (locale: string) =>
+      JSON.parse(await readFile(join(sourceDir, ".translator", "briefs", `${locale}.json`), "utf8"));
+    expect(await brief("fr")).toMatchObject({
+      audited: false,
+      profile: { register: "Warm", notes: ["one"], avoid: ["x".repeat(200)] },
+    });
+    expect(await brief("es")).toMatchObject({ audited: true, profile: { addressPolicy: "Collective" } });
+  }));
+
+test("review routing strips configured direct-provider prefixes, requires keys, and warns once for same-vendor Gateway reviews", async () => {
+  const { resolveReviewModel } = await import("../src/briefs.ts");
+  const original = process.env.OPENAI_API_KEY;
+  const warnings: string[] = [];
+  const warn = console.warn;
+  try {
+    delete process.env.OPENAI_API_KEY;
+    expect(() => resolveReviewModel("anthropic", "claude", "openai/critic")).toThrow(/OPENAI_API_KEY/);
+    process.env.OPENAI_API_KEY = "test";
+    expect(resolveReviewModel("anthropic", "claude", "openai/critic")).toMatchObject({
+      modelId: "critic",
+      provider: expect.stringContaining("openai"),
+    });
+    expect(() => resolveReviewModel("google", "gemini", "unknown/model")).toThrow(/unknown/i);
+    console.warn = (message) => warnings.push(String(message));
+    for (let i = 0; i < 2; i++)
+      expect(resolveReviewModel("gateway", "vendor-a/draft", "vendor-a/critic")).toMatchObject({
+        modelId: "vendor-a/critic",
+      });
+    expect(warnings).toHaveLength(1);
+  } finally {
+    console.warn = warn;
+    if (original === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = original;
+  }
+});
